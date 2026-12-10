@@ -95,11 +95,22 @@ def _image_to_animated_clip(
     emotion: str = "calm",
     enable_pan: bool = True,
 ) -> None:
-    """Converts a still image into an animated 9:16 H.264 clip with smooth
-    zoom+pan (or handheld micro-shake on intense/shock beats)."""
+    """Converts a still image (zoompan) or AI video clip (.mp4) into a 9:16 H.264 clip."""
     w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
     fps = config.VIDEO_FPS
     frames = max(15, int(round(duration * fps)))
+
+    if src_image.suffix.lower() in {".mp4", ".mov", ".webm"}:
+        vf = (
+            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop={w}:{h},fps={fps},setsar=1"
+        )
+        _run([
+            "ffmpeg", "-y", "-stream_loop", "-1", "-t", f"{duration:.3f}", "-i", str(src_image),
+            "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-pix_fmt", "yuv420p", str(dst_clip),
+        ])
+        return
 
     if not enable_pan:
         vf = (

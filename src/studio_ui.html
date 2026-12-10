@@ -272,6 +272,7 @@
         <label class="toggle"><input type="checkbox" id="enableSfx" checked /> Ambient + SFX</label>
         <label class="toggle"><input type="checkbox" id="enableMastering" checked /> Voice Mastering</label>
         <label class="toggle"><input type="checkbox" id="enablePan" checked /> 9:16 Pan Motion</label>
+        <label class="toggle"><input type="checkbox" id="animateVideo" /> AI Video Clips (SDXL→SVD)</label>
       </div>
 
       <div class="btn-row">
@@ -531,6 +532,7 @@
             image_provider: $("imageProvider").value,
             custom_gpu_url: $("customGpuUrl").value.trim(),
             custom_gpu_token: $("customGpuToken").value.trim(),
+            animate_video: $("animateVideo").checked,
             words_per_chunk: Number($("wordsPerChunk").value),
             use_emotions: $("useEmotions").checked,
             use_dialogue_voices: $("useDialogue").checked,
@@ -550,7 +552,9 @@
           <span class="pill">${data.size_mb} MB</span>
         `;
         $("sceneGrid").innerHTML = (data.scene_urls || [])
-          .map(u => `<img src="${u}" loading="lazy" />`)
+          .map(u => u.endsWith(".mp4")
+            ? `<video src="${u}" autoplay loop muted playsinline style="width:100%;aspect-ratio:9/16;border-radius:8px;border:1px solid var(--border);"></video>`
+            : `<img src="${u}" loading="lazy" />`)
           .join("");
         $("btnUpload").disabled = false;
         setStatus("Video built! Preview it on the right. Upload to YouTube only when ready.", "ok");

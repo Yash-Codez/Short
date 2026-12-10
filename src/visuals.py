@@ -120,6 +120,42 @@ def _generate_custom_gpu_image(
     return resp.content
 
 
+def _generate_custom_gpu_video(
+    prompt: str,
+    style_key: str,
+    gpu_url: Optional[str] = None,
+    gpu_token: Optional[str] = None,
+) -> bytes:
+    """Calls Colab/Kaggle SDXL-Turbo -> SVD /generate-video endpoint, returning MP4 bytes."""
+    url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
+    if not url:
+        raise RuntimeError("CUSTOM_GPU_URL is not set")
+    token = gpu_token if gpu_token is not None else config.CUSTOM_GPU_TOKEN
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    resp = requests.post(
+        f"{url}/generate-video",
+        headers=headers,
+        json={
+            "prompt": _build_full_prompt(prompt, style_key)[:1500],
+            "width": 576,
+            "height": 1024,
+            "steps": 4,
+            "num_frames": 14,
+            "fps": 7,
+            "motion_bucket_id": 127,
+            "seed": random.randint(1, 999_999),
+        },
+        timeout=180,
+    )
+    resp.raise_for_status()
+    if len(resp.content) < 5000:
+        raise RuntimeError("Custom GPU server returned invalid video payload")
+    return resp.content
+
+
 def _generate_together_image(prompt: str, style_key: str) -> bytes:
     """Calls Together AI FLUX.1-schnell (native 9:16, base64 output)."""
     if not config.TOGETHER_API_KEY:
@@ -207,15 +243,18 @@ def _generate_with_fallback(
     style_key: str,
     custom_gpu_url: Optional[str] = None,
     custom_gpu_token: Optional[str] = None,
-) -> tuple[bytes, str]:
+    animate_video: bool = False,
+) -> tuple[bytes, str, str]:
     """Picks the best available fallback provider when Cloudflare is unavailable."""
     if custom_gpu_url or config.CUSTOM_GPU_URL:
-        return _generate_custom_gpu_image(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu"
+        if animate_video:
+            return _generate_custom_gpu_video(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu", ".mp4"
+        return _generate_custom_gpu_image(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu", ".jpg"
     if config.TOGETHER_API_KEY:
-        return _generate_together_image(prompt, style_key), "together"
+        return _generate_together_image(prompt, style_key), "together", ".jpg"
     if config.FAL_KEY:
-        return _generate_fal_image(prompt, style_key), "fal"
-    return _generate_pollinations_image(prompt, style_key), "pollinations"
+        return _generate_fal_image(prompt, style_key), "fal", ".jpg"
+    return _generate_pollinations_image(prompt, style_key), "pollinations", ".jpg"
 
 
 def generate_scene_images(
@@ -225,8 +264,9 @@ def generate_scene_images(
     provider: str = "auto",
     custom_gpu_url: Optional[str] = None,
     custom_gpu_token: Optional[str] = None,
+    animate_video: bool = False,
 ) -> List[Path]:
-    """Generates one scene image per prompt.
+    """Generates one scene image (or SVD MP4 clip when animate_video=True) per prompt.
     provider: 'auto', 'cloudflare', 'custom_gpu', 'together', 'fal', or 'pollinations'.
     """
     if not scene_prompts:
@@ -246,11 +286,19 @@ def generate_scene_images(
         if i > 0:
             time.sleep(INTER_REQUEST_DELAY_SECONDS)
 
+        ext = ".jpg"
         if active == "custom_gpu":
-            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle T4 GPU)...")
-            img_bytes = _generate_custom_gpu_image(
-                prompt, visual_style, custom_gpu_url, custom_gpu_token
-            )
+            if animate_video:
+                print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle SDXL->SVD video)...")
+                img_bytes = _generate_custom_gpu_video(
+                    prompt, visual_style, custom_gpu_url, custom_gpu_token
+                )
+                ext = ".mp4"
+            else:
+                print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle T4 GPU)...")
+                img_bytes = _generate_custom_gpu_image(
+                    prompt, visual_style, custom_gpu_url, custom_gpu_token
+                )
         elif active == "together":
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Together FLUX)...")
             img_bytes = _generate_together_image(prompt, visual_style)
@@ -261,8 +309,8 @@ def generate_scene_images(
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Pollinations)...")
             img_bytes = _generate_pollinations_image(prompt, visual_style)
         elif active == "fallback":
-            img_bytes, used = _generate_with_fallback(
-                prompt, visual_style, custom_gpu_url, custom_gpu_token
+            img_bytes, used, ext = _generate_with_fallback(
+                prompt, visual_style, custom_gpu_url, custom_gpu_token, animate_video=animate_video
             )
             print(f"      generating scene {i + 1}/{len(scene_prompts)} ({used})...")
             active = used
@@ -275,15 +323,15 @@ def generate_scene_images(
             except requests.HTTPError as exc:
                 status = exc.response.status_code if exc.response is not None else None
                 if status == 429 and provider == "auto":
-                    img_bytes, used = _generate_with_fallback(
-                        prompt, visual_style, custom_gpu_url, custom_gpu_token
+                    img_bytes, used, ext = _generate_with_fallback(
+                        prompt, visual_style, custom_gpu_url, custom_gpu_token, animate_video=animate_video
                     )
                     print(f"      (Cloudflare 429 — switched to {used} fallback)")
                     active = used
                 else:
                     raise
 
-        out_path = work_dir / f"scene_{i:02d}.jpg"
+        out_path = work_dir / f"scene_{i:02d}{ext}"
         out_path.write_bytes(img_bytes)
         generated.append(out_path)
 

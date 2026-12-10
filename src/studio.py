@@ -236,6 +236,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     provider=payload.get("image_provider") or "auto",
                     custom_gpu_url=payload.get("custom_gpu_url") or None,
                     custom_gpu_token=payload.get("custom_gpu_token") or None,
+                    animate_video=bool(payload.get("animate_video", False)),
                 )
 
                 final_path = build_dir / "final.mp4"
