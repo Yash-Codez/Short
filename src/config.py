@@ -51,9 +51,10 @@ CLOUDFLARE_IMAGE_STEPS = 4
 # Google's aliases and pinned names shift over time (as the note above
 # describes), so treat this as a starting point, not a guarantee.
 GEMINI_MODEL_CANDIDATES = [
-    "gemini-flash-lite-latest",
-    "gemini-flash-latest",
-    "gemini-pro-latest",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
 ]
 
 # How many past topics get fed back to Gemini as "don't repeat these."
