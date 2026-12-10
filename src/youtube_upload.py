@@ -95,13 +95,15 @@ def upload_short(
         },
     }
 
-    media = MediaFileUpload(str(video_path), chunksize=-1, resumable=True, mimetype="video/mp4")
+    media = MediaFileUpload(str(video_path), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
 
     response = None
     try:
         while response is None:
             status, response = request.next_chunk()
+            if status:
+                print(f"      upload {int(status.progress() * 100)}%", flush=True)
     except HttpError as e:
         raise RuntimeError(f"YouTube upload failed: {e}") from e
 
