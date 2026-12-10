@@ -126,7 +126,7 @@ def _generate_custom_gpu_video(
     gpu_url: Optional[str] = None,
     gpu_token: Optional[str] = None,
 ) -> bytes:
-    """Calls Colab/Kaggle SDXL-Turbo -> SVD /generate-video endpoint, returning MP4 bytes."""
+    """Calls Colab/Kaggle SDXL-Turbo -> SVD async endpoint to avoid Cloudflare 524 100s timeouts."""
     url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
     if not url:
         raise RuntimeError("CUSTOM_GPU_URL is not set")
@@ -135,25 +135,42 @@ def _generate_custom_gpu_video(
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    resp = requests.post(
-        f"{url}/generate-video",
-        headers=headers,
-        json={
-            "prompt": _build_full_prompt(prompt, style_key)[:1500],
-            "width": 576,
-            "height": 1024,
-            "steps": 4,
-            "num_frames": 14,
-            "fps": 7,
-            "motion_bucket_id": 127,
-            "seed": random.randint(1, 999_999),
-        },
-        timeout=180,
-    )
-    resp.raise_for_status()
-    if len(resp.content) < 5000:
-        raise RuntimeError("Custom GPU server returned invalid video payload")
-    return resp.content
+    payload = {
+        "prompt": _build_full_prompt(prompt, style_key)[:1500],
+        "width": 576,
+        "height": 1024,
+        "steps": 4,
+        "num_frames": 14,
+        "fps": 7,
+        "motion_bucket_id": 127,
+        "seed": random.randint(1, 999_999),
+    }
+
+    start_resp = requests.post(f"{url}/generate-video-async", headers=headers, json=payload, timeout=30)
+    if start_resp.status_code == 404:
+        # Backward compatibility with older sync server
+        resp = requests.post(f"{url}/generate-video", headers=headers, json=payload, timeout=180)
+        resp.raise_for_status()
+        return resp.content
+
+    start_resp.raise_for_status()
+    job_id = start_resp.json()["job_id"]
+
+    for _ in range(90):  # up to 6 minutes (covers first-run SVD model download)
+        time.sleep(4)
+        st = requests.get(f"{url}/jobs/{job_id}", headers=headers, timeout=20)
+        st.raise_for_status()
+        j = st.json()
+        if j["status"] == "done":
+            res = requests.get(f"{url}/jobs/{job_id}/result", headers=headers, timeout=60)
+            res.raise_for_status()
+            if len(res.content) < 5000:
+                raise RuntimeError("Custom GPU server returned invalid video payload")
+            return res.content
+        if j["status"] == "error":
+            raise RuntimeError(f"Custom GPU video job failed: {j.get('error')}")
+
+    raise RuntimeError("Custom GPU video job timed out after 6 minutes")
 
 
 def _generate_together_image(prompt: str, style_key: str) -> bytes:

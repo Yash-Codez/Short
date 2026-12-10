@@ -12,7 +12,8 @@ import os
 import secrets
 import tempfile
 import threading
-from typing import Optional
+import uuid
+from typing import Dict, Optional
 
 import torch
 from diffusers import AutoPipelineForText2Image, StableVideoDiffusionPipeline
@@ -29,6 +30,7 @@ app = FastAPI(title="Short Free T4 GPU Server")
 _gpu_lock = threading.Lock()
 _pipe = None
 _svd_pipe = None
+_jobs: Dict[str, dict] = {}
 
 
 def _get_pipe():
@@ -129,9 +131,7 @@ def generate(req: GenerateRequest, authorization: Optional[str] = Header(default
     return Response(content=buf.getvalue(), media_type="image/jpeg")
 
 
-@app.post("/generate-video")
-def generate_video(req: GenerateVideoRequest, authorization: Optional[str] = Header(default=None)):
-    _check_auth(authorization)
+def _run_video_job(req: GenerateVideoRequest) -> bytes:
     w = max(512, min(768, (req.width // 64) * 64))
     h = max(512, min(1024, (req.height // 64) * 64))
     steps = max(1, min(8, req.steps))
@@ -174,5 +174,50 @@ def generate_video(req: GenerateVideoRequest, authorization: Optional[str] = Hea
 
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        return video_bytes
 
-    return Response(content=video_bytes, media_type="video/mp4")
+
+@app.post("/generate-video")
+def generate_video(req: GenerateVideoRequest, authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
+    return Response(content=_run_video_job(req), media_type="video/mp4")
+
+
+@app.post("/generate-video-async")
+def generate_video_async(req: GenerateVideoRequest, authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
+    job_id = uuid.uuid4().hex[:12]
+    _jobs[job_id] = {"status": "running", "error": None, "data": None}
+
+    def _worker():
+        try:
+            _jobs[job_id]["data"] = _run_video_job(req)
+            _jobs[job_id]["status"] = "done"
+        except Exception as exc:
+            _jobs[job_id]["error"] = str(exc)
+            _jobs[job_id]["status"] = "error"
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return {"job_id": job_id, "status": "running"}
+
+
+@app.get("/jobs/{job_id}")
+def job_status(job_id: str, authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
+    job = _jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return {"job_id": job_id, "status": job["status"], "error": job["error"]}
+
+
+@app.get("/jobs/{job_id}/result")
+def job_result(job_id: str, authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
+    job = _jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if job["status"] != "done" or not job["data"]:
+        raise HTTPException(status_code=409, detail=f"Job status is {job['status']}")
+    data = job["data"]
+    _jobs.pop(job_id, None)
+    return Response(content=data, media_type="video/mp4")
