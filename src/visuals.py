@@ -105,31 +105,39 @@ def _generate_custom_gpu_image(
     height: int = 1344,
 ) -> bytes:
     """Calls a self-hosted Colab/Kaggle T4 GPU server (colab_kaggle/server.py)."""
-    url, token = _resolve_gpu_creds(gpu_url, gpu_token)
-    if not url:
-        raise RuntimeError(
-            "Colab/Kaggle GPU URL is not configured and Cloudflare quota is exhausted."
-        )
-    headers = {"Content-Type": "application/json"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
+    for attempt in range(MAX_RETRIES + 1):
+        url, token = _resolve_gpu_creds(gpu_url, gpu_token)
+        if not url:
+            raise RuntimeError(
+                "Colab/Kaggle GPU URL is not configured and Cloudflare quota is exhausted."
+            )
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
 
-    resp = requests.post(
-        f"{url}/generate",
-        headers=headers,
-        json={
-            "prompt": _build_full_prompt(prompt, style_key)[:1500],
-            "width": width,
-            "height": height,
-            "steps": 4,
-            "seed": random.randint(1, 999_999),
-        },
-        timeout=90,
-    )
-    resp.raise_for_status()
-    if len(resp.content) < 2000:
-        raise RuntimeError("Custom GPU server returned invalid image payload")
-    return resp.content
+        resp = requests.post(
+            f"{url}/generate",
+            headers=headers,
+            json={
+                "prompt": _build_full_prompt(prompt, style_key)[:1500],
+                "width": width,
+                "height": height,
+                "steps": 4,
+                "seed": random.randint(1, 999_999),
+            },
+            timeout=90,
+        )
+        if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
+            wait = RETRY_BACKOFF_SECONDS[attempt]
+            print(f"      (Colab GPU {resp.status_code} — retrying in {wait}s)")
+            time.sleep(wait)
+            continue
+        resp.raise_for_status()
+        if len(resp.content) < 2000:
+            raise RuntimeError("Custom GPU server returned invalid image payload")
+        return resp.content
+
+    raise RuntimeError("Custom GPU image generation failed after retries")
 
 
 def _generate_custom_gpu_video(
@@ -211,10 +219,14 @@ def generate_scene_images(
         active = "custom_gpu"
 
     for i, prompt in enumerate(scene_prompts):
+        ext = ".mp4" if (active == "custom_gpu" and animate_video) else ".jpg"
+        existing = work_dir / f"scene_{i:02d}{ext}"
+        if existing.is_file() and existing.stat().st_size > 2000:
+            generated.append(existing)
+            continue
+
         if i > 0:
             time.sleep(INTER_REQUEST_DELAY_SECONDS)
-
-        ext = ".jpg"
         if active == "custom_gpu":
             if animate_video:
                 print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle SDXL->SVD video)...")
