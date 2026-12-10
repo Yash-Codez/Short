@@ -54,6 +54,7 @@ def upload_short(
     tags: List[str],
     hashtags: List[str] = None,
     privacy_status: Optional[str] = None,
+    is_short: bool = True,
 ) -> str:
     """Uploads video_path as a Short. Returns the new video's ID."""
     youtube = _get_service()
@@ -70,7 +71,7 @@ def upload_short(
     # "#Shorts" in the title/description is the strongest programmatic
     # signal YouTube uses to route a vertical, <60s upload onto the
     # Shorts shelf — there's no separate "shorts" endpoint.
-    if "#shorts" not in title.lower() and "#shorts" not in description.lower():
+    if is_short and "#shorts" not in title.lower() and "#shorts" not in description.lower():
         description = f"{description}\n\n#Shorts"
 
     body = {

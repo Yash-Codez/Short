@@ -94,9 +94,12 @@ def _image_to_animated_clip(
     index: int,
     emotion: str = "calm",
     enable_pan: bool = True,
+    width: Optional[int] = None,
+    height: Optional[int] = None,
 ) -> None:
-    """Converts a still image (zoompan) or AI video clip (.mp4) into a 9:16 H.264 clip."""
-    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    """Converts a still image (zoompan) or AI video clip (.mp4) into an H.264 clip."""
+    w = width or config.VIDEO_WIDTH
+    h = height or config.VIDEO_HEIGHT
     fps = config.VIDEO_FPS
     frames = max(15, int(round(duration * fps)))
 
@@ -146,9 +149,11 @@ def _image_to_animated_clip(
         x_expr = f"iw/2-(iw/zoom/2){shake}"
         y_expr = f"ih/2-(ih/zoom/2)-on*0.40{shake}"
 
+    scale_w = int(w * 1.33)
+    scale_h = int(h * 1.33)
     vf = (
-        f"scale=1440:2560:force_original_aspect_ratio=increase:flags=lanczos,"
-        f"crop=1440:2560,"
+        f"scale={scale_w}:{scale_h}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={scale_w}:{scale_h},"
         f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={w}x{h}:fps={fps},"
         f"setsar=1"
     )
@@ -167,6 +172,8 @@ def _build_scene_track(
     scene_emotions: List[str],
     work_dir: Path,
     enable_pan: bool = True,
+    width: Optional[int] = None,
+    height: Optional[int] = None,
 ) -> tuple[Path, List[float]]:
     clips: List[Path] = []
     cut_timestamps: List[float] = []
@@ -176,7 +183,10 @@ def _build_scene_track(
     for i, (img, dur, emo) in enumerate(zip(images, scene_durations, scene_emotions)):
         clip_dur = dur + (XFADE_DUR if i < len(images) - 1 else 0.0)
         clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
-        _image_to_animated_clip(img, clip_path, clip_dur, i, emotion=emo, enable_pan=enable_pan)
+        _image_to_animated_clip(
+            img, clip_path, clip_dur, i, emotion=emo, enable_pan=enable_pan,
+            width=width, height=height,
+        )
         clips.append(clip_path)
         elapsed += dur
         if i < len(images) - 1:
@@ -298,9 +308,10 @@ def _build_sound_design_audio(
     return out_audio_path
 
 
-def _make_particle_overlay(out_path: Path) -> Path:
+def _make_particle_overlay(out_path: Path, width: Optional[int] = None, height: Optional[int] = None) -> Path:
     """Generates a seamless tileable RGBA PNG of atmospheric rain streaks and embers."""
-    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    w = width or config.VIDEO_WIDTH
+    h = height or config.VIDEO_HEIGHT
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     rng = random.Random(42)
@@ -325,9 +336,10 @@ def _make_particle_overlay(out_path: Path) -> Path:
     return out_path
 
 
-def _make_speedlines_overlay(out_path: Path) -> Path:
+def _make_speedlines_overlay(out_path: Path, width: Optional[int] = None, height: Optional[int] = None) -> Path:
     """Generates radial manga action speed-lines around the outer perimeter."""
-    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    w = width or config.VIDEO_WIDTH
+    h = height or config.VIDEO_HEIGHT
     cx, cy = w // 2, h // 2
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -359,6 +371,8 @@ def render_video(
     enable_mastering: Optional[bool] = None,
     enable_sfx: Optional[bool] = None,
     beat_meta: Optional[List[dict]] = None,
+    width: Optional[int] = None,
+    height: Optional[int] = None,
 ) -> Path:
     work_dir.mkdir(parents=True, exist_ok=True)
     audio_duration = _ffprobe_duration(audio_path)
@@ -367,7 +381,8 @@ def render_video(
     )
     scene_emotions = _scene_emotions(beat_meta, len(scene_images))
     background, cut_timestamps = _build_scene_track(
-        scene_images, scene_durations, scene_emotions, work_dir, enable_pan=enable_pan
+        scene_images, scene_durations, scene_emotions, work_dir,
+        enable_pan=enable_pan, width=width, height=height,
     )
 
     master_on = config.ENABLE_VOICE_MASTERING if enable_mastering is None else enable_mastering
@@ -389,8 +404,8 @@ def render_video(
         escaped = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
         ass_filter = f"ass='{escaped}'"
 
-    particle_png = _make_particle_overlay(work_dir / "particles.png")
-    speedlines_png = _make_speedlines_overlay(work_dir / "speedlines.png")
+    particle_png = _make_particle_overlay(work_dir / "particles.png", width=width, height=height)
+    speedlines_png = _make_speedlines_overlay(work_dir / "speedlines.png", width=width, height=height)
 
     intense_windows = []
     flash_windows = []

@@ -92,6 +92,8 @@ def _generate_custom_gpu_image(
     style_key: str,
     gpu_url: Optional[str] = None,
     gpu_token: Optional[str] = None,
+    width: int = 768,
+    height: int = 1344,
 ) -> bytes:
     """Calls a self-hosted Colab/Kaggle T4 GPU server (colab_kaggle/server.py)."""
     url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
@@ -107,8 +109,8 @@ def _generate_custom_gpu_image(
         headers=headers,
         json={
             "prompt": _build_full_prompt(prompt, style_key)[:1500],
-            "width": 768,
-            "height": 1344,
+            "width": width,
+            "height": height,
             "steps": 4,
             "seed": random.randint(1, 999_999),
         },
@@ -282,6 +284,8 @@ def generate_scene_images(
     custom_gpu_url: Optional[str] = None,
     custom_gpu_token: Optional[str] = None,
     animate_video: bool = False,
+    width: int = 768,
+    height: int = 1344,
 ) -> List[Path]:
     """Generates one scene image (or SVD MP4 clip when animate_video=True) per prompt.
     provider: 'auto', 'cloudflare', 'custom_gpu', 'together', 'fal', or 'pollinations'.
@@ -314,7 +318,8 @@ def generate_scene_images(
             else:
                 print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle T4 GPU)...")
                 img_bytes = _generate_custom_gpu_image(
-                    prompt, visual_style, custom_gpu_url, custom_gpu_token
+                    prompt, visual_style, custom_gpu_url, custom_gpu_token,
+                    width=width, height=height,
                 )
         elif active == "together":
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Together FLUX)...")

@@ -51,15 +51,20 @@ def build_ass(
     output_path: Path,
     words_per_chunk: int = None,
     font_size: int = None,
+    width: int = None,
+    height: int = None,
+    margin_v: int = None,
 ) -> Path:
+    w = width or config.VIDEO_WIDTH
+    h = height or config.VIDEO_HEIGHT
     chunks = _chunk_words(word_timings, words_per_chunk or config.CAPTION_WORDS_PER_CHUNK)
 
     lines = [HEADER.format(
-        width=config.VIDEO_WIDTH,
-        height=config.VIDEO_HEIGHT,
+        width=w,
+        height=h,
         font=config.CAPTION_FONT,
         size=font_size or config.CAPTION_FONT_SIZE,
-        margin_v=int(config.VIDEO_HEIGHT * 0.32),
+        margin_v=margin_v if margin_v is not None else int(h * 0.32),
     )]
 
     for chunk in chunks:
