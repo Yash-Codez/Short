@@ -48,10 +48,25 @@ class VideoScript(BaseModel):
     scene_prompts: List[str] = Field(
         description="6-8 sequential visual prompts for manga art (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
     )
+    cliffhanger_or_payoff: str = Field(
+        default="",
+        description="1-sentence summary of this video's ending cliffhanger or final payoff"
+    )
 
     @property
     def script(self) -> str:
         return " ".join(b.text.strip() for b in self.beats if b.text.strip())
+
+
+class SeriesBible(BaseModel):
+    series_title: str = Field(description="Short, memorable original manga saga title (2-5 words)")
+    topic: str = Field(description="Short snake_case label for this series")
+    character_sheet: str = Field(
+        description="1 compact visual description of the main character(s) (hair, outfit, distinct mark) so every scene stays visually consistent"
+    )
+    part_outlines: List[str] = Field(
+        description="Exactly N 1-sentence plot outlines, escalating from Part 1 hook/mystery to Part N twist/payoff"
+    )
 
 
 SYSTEM_INSTRUCTION = """You write original, gripping 45-60s manga-style YouTube Shorts stories.
@@ -126,7 +141,7 @@ def _build_prompt(
     )
 
 
-def _generate_once(prompt: str) -> tuple[VideoScript, dict]:
+def _generate_once(prompt: str, schema=VideoScript) -> tuple:
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set")
 
@@ -134,7 +149,7 @@ def _generate_once(prompt: str) -> tuple[VideoScript, dict]:
     gen_config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
         response_mime_type="application/json",
-        response_schema=VideoScript,
+        response_schema=schema,
         temperature=1.05,
     )
 
@@ -226,6 +241,119 @@ def generate_script(
 
     if save_history:
         save_topic(script.topic, script.title)
+    return script
+
+
+def create_series_bible(
+    angle: Optional[str] = None,
+    total_parts: int = config.DEFAULT_SERIES_PARTS,
+    custom_premise: Optional[str] = None,
+) -> dict:
+    """Generates a compact SeriesBible for an N-part original manga saga."""
+    chosen_angle = angle or random.choice(config.CONTENT_ANGLES)
+    local_history = _load_recent_topics(config.LOCAL_DEDUP_LIMIT)
+    avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
+    avoid_line = ", ".join(avoid) if avoid else "none"
+    premise_block = f"\nCustom premise: {custom_premise.strip()}" if custom_premise else ""
+
+    prompt = (
+        f"Create a {total_parts}-part original manga story bible.\n"
+        f"Genre: {chosen_angle}{premise_block}\n"
+        f"Each part must end on a gripping hook/cliffhanger except Part {total_parts}, "
+        f"which delivers a shocking twist/payoff.\n"
+        f"Avoid repeating topics: {avoid_line}\n"
+        f"Return JSON matching SeriesBible with exactly {total_parts} part_outlines."
+    )
+    bible, token_info = _generate_once(prompt, schema=SeriesBible)
+    outlines = list(bible.part_outlines)[:total_parts]
+    while len(outlines) < total_parts:
+        outlines.append(f"Part {len(outlines) + 1}: Escalate the mystery toward the climax.")
+
+    return {
+        "series_title": bible.series_title,
+        "topic": bible.topic,
+        "genre": chosen_angle,
+        "character_sheet": bible.character_sheet,
+        "total_parts": total_parts,
+        "completed_parts": 0,
+        "part_outlines": outlines,
+        "last_cliffhanger": "",
+        "uploads": [],
+        "bible_tokens": token_info,
+    }
+
+
+def generate_series_part(
+    series_state: dict,
+    hook_style: Optional[str] = None,
+    target_words: Optional[str] = None,
+) -> VideoScript:
+    """Generates the next sequential part of an active multi-part series."""
+    part_num = int(series_state.get("completed_parts", 0)) + 1
+    total_parts = int(series_state.get("total_parts", 3))
+    outlines = series_state.get("part_outlines", [])
+    part_outline = outlines[part_num - 1] if part_num - 1 < len(outlines) else ""
+    last_cliffhanger = series_state.get("last_cliffhanger", "")
+
+    hook_key = hook_style or random.choice(list(config.HOOK_STYLES.keys()))
+    hook_rule = config.HOOK_STYLES.get(hook_key, next(iter(config.HOOK_STYLES.values())))
+    words = target_words or config.TARGET_SCRIPT_WORDS
+
+    if part_num == 1:
+        arc_rule = (
+            f"This is Part 1 of {total_parts}. Open with a killer hook, establish the stakes, "
+            f"and END on an irresistible cliffhanger (e.g. teasing Part 2)."
+        )
+    elif part_num < total_parts:
+        arc_rule = (
+            f"This is Part {part_num} of {total_parts}. Open IMMEDIATELY off the previous cliffhanger "
+            f"('{last_cliffhanger}') with a 1-line hook, escalate the danger, and END on an even "
+            f"sharper cliffhanger for Part {part_num + 1}."
+        )
+    else:
+        arc_rule = (
+            f"This is the FINAL Part ({part_num} of {total_parts}). Open immediately off the previous "
+            f"cliffhanger ('{last_cliffhanger}'), deliver the full shocking twist and payoff, and "
+            f"end on a resonant final line."
+        )
+
+    prompt = (
+        f"Series: {series_state['series_title']} (Genre: {series_state.get('genre', '')})\n"
+        f"Character visual consistency (use in scene_prompts): {series_state.get('character_sheet', '')}\n"
+        f"Plot for this part: {part_outline}\n"
+        f"Arc & cliffhanger rule: {arc_rule}\n"
+        f"Hook style: {hook_rule}\n"
+        f"Target total spoken words: {words}\n"
+        f"Return JSON matching VideoScript."
+    )
+
+    script, token_info = _generate_once(prompt, schema=VideoScript)
+
+    part_tag = f"(Part {part_num}/{total_parts})"
+    if f"part {part_num}" not in script.title.lower():
+        max_base = 90 - len(part_tag) - 1
+        script.title = f"{script.title[:max_base].rstrip()} {part_tag}"
+
+    prev_uploads = series_state.get("uploads", [])
+    if prev_uploads:
+        links = "\n".join(f"Part {u['part']}: {u['url']}" for u in prev_uploads)
+        script.description = (
+            f"{series_state['series_title']} — Part {part_num} of {total_parts}\n\n"
+            f"{script.description}\n\nPrevious parts:\n{links}"
+        )
+    else:
+        script.description = (
+            f"{series_state['series_title']} — Part 1 of {total_parts}\n\n{script.description}"
+        )
+
+    if token_info.get("total_tokens"):
+        print(
+            f"      series part {part_num}/{total_parts} tokens: "
+            f"{token_info['prompt_tokens']} in / {token_info['output_tokens']} out ({token_info['model']})"
+        )
+
+    object.__setattr__(script, "_token_info", token_info)
+    object.__setattr__(script, "_series_part", part_num)
     return script
 
 

@@ -36,6 +36,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 WORK_DIR = ROOT_DIR / "work"          # scratch space, wiped each run
 TOPICS_LOG = DATA_DIR / "used_topics.json"   # history, committed back to git
+SERIES_STATE_FILE = DATA_DIR / "active_series.json"  # active multi-part saga state
+DEFAULT_SERIES_PARTS = 3
 
 # --- Cloudflare Workers AI (image generation) ----------------------------
 CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"

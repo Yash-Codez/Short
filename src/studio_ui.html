@@ -199,6 +199,24 @@
     <section class="card">
       <h2>1. Story &amp; Production Controls</h2>
 
+      <label>Story Mode</label>
+      <select id="storyMode">
+        <option value="standalone">Standalone Story (1 Part)</option>
+        <option value="series_new">Start New Multi-Part Series</option>
+        <option value="series_next">Continue Active Series (Next Part)</option>
+      </select>
+
+      <div id="seriesPartsWrap" style="display:none;">
+        <label>Number of Parts in Series</label>
+        <select id="seriesParts">
+          <option value="2">2 Parts</option>
+          <option value="3" selected>3 Parts (Recommended)</option>
+          <option value="4">4 Parts</option>
+        </select>
+      </div>
+
+      <div id="activeSeriesBox" class="status" style="display:none;"></div>
+
       <label>Genre / Story Angle</label>
       <select id="angle"></select>
 
@@ -318,7 +336,42 @@
       voiceSel.innerHTML = cfg.voices
         .map(v => `<option value="${v.id}" ${v.id === cfg.default_voice ? "selected" : ""}>${v.label}</option>`)
         .join("");
+
+      renderActiveSeries(cfg.active_series);
     }
+
+    function renderActiveSeries(s) {
+      const box = $("activeSeriesBox");
+      if (!s || !s.series_title) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      const done = s.completed_parts || 0;
+      const total = s.total_parts || 0;
+      const uploadsHtml = (s.uploads || [])
+        .map(u => `<div>Part ${u.part}: <a href="${u.url}" target="_blank" style="color:#86efac;">${u.url}</a></div>`)
+        .join("");
+      box.innerHTML = `<strong>Active Series:</strong> ${s.series_title} (${done}/${total} uploaded)<br/>` +
+        `<span style="color:var(--muted);font-size:12px;">Characters: ${s.character_sheet || ""}</span>` +
+        (s.last_cliffhanger ? `<br/><span style="color:var(--warn);font-size:12px;">Last cliffhanger: ${s.last_cliffhanger}</span>` : "") +
+        uploadsHtml +
+        `<div style="margin-top:8px;"><button type="button" class="secondary" style="padding:5px 10px;font-size:11px;" onclick="resetSeries()">Reset Series</button></div>`;
+      if (done < total) {
+        $("storyMode").value = "series_next";
+      }
+      $("seriesPartsWrap").style.display = $("storyMode").value === "series_new" ? "block" : "none";
+    }
+
+    async function resetSeries() {
+      const res = await fetch("/api/series/reset", { method: "POST", body: "{}" });
+      const data = await res.json();
+      renderActiveSeries(data.active_series);
+    }
+
+    $("storyMode").onchange = () => {
+      $("seriesPartsWrap").style.display = $("storyMode").value === "series_new" ? "block" : "none";
+    };
 
     function renderBeats(beats) {
       const container = $("beatsContainer");
@@ -363,6 +416,8 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            story_mode: $("storyMode").value,
+            series_parts: Number($("seriesParts").value),
             angle: $("angle").value,
             hook_style: $("hookStyle").value,
             target_words: $("targetWords").value,
@@ -382,10 +437,12 @@
         const wordCount = (data.beats || []).map(b => b.text).join(" ").split(/\s+/).filter(Boolean).length;
         $("metaPills").innerHTML = `
           <span class="pill">topic: ${data.topic}</span>
+          ${data.series_part ? `<span class="pill">Part ${data.series_part}</span>` : ""}
           <span class="pill">${wordCount} words</span>
           <span class="pill">${(data.scene_prompts || []).length} scenes</span>
           ${ti.total_tokens ? `<span class="pill">${ti.prompt_tokens} in / ${ti.output_tokens} out (${ti.model})</span>` : ""}
         `;
+        renderActiveSeries(data.active_series);
         $("btnBuild").disabled = false;
         setStatus("Script ready! Review or edit beats & scene prompts, then click '2. Build Video'.", "ok");
       } catch (err) {
@@ -459,12 +516,15 @@
             tags: edited.tags || [],
             hashtags: edited.hashtags || [],
             privacy_status: $("privacySelect").value,
+            series_part: edited.series_part || null,
+            cliffhanger_or_payoff: edited.cliffhanger_or_payoff || "",
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Upload failed");
         upBox.className = "status ok";
         upBox.innerHTML = `Uploaded (${data.privacy_status}): <a href="${data.url}" target="_blank" style="color:#86efac;">${data.url}</a>`;
+        if (data.active_series !== undefined) renderActiveSeries(data.active_series);
       } catch (err) {
         upBox.className = "status err";
         upBox.textContent = "Upload error: " + err.message;

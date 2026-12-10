@@ -1,16 +1,14 @@
 """
-End-to-end pipeline: generate a script, voice it, caption it, find
-background footage, render the final vertical video, upload to YouTube.
-
-Run locally with:  python -m src.run
-Run in CI:          see .github/workflows/publish.yml
+End-to-end pipeline: generates an original manga story (continuing an active
+multi-part series sequentially or starting a new saga), voices it with
+emotions/dialogue, builds word-by-word captions, generates manga scenes via
+Cloudflare Workers AI, mixes SFX/mastering, renders 9:16 MP4, and uploads.
 """
 import shutil
 import sys
 import time
-from pathlib import Path
 
-from . import captions, config, render, script_gen, visuals, voice, youtube_upload
+from . import captions, config, render, script_gen, series_manager, visuals, voice, youtube_upload
 
 
 def main() -> None:
@@ -20,7 +18,17 @@ def main() -> None:
 
     try:
         print(f"[1/5] Generating script (run {run_id})...")
-        script = script_gen.generate_script()
+        series_state = series_manager.load_series()
+        if not series_manager.has_pending_part(series_state):
+            series_state = script_gen.create_series_bible(
+                total_parts=config.DEFAULT_SERIES_PARTS
+            )
+            series_manager.save_series(series_state)
+            print(f"      started series: {series_state['series_title']} ({series_state['total_parts']} parts)")
+
+        part_num = series_manager.next_part_number(series_state)
+        print(f"      continuing series: {series_state['series_title']} (Part {part_num}/{series_state['total_parts']})")
+        script = script_gen.generate_series_part(series_state)
         print(f"      topic: {script.topic}")
         print(f"      title: {script.title}")
 
@@ -45,14 +53,16 @@ def main() -> None:
         video_id = youtube_upload.upload_short(
             final_path, script.title, script.description, script.tags, script.hashtags
         )
+        script_gen.save_topic(f"{script.topic}_part_{part_num}", script.title)
+        series_manager.record_uploaded_part(
+            series_state, part_num, video_id, script.title, script.cliffhanger_or_payoff
+        )
         print(f"      done: https://youtube.com/watch?v={video_id}")
 
     except Exception as exc:
         print(f"PIPELINE FAILED: {exc}", file=sys.stderr)
         raise
     finally:
-        # Keep work_dir around on failure for debugging; clean up on success
-        # so repeated CI runs don't pile up disk usage.
         if (work_dir / "final.mp4").exists():
             shutil.rmtree(work_dir, ignore_errors=True)
 

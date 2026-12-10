@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, config, render, script_gen, visuals, voice, youtube_upload
+from . import captions, config, render, script_gen, series_manager, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -84,6 +84,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "default_voice": config.TTS_VOICE,
                 "default_privacy": config.YT_PRIVACY_STATUS,
                 "topic_history_limit": config.TOPIC_HISTORY_LIMIT,
+                "active_series": series_manager.load_series(),
             })
             return
 
@@ -133,16 +134,49 @@ class StudioHandler(BaseHTTPRequestHandler):
         try:
             payload = self._read_json()
 
+            if path == "/api/series/reset":
+                series_manager.clear_series()
+                self._send_json(200, {"active_series": None})
+                return
+
             if path == "/api/generate-script":
-                script = script_gen.generate_script(
-                    angle=payload.get("angle") or None,
-                    hook_style=payload.get("hook_style") or None,
-                    target_words=payload.get("target_words") or None,
-                    custom_premise=payload.get("custom_premise") or None,
-                    save_history=False,
-                )
+                mode = payload.get("story_mode", "standalone")
+                if mode == "series_new":
+                    parts = max(2, min(5, int(payload.get("series_parts", 3))))
+                    s_state = script_gen.create_series_bible(
+                        angle=payload.get("angle") or None,
+                        total_parts=parts,
+                        custom_premise=payload.get("custom_premise") or None,
+                    )
+                    series_manager.save_series(s_state)
+                    script = script_gen.generate_series_part(
+                        s_state,
+                        hook_style=payload.get("hook_style") or None,
+                        target_words=payload.get("target_words") or None,
+                    )
+                elif mode == "series_next":
+                    s_state = series_manager.load_series()
+                    if not series_manager.has_pending_part(s_state):
+                        self._send_json(400, {"error": "No pending parts in active series. Start a new series first."})
+                        return
+                    script = script_gen.generate_series_part(
+                        s_state,
+                        hook_style=payload.get("hook_style") or None,
+                        target_words=payload.get("target_words") or None,
+                    )
+                else:
+                    script = script_gen.generate_script(
+                        angle=payload.get("angle") or None,
+                        hook_style=payload.get("hook_style") or None,
+                        target_words=payload.get("target_words") or None,
+                        custom_premise=payload.get("custom_premise") or None,
+                        save_history=False,
+                    )
+
                 data = script.model_dump()
                 data["token_info"] = getattr(script, "_token_info", {})
+                data["series_part"] = getattr(script, "_series_part", None)
+                data["active_series"] = series_manager.load_series()
                 self._send_json(200, data)
                 return
 
@@ -223,6 +257,16 @@ class StudioHandler(BaseHTTPRequestHandler):
                     hashtags=payload.get("hashtags", []),
                     privacy_status=privacy,
                 )
+                if payload.get("series_part"):
+                    s_state = series_manager.load_series()
+                    if s_state:
+                        series_manager.record_uploaded_part(
+                            s_state,
+                            int(payload["series_part"]),
+                            video_id,
+                            payload.get("title", ""),
+                            payload.get("cliffhanger_or_payoff", ""),
+                        )
                 if payload.get("topic") and payload.get("title"):
                     script_gen.save_topic(payload["topic"], payload["title"])
 
@@ -230,6 +274,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     "video_id": video_id,
                     "url": f"https://youtube.com/watch?v={video_id}",
                     "privacy_status": privacy,
+                    "active_series": series_manager.load_series(),
                 })
                 return
 
