@@ -1,10 +1,13 @@
 """
-Generates original manga-style scene illustrations via Cloudflare Workers AI
-(@cf/black-forest-labs/flux-1-schnell), keyed off the scene_prompts produced
-by the script generator.
+Generates original scene illustrations via Cloudflare Workers AI
+(@cf/black-forest-labs/flux-1-schnell), with automatic free fallback to
+Pollinations.ai (model=flux) whenever Cloudflare's daily 10k-neuron quota
+or rate limit (429) is reached.
 """
 import base64
+import random
 import time
+import urllib.parse
 from pathlib import Path
 from typing import List
 
@@ -13,14 +16,23 @@ import requests
 from . import config
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
-MAX_RETRIES = 3
-RETRY_BACKOFF_SECONDS = [15, 35, 65]
+MAX_RETRIES = 2
+RETRY_BACKOFF_SECONDS = [10, 25]
 INTER_REQUEST_DELAY_SECONDS = 1.5
 
 NO_TEXT_SUFFIX = ", no text, no speech bubbles, no watermarks"
 
 
-def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str) -> bytes:
+def _build_full_prompt(prompt: str, style_key: str) -> str:
+    style_desc = config.VISUAL_STYLES.get(
+        style_key, config.VISUAL_STYLES[config.DEFAULT_VISUAL_STYLE]
+    )
+    return f"{prompt.strip()}, {style_desc}{NO_TEXT_SUFFIX}"[:2048]
+
+
+def _generate_cloudflare_image(
+    prompt: str, account_id: str, api_token: str, style_key: str
+) -> bytes:
     """Calls Cloudflare Workers AI flux-1-schnell and returns raw JPEG bytes."""
     url = (
         f"https://api.cloudflare.com/client/v4/accounts/{account_id}"
@@ -30,10 +42,8 @@ def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str
         "Authorization": f"Bearer {api_token}",
         "Content-Type": "application/json",
     }
-    style_desc = config.VISUAL_STYLES.get(style_key, config.VISUAL_STYLES[config.DEFAULT_VISUAL_STYLE])
-    full_prompt = f"{prompt.strip()}, {style_desc}{NO_TEXT_SUFFIX}"[:2048]
     payload = {
-        "prompt": full_prompt,
+        "prompt": _build_full_prompt(prompt, style_key),
         "steps": config.CLOUDFLARE_IMAGE_STEPS,
     }
 
@@ -41,12 +51,19 @@ def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str
     for attempt in range(MAX_RETRIES + 1):
         try:
             resp = requests.post(url, headers=headers, json=payload, timeout=90)
+            # Fail fast on daily neuron quota exhaustion (code 4006)
+            if resp.status_code == 429 and "4006" in resp.text:
+                resp.raise_for_status()
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
                 retry_after = resp.headers.get("Retry-After")
-                wait = int(retry_after) if (retry_after and retry_after.isdigit()) else RETRY_BACKOFF_SECONDS[attempt]
+                wait = (
+                    int(retry_after)
+                    if (retry_after and retry_after.isdigit())
+                    else RETRY_BACKOFF_SECONDS[attempt]
+                )
                 print(
-                    f"      (Cloudflare AI returned {resp.status_code} — "
-                    f"retrying in {wait}s, attempt {attempt + 2}/{MAX_RETRIES + 1})"
+                    f"      (Cloudflare AI {resp.status_code} — retrying in {wait}s, "
+                    f"attempt {attempt + 2}/{MAX_RETRIES + 1})"
                 )
                 time.sleep(wait)
                 continue
@@ -60,12 +77,11 @@ def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str
             return base64.b64decode(image_b64)
         except requests.RequestException as exc:
             last_error = exc
+            if isinstance(exc, requests.HTTPError) and exc.response is not None:
+                if exc.response.status_code == 429 and "4006" in exc.response.text:
+                    raise
             if attempt < MAX_RETRIES:
                 wait = RETRY_BACKOFF_SECONDS[attempt]
-                print(
-                    f"      (Cloudflare AI request error: {exc} — "
-                    f"retrying in {wait}s, attempt {attempt + 2}/{MAX_RETRIES + 1})"
-                )
                 time.sleep(wait)
                 continue
             raise
@@ -73,67 +89,81 @@ def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str
     raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
 
 
+def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
+    """Free zero-key fallback via Pollinations.ai Flux (native 9:16)."""
+    full_prompt = _build_full_prompt(prompt, style_key)[:900]
+    encoded = urllib.parse.quote(full_prompt, safe="")
+    seed = random.randint(1, 999_999)
+    url = (
+        f"https://image.pollinations.ai/prompt/{encoded}"
+        f"?width=768&height=1344&model=flux&nologo=true&seed={seed}"
+    )
+
+    for attempt in range(MAX_RETRIES + 1):
+        resp = requests.get(url, timeout=90)
+        if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
+            time.sleep(RETRY_BACKOFF_SECONDS[attempt])
+            continue
+        resp.raise_for_status()
+        if not resp.headers.get("content-type", "").startswith("image/") or len(resp.content) < 2000:
+            raise RuntimeError(f"Pollinations returned non-image response ({len(resp.content)} bytes)")
+        return resp.content
+
+    raise RuntimeError("Pollinations image generation failed after retries")
+
+
 def generate_scene_images(
     scene_prompts: List[str],
     work_dir: Path,
     visual_style: str = config.DEFAULT_VISUAL_STYLE,
+    provider: str = "auto",
 ) -> List[Path]:
-    """Generates one manga-style image per scene prompt. Returns paths in order."""
-    missing = [
-        name
-        for name, val in [
-            ("CLOUDFLARE_ACCOUNT_ID", config.CLOUDFLARE_ACCOUNT_ID),
-            ("CLOUDFLARE_API_TOKEN", config.CLOUDFLARE_API_TOKEN),
-        ]
-        if not val
-    ]
-    if missing:
-        raise RuntimeError(f"Missing Cloudflare credentials: {', '.join(missing)}")
-
+    """Generates one scene image per prompt.
+    provider: 'auto' (Cloudflare first, Pollinations on 429), 'cloudflare', or 'pollinations'.
+    """
     if not scene_prompts:
         raise RuntimeError("No scene_prompts provided for image generation")
 
+    cf_ready = bool(config.CLOUDFLARE_ACCOUNT_ID and config.CLOUDFLARE_API_TOKEN)
+    if provider == "cloudflare" and not cf_ready:
+        raise RuntimeError("Missing Cloudflare credentials (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN)")
+
     work_dir.mkdir(parents=True, exist_ok=True)
     generated: List[Path] = []
+    use_pollinations = provider == "pollinations" or (provider == "auto" and not cf_ready)
 
     for i, prompt in enumerate(scene_prompts):
         if i > 0:
             time.sleep(INTER_REQUEST_DELAY_SECONDS)
-        print(f"      generating scene {i + 1}/{len(scene_prompts)}...")
-        try:
-            img_bytes = _generate_image(
-                prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN, visual_style
-            )
-            out_path = work_dir / f"scene_{i:02d}.jpg"
-            out_path.write_bytes(img_bytes)
-            generated.append(out_path)
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else None
-            if status == 429 and len(generated) >= 4:
-                print(
-                    f"      (Cloudflare 429 quota/rate limit hit at scene {i + 1}; "
-                    f"reusing {len(generated)} generated scenes for remaining slots)"
+
+        if use_pollinations:
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Pollinations Flux)...")
+            img_bytes = _generate_pollinations_image(prompt, visual_style)
+        else:
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Cloudflare Flux)...")
+            try:
+                img_bytes = _generate_cloudflare_image(
+                    prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN, visual_style
                 )
-                while len(generated) < len(scene_prompts):
-                    generated.append(generated[len(generated) % len(generated)])
-                break
-            if status == 429:
-                raise RuntimeError(
-                    "Cloudflare Workers AI 429 (free-tier rate limit or 10,000 neurons/day "
-                    "quota reached — resets at 00:00 UTC)."
-                ) from exc
-            raise
+            except requests.HTTPError as exc:
+                status = exc.response.status_code if exc.response is not None else None
+                if status == 429 and provider == "auto":
+                    print("      (Cloudflare 429 quota reached — switching to free Pollinations.ai fallback)")
+                    use_pollinations = True
+                    img_bytes = _generate_pollinations_image(prompt, visual_style)
+                else:
+                    raise
+
+        out_path = work_dir / f"scene_{i:02d}.jpg"
+        out_path.write_bytes(img_bytes)
+        generated.append(out_path)
 
     return generated
 
 
 if __name__ == "__main__":
-    # Quick manual test: python -m src.visuals
     imgs = generate_scene_images(
-        [
-            "A lone swordsman standing on a rain-soaked wooden bridge at midnight",
-            "Close-up of a glowing cracked mask on a stone altar",
-        ],
+        ["A lone swordsman standing on a rain-soaked wooden bridge at midnight"],
         Path("test_bg"),
     )
     print("Generated:", imgs)

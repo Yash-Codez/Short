@@ -233,8 +233,15 @@
       <label>Custom Premise (optional — overrides random idea)</label>
       <textarea id="customPremise" placeholder="e.g. A blind mapmaker discovers every line he draws erases a real street..."></textarea>
 
-      <label>Manga Visual Style (Cloudflare flux-1-schnell)</label>
+      <label>Visual Style</label>
       <select id="visualStyle"></select>
+
+      <label>Image Provider</label>
+      <select id="imageProvider">
+        <option value="auto" selected>Auto (Cloudflare → Pollinations Fallback)</option>
+        <option value="pollinations">Pollinations.ai (Free Unlimited Flux)</option>
+        <option value="cloudflare">Cloudflare Workers AI Only</option>
+      </select>
 
       <label>Narrator Voice (edge-tts)</label>
       <select id="narratorVoice"></select>
@@ -485,6 +492,7 @@
             scene_prompts: edited.scene_prompts,
             narrator_voice: $("narratorVoice").value,
             visual_style: $("visualStyle").value,
+            image_provider: $("imageProvider").value,
             words_per_chunk: Number($("wordsPerChunk").value),
             use_emotions: $("useEmotions").checked,
             use_dialogue_voices: $("useDialogue").checked,

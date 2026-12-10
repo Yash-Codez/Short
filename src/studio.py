@@ -221,6 +221,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     scene_prompts,
                     build_dir,
                     visual_style=payload.get("visual_style") or config.DEFAULT_VISUAL_STYLE,
+                    provider=payload.get("image_provider") or "auto",
                 )
 
                 final_path = build_dir / "final.mp4"
