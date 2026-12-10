@@ -17,16 +17,24 @@ from . import config
 TICKS_PER_SECOND = 10_000_000  # edge-tts reports offset/duration in 100ns ticks
 
 EMOTION_PRESETS = {
-    "tense": {"rate": "+10%", "pitch": "-2Hz"},
-    "whisper": {"rate": "-4%", "pitch": "-5Hz"},
-    "intense": {"rate": "+14%", "pitch": "+4Hz"},
-    "calm": {"rate": "+2%", "pitch": "+0Hz"},
-    "shock": {"rate": "+12%", "pitch": "+6Hz"},
+    "tense": {"rate": "+10%", "pitch": "-2Hz", "volume": "+0%"},
+    "whisper": {"rate": "-6%", "pitch": "-5Hz", "volume": "-12%"},
+    "intense": {"rate": "+14%", "pitch": "+4Hz", "volume": "+8%"},
+    "calm": {"rate": "+2%", "pitch": "+0Hz", "volume": "+0%"},
+    "shock": {"rate": "+12%", "pitch": "+6Hz", "volume": "+12%"},
 }
 
 SPEAKER_TONE_OVERRIDES = {
-    "sheru": {"rate": "-5%", "pitch": "-16Hz"},
-    "opponent": {"rate": "+6%", "pitch": "+2Hz"},
+    "sheru": {"rate": "-5%", "pitch": "-16Hz", "volume": "+8%"},
+    "opponent": {"rate": "+6%", "pitch": "+2Hz", "volume": "+4%"},
+}
+
+EMOTION_DSP_FILTERS = {
+    "whisper": "highpass=f=130,aecho=0.6:0.5:25:0.22,volume=0.88",
+    "intense": "equalizer=f=3000:t=q:w=1.5:g=4,equalizer=f=120:t=q:w=1.2:g=3,acompressor=threshold=-16dB:ratio=3",
+    "shock": "equalizer=f=3200:t=q:w=1.5:g=4.5,equalizer=f=110:t=q:w=1.2:g=4,acompressor=threshold=-15dB:ratio=3.5",
+    "tense": "highpass=f=85,equalizer=f=220:t=q:w=1.2:g=2",
+    "calm": "highpass=f=80",
 }
 
 
@@ -51,12 +59,14 @@ async def _synthesize_segment(
     voice_name: str,
     rate: str,
     pitch: str,
+    volume: str = "+0%",
 ) -> List[WordTiming]:
     communicate = edge_tts.Communicate(
         text,
         voice_name,
         rate=rate,
         pitch=pitch,
+        volume=volume,
         boundary="WordBoundary",
     )
 
@@ -97,6 +107,18 @@ def synthesize(
             rate or config.TTS_RATE,
             pitch,
         )
+    )
+
+
+def _apply_emotion_dsp(raw_path: Path, out_path: Path, emotion: str, speaker: str) -> None:
+    """Applies per-beat emotional EQ/reverb/compression via FFmpeg."""
+    if speaker == "sheru":
+        af = "equalizer=f=95:t=q:w=1.2:g=5,aecho=0.8:0.7:35:0.16,acompressor=threshold=-16dB:ratio=3"
+    else:
+        af = EMOTION_DSP_FILTERS.get(emotion, "highpass=f=80")
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", str(raw_path), "-af", af, "-c:a", "libmp3lame", "-q:a", "2", str(out_path)],
+        capture_output=True, text=True, check=True,
     )
 
 
@@ -144,14 +166,21 @@ def synthesize_beats_detailed(
                 override = SPEAKER_TONE_OVERRIDES[speaker]
                 rate = override["rate"]
                 pitch = override["pitch"]
+                volume = override["volume"]
             else:
                 rate = preset["rate"] if emotions_on else config.TTS_RATE
                 pitch = preset["pitch"] if emotions_on else "+0Hz"
+                volume = preset["volume"] if emotions_on else "+0%"
 
+            raw_seg_path = tmp_dir / f"raw_{idx:02d}.mp3"
             seg_path = tmp_dir / f"seg_{idx:02d}.mp3"
             seg_timings = asyncio.run(
-                _synthesize_segment(text, seg_path, voice_name, rate, pitch)
+                _synthesize_segment(text, raw_seg_path, voice_name, rate, pitch, volume)
             )
+            if emotions_on:
+                _apply_emotion_dsp(raw_seg_path, seg_path, emotion, speaker)
+            else:
+                seg_path = raw_seg_path
             seg_duration = _probe_duration(seg_path)
 
             for wt in seg_timings:
@@ -165,6 +194,7 @@ def synthesize_beats_detailed(
 
             seg_paths.append(seg_path)
             beat_meta.append({
+                "start": cumulative_offset,
                 "duration": seg_duration,
                 "emotion": emotion,
                 "speaker": speaker,

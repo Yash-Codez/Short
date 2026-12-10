@@ -1,7 +1,9 @@
 """
-Assembles the final vertical video: converts generated manga scene images
-into panned 9:16 clips covering the voiceover length, burns in the ASS
-captions, and mixes mastered voiceover + subtle ambient bed + transition SFX.
+Assembles the final vertical video: turns generated manga/3D scene images
+into animated 9:16 clips (smooth Ken Burns zoom+pan + handheld shake on
+intense beats), joins them with xfade/flash transitions, overlays animated
+word-by-word ASS captions, and mixes mastered voice + ambient bed +
+transition whooshes + sub-bass impact hits.
 """
 import json
 import subprocess
@@ -9,6 +11,9 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import config
+
+XFADE_DUR = 0.35
+XFADE_TYPES = ["smoothleft", "wipeleft", "slideup", "fade", "smoothright"]
 
 
 def _run(cmd: List[str]) -> None:
@@ -28,67 +33,12 @@ def _ffprobe_duration(path: Path) -> float:
     return float(json.loads(result.stdout)["format"]["duration"])
 
 
-def _pan_expression(index: int, duration: float) -> str:
-    """Returns a smooth 9:16 pan crop expression for a 2160x2160+ upscaled image."""
-    w = config.VIDEO_WIDTH
-    h = config.VIDEO_HEIGHT
-    dur = max(duration, 0.5)
-    mode = index % 4
-
-    if mode == 0:
-        x = f"(iw-{w})*0.15+(iw-{w})*0.7*(t/{dur:.3f})"
-        y = f"(ih-{h})/2"
-    elif mode == 1:
-        x = f"(iw-{w})*0.85-(iw-{w})*0.7*(t/{dur:.3f})"
-        y = f"(ih-{h})/2"
-    elif mode == 2:
-        x = f"(iw-{w})/2"
-        y = f"(ih-{h})*0.05+(ih-{h})*0.9*(t/{dur:.3f})"
-    else:
-        x = f"(iw-{w})/2"
-        y = f"(ih-{h})*0.95-(ih-{h})*0.9*(t/{dur:.3f})"
-
-    return f"crop={w}:{h}:x='{x}':y='{y}'"
-
-
-def _image_to_panned_clip(
-    src_image: Path,
-    dst_clip: Path,
-    duration: float,
-    index: int,
-    enable_pan: bool = True,
-) -> None:
-    """Converts a still image into a 9:16 H.264 clip (panned or centered crop)."""
-    scale_target = max(config.VIDEO_WIDTH, config.VIDEO_HEIGHT) + 240  # 2160 for 1080x1920
-    if enable_pan:
-        crop_expr = _pan_expression(index, duration)
-    else:
-        crop_expr = f"crop={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT}"
-    vf = (
-        f"scale={scale_target}:{scale_target}:force_original_aspect_ratio=increase:flags=lanczos,"
-        f"{crop_expr},"
-        f"fps={config.VIDEO_FPS},setsar=1"
-    )
-    _run([
-        "ffmpeg", "-y",
-        "-loop", "1",
-        "-t", f"{duration:.3f}",
-        "-i", str(src_image),
-        "-vf", vf,
-        "-an",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-        str(dst_clip),
-    ])
-
-
 def compute_beat_synced_durations(
     beat_meta: Optional[List[dict]],
     num_scenes: int,
     total_duration: float,
 ) -> List[float]:
-    """Maps spoken story beat durations & emotions to scene panel durations.
-    When counts match, scenes cut on exact beat boundaries; otherwise weights
-    panels by their corresponding beat's duration and emotional pacing."""
+    """Maps spoken story beat durations & emotions to scene panel durations."""
     if num_scenes <= 0:
         return []
     target_total = total_duration + 0.5
@@ -123,9 +73,83 @@ def compute_beat_synced_durations(
     return [max(1.2, target_total * (w / total_w)) for w in raw_weights]
 
 
+def _scene_emotions(beat_meta: Optional[List[dict]], num_scenes: int) -> List[str]:
+    if not beat_meta:
+        return ["calm"] * num_scenes
+    out: List[str] = []
+    for i in range(num_scenes):
+        b_idx = min(len(beat_meta) - 1, int(i * len(beat_meta) / num_scenes))
+        out.append(beat_meta[b_idx].get("emotion", "calm"))
+    return out
+
+
+def _image_to_animated_clip(
+    src_image: Path,
+    dst_clip: Path,
+    duration: float,
+    index: int,
+    emotion: str = "calm",
+    enable_pan: bool = True,
+) -> None:
+    """Converts a still image into an animated 9:16 H.264 clip with smooth
+    zoom+pan (or handheld micro-shake on intense/shock beats)."""
+    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    fps = config.VIDEO_FPS
+    frames = max(15, int(round(duration * fps)))
+
+    if not enable_pan:
+        vf = (
+            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop={w}:{h},fps={fps},setsar=1"
+        )
+        _run([
+            "ffmpeg", "-y", "-loop", "1", "-t", f"{duration:.3f}", "-i", str(src_image),
+            "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-pix_fmt", "yuv420p", str(dst_clip),
+        ])
+        return
+
+    # Alternate zoom-in and zoom-out with directional pan + subtle shake on intense/shock
+    mode = index % 4
+    zoom_step = 0.18 / frames
+    if mode in (0, 2):
+        z_expr = f"min(zoom+{zoom_step:.6f},1.20)"
+    else:
+        z_expr = f"if(eq(on,1),1.20,max(1.00,zoom-{zoom_step:.6f}))"
+
+    shake = "+3*sin(on*0.8)" if emotion in ("intense", "shock") else ""
+    if mode == 0:
+        x_expr = f"iw/2-(iw/zoom/2)+on*0.35{shake}"
+        y_expr = f"ih/2-(ih/zoom/2){shake}"
+    elif mode == 1:
+        x_expr = f"iw/2-(iw/zoom/2)-on*0.35{shake}"
+        y_expr = f"ih/2-(ih/zoom/2){shake}"
+    elif mode == 2:
+        x_expr = f"iw/2-(iw/zoom/2){shake}"
+        y_expr = f"ih/2-(ih/zoom/2)+on*0.40{shake}"
+    else:
+        x_expr = f"iw/2-(iw/zoom/2){shake}"
+        y_expr = f"ih/2-(ih/zoom/2)-on*0.40{shake}"
+
+    vf = (
+        f"scale=1440:2560:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop=1440:2560,"
+        f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={w}x{h}:fps={fps},"
+        f"setsar=1"
+    )
+    _run([
+        "ffmpeg", "-y", "-i", str(src_image),
+        "-vf", vf,
+        "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        str(dst_clip),
+    ])
+
+
 def _build_scene_track(
     images: List[Path],
     scene_durations: List[float],
+    scene_emotions: List[str],
     work_dir: Path,
     enable_pan: bool = True,
 ) -> tuple[Path, List[float]]:
@@ -133,24 +157,46 @@ def _build_scene_track(
     cut_timestamps: List[float] = []
     elapsed = 0.0
 
-    for i, (img, dur) in enumerate(zip(images, scene_durations)):
+    # Add XFADE_DUR overlap to every clip except the last so xfade preserves total length
+    for i, (img, dur, emo) in enumerate(zip(images, scene_durations, scene_emotions)):
+        clip_dur = dur + (XFADE_DUR if i < len(images) - 1 else 0.0)
         clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
-        _image_to_panned_clip(img, clip_path, dur, i, enable_pan=enable_pan)
+        _image_to_animated_clip(img, clip_path, clip_dur, i, emotion=emo, enable_pan=enable_pan)
         clips.append(clip_path)
         elapsed += dur
         if i < len(images) - 1:
             cut_timestamps.append(elapsed)
 
-    list_path = work_dir / "concat_list.txt"
-    with open(list_path, "w", encoding="utf-8") as f:
-        for c in clips:
-            f.write(f"file '{c.resolve().as_posix()}'\n")
-
     track_path = work_dir / "background_track.mp4"
-    _run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
-        "-c", "copy", str(track_path),
+    if len(clips) == 1:
+        clips[0].replace(track_path)
+        return track_path, cut_timestamps
+
+    # Chain xfade transitions between animated clips
+    cmd = ["ffmpeg", "-y"]
+    for c in clips:
+        cmd.extend(["-i", str(c)])
+
+    filters = []
+    prev_label = "[0:v]"
+    offset = 0.0
+    for i in range(1, len(clips)):
+        offset += scene_durations[i - 1]
+        out_label = "[vout]" if i == len(clips) - 1 else f"[vx{i}]"
+        emo = scene_emotions[i]
+        trans = "fadewhite" if emo == "shock" else XFADE_TYPES[(i - 1) % len(XFADE_TYPES)]
+        filters.append(
+            f"{prev_label}[{i}:v]xfade=transition={trans}:duration={XFADE_DUR:.2f}:offset={offset:.3f}{out_label}"
+        )
+        prev_label = out_label
+
+    cmd.extend([
+        "-filter_complex", ";".join(filters),
+        "-map", "[vout]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        str(track_path),
     ])
+    _run(cmd)
     return track_path, cut_timestamps
 
 
@@ -159,11 +205,12 @@ def _build_sound_design_audio(
     out_audio_path: Path,
     duration: float,
     cut_timestamps: List[float],
+    beat_meta: Optional[List[dict]],
     enable_mastering: bool,
     enable_sfx: bool,
 ) -> Path:
-    """Applies broadcast voice mastering and optionally mixes a subtle dark
-    ambient bed + scene-transition whoosh SFX using pure FFmpeg synthesis."""
+    """Applies broadcast voice mastering and mixes dark ambient drone,
+    beat-synced transition whooshes, and sub-bass impact hits."""
     if not enable_mastering and not enable_sfx:
         return voice_path
 
@@ -186,8 +233,6 @@ def _build_sound_design_audio(
         return out_audio_path
 
     dur_str = f"{duration + 0.6:.2f}"
-    # Subtle dark atmospheric drone (low-passed brown noise + soft 55Hz sub-pad)
-    # plus short filtered-noise transition whooshes at each scene cut.
     filters = [
         voice_chain,
         f"anoisesrc=color=brown:duration={dur_str}:amplitude=0.06,lowpass=f=240,volume=0.35[drone_n]",
@@ -207,6 +252,22 @@ def _build_sound_design_audio(
             f"adelay={cut_ms}|{cut_ms}[{lbl}]"
         )
         mix_labels.append(f"[{lbl}]")
+
+    # Add sub-bass impact hits on shock or Sheru boss drop beats
+    if beat_meta:
+        hit_idx = 0
+        for b in beat_meta:
+            b_start = float(b.get("start", 0.0))
+            if b_start > 0.25 and (b.get("emotion") == "shock" or b.get("speaker") == "sheru"):
+                hit_idx += 1
+                hit_ms = int(b_start * 1000)
+                hlbl = f"hit{hit_idx}"
+                filters.append(
+                    f"sine=frequency=58:duration=0.45,"
+                    f"afade=t=out:st=0.05:d=0.40,volume=0.35,"
+                    f"adelay={hit_ms}|{hit_ms}[{hlbl}]"
+                )
+                mix_labels.append(f"[{hlbl}]")
 
     filters.append(
         f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[mix]"
@@ -238,8 +299,9 @@ def render_video(
     scene_durations = compute_beat_synced_durations(
         beat_meta, len(scene_images), audio_duration
     )
+    scene_emotions = _scene_emotions(beat_meta, len(scene_images))
     background, cut_timestamps = _build_scene_track(
-        scene_images, scene_durations, work_dir, enable_pan=enable_pan
+        scene_images, scene_durations, scene_emotions, work_dir, enable_pan=enable_pan
     )
 
     master_on = config.ENABLE_VOICE_MASTERING if enable_mastering is None else enable_mastering
@@ -249,6 +311,7 @@ def render_video(
         work_dir / "mixed_audio.m4a",
         audio_duration,
         cut_timestamps,
+        beat_meta,
         enable_mastering=master_on,
         enable_sfx=sfx_on,
     )
@@ -264,7 +327,7 @@ def render_video(
         "ffmpeg", "-y",
         "-i", str(background),
         "-i", str(mixed_audio),
-        "-vf", ass_filter,
+        "-vf", f"vignette=PI/5,{ass_filter}",
         "-map", "0:v:0", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
@@ -293,7 +356,7 @@ if __name__ == "__main__":
           "-frames:v", "1", str(img_b)])
 
     demo_words = [WordTiming("Testing", 0.2, 0.4), WordTiming("the", 0.6, 0.15),
-                  WordTiming("manga", 0.8, 0.5), WordTiming("pipeline", 1.4, 0.6)]
+                  WordTiming("animated", 0.8, 0.5), WordTiming("pipeline", 1.4, 0.6)]
     ass_path = build_ass(demo_words, tmp / "captions.ass")
 
     out = render_video(
@@ -302,6 +365,9 @@ if __name__ == "__main__":
         [img_a, img_b],
         tmp / "final.mp4",
         tmp / "work",
-        beat_meta=[{"duration": 4.0, "emotion": "whisper"}, {"duration": 2.0, "emotion": "shock"}],
+        beat_meta=[
+            {"start": 0.0, "duration": 3.5, "emotion": "whisper", "speaker": "narrator"},
+            {"start": 3.5, "duration": 2.5, "emotion": "shock", "speaker": "sheru"},
+        ],
     )
     print("Rendered:", out, "-", _ffprobe_duration(out), "seconds")

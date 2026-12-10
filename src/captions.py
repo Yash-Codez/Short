@@ -68,8 +68,9 @@ def build_ass(
         start = chunk[0].start
         end = max(chunk[-1].start + chunk[-1].duration, start + 0.05)
         text = _escape(" ".join(w.text for w in chunk).upper())
+        pop = r"{\fscx84\fscy84\t(0,70,\fscx110\fscy110)\t(70,150,\fscx100\fscy100)}"
         lines.append(
-            f"Dialogue: 0,{_fmt_time(start)},{_fmt_time(end)},Default,,0,0,0,,{text}\n"
+            f"Dialogue: 0,{_fmt_time(start)},{_fmt_time(end)},Default,,0,0,0,,{pop}{text}\n"
         )
 
     output_path.write_text("".join(lines), encoding="utf-8")
