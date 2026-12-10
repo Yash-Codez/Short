@@ -192,7 +192,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     return
 
                 audio_path = build_dir / "voice.mp3"
-                word_timings = voice.synthesize_beats(
+                word_timings, beat_meta = voice.synthesize_beats_detailed(
                     beats,
                     audio_path,
                     narrator_voice=payload.get("narrator_voice") or config.TTS_VOICE,
@@ -222,6 +222,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     enable_pan=bool(payload.get("enable_pan", True)),
                     enable_mastering=bool(payload.get("enable_mastering", True)),
                     enable_sfx=bool(payload.get("enable_sfx", True)),
+                    beat_meta=beat_meta,
                 )
 
                 duration = word_timings[-1].start + word_timings[-1].duration

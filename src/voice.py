@@ -95,16 +95,17 @@ def synthesize(
     )
 
 
-def synthesize_beats(
+def synthesize_beats_detailed(
     beats: Iterable,
     audio_path: Path,
     narrator_voice: Optional[str] = None,
     use_emotions: Optional[bool] = None,
     use_dialogue_voices: Optional[bool] = None,
-) -> List[WordTiming]:
+) -> tuple[List[WordTiming], List[dict]]:
     """Synthesizes a sequence of StoryBeat objects (or dicts) with per-beat
     emotion presets and dialogue voice switching, concatenates them cleanly,
-    and returns globally-aligned WordTiming objects."""
+    and returns (word_timings, beat_meta) where each beat_meta entry holds
+    duration, emotion, and speaker for beat-synced scene cuts."""
     beats_list = list(beats)
     if not beats_list:
         raise ValueError("Cannot synthesize empty beats list")
@@ -114,6 +115,7 @@ def synthesize_beats(
     base_narrator = narrator_voice or config.TTS_VOICE
 
     all_timings: List[WordTiming] = []
+    beat_meta: List[dict] = []
 
     with tempfile.TemporaryDirectory() as tmp_str:
         tmp_dir = Path(tmp_str)
@@ -152,6 +154,11 @@ def synthesize_beats(
                 )
 
             seg_paths.append(seg_path)
+            beat_meta.append({
+                "duration": seg_duration,
+                "emotion": emotion,
+                "speaker": speaker,
+            })
             cumulative_offset += seg_duration
 
         if len(seg_paths) == 1:
@@ -172,7 +179,25 @@ def synthesize_beats(
                 capture_output=True, text=True, check=True,
             )
 
-    return all_timings
+    return all_timings, beat_meta
+
+
+def synthesize_beats(
+    beats: Iterable,
+    audio_path: Path,
+    narrator_voice: Optional[str] = None,
+    use_emotions: Optional[bool] = None,
+    use_dialogue_voices: Optional[bool] = None,
+) -> List[WordTiming]:
+    """Backward-compatible wrapper returning only WordTiming objects."""
+    timings, _ = synthesize_beats_detailed(
+        beats,
+        audio_path,
+        narrator_voice=narrator_voice,
+        use_emotions=use_emotions,
+        use_dialogue_voices=use_dialogue_voices,
+    )
+    return timings
 
 
 if __name__ == "__main__":

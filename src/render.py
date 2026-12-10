@@ -81,18 +81,65 @@ def _image_to_panned_clip(
     ])
 
 
+def compute_beat_synced_durations(
+    beat_meta: Optional[List[dict]],
+    num_scenes: int,
+    total_duration: float,
+) -> List[float]:
+    """Maps spoken story beat durations & emotions to scene panel durations.
+    When counts match, scenes cut on exact beat boundaries; otherwise weights
+    panels by their corresponding beat's duration and emotional pacing."""
+    if num_scenes <= 0:
+        return []
+    target_total = total_duration + 0.5
+
+    if not beat_meta:
+        even = target_total / num_scenes
+        return [even] * num_scenes
+
+    if len(beat_meta) == num_scenes:
+        durs = [max(1.2, float(b.get("duration", 3.0))) for b in beat_meta]
+        scale = total_duration / (sum(durs) or 1.0)
+        durs = [d * scale for d in durs]
+        durs[-1] += 0.5
+        return durs
+
+    emotion_weight = {
+        "shock": 0.82,
+        "intense": 0.88,
+        "tense": 0.95,
+        "calm": 1.08,
+        "whisper": 1.12,
+    }
+    raw_weights: List[float] = []
+    for i in range(num_scenes):
+        b_idx = min(len(beat_meta) - 1, int(i * len(beat_meta) / num_scenes))
+        b = beat_meta[b_idx]
+        base = max(1.2, float(b.get("duration", 3.0)))
+        w = emotion_weight.get(b.get("emotion", "calm"), 1.0)
+        raw_weights.append(base * w)
+
+    total_w = sum(raw_weights) or 1.0
+    return [max(1.2, target_total * (w / total_w)) for w in raw_weights]
+
+
 def _build_scene_track(
     images: List[Path],
-    min_duration: float,
+    scene_durations: List[float],
     work_dir: Path,
     enable_pan: bool = True,
-) -> tuple[Path, float]:
-    scene_duration = (min_duration + 0.5) / len(images)
+) -> tuple[Path, List[float]]:
     clips: List[Path] = []
-    for i, img in enumerate(images):
+    cut_timestamps: List[float] = []
+    elapsed = 0.0
+
+    for i, (img, dur) in enumerate(zip(images, scene_durations)):
         clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
-        _image_to_panned_clip(img, clip_path, scene_duration, i, enable_pan=enable_pan)
+        _image_to_panned_clip(img, clip_path, dur, i, enable_pan=enable_pan)
         clips.append(clip_path)
+        elapsed += dur
+        if i < len(images) - 1:
+            cut_timestamps.append(elapsed)
 
     list_path = work_dir / "concat_list.txt"
     with open(list_path, "w", encoding="utf-8") as f:
@@ -104,15 +151,14 @@ def _build_scene_track(
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
         "-c", "copy", str(track_path),
     ])
-    return track_path, scene_duration
+    return track_path, cut_timestamps
 
 
 def _build_sound_design_audio(
     voice_path: Path,
     out_audio_path: Path,
     duration: float,
-    num_scenes: int,
-    scene_duration: float,
+    cut_timestamps: List[float],
     enable_mastering: bool,
     enable_sfx: bool,
 ) -> Path:
@@ -151,8 +197,8 @@ def _build_sound_design_audio(
     ]
 
     mix_labels = ["[voice]", "[bed]"]
-    for k in range(1, num_scenes):
-        cut_ms = max(0, int((k * scene_duration - 0.12) * 1000))
+    for k, cut_sec in enumerate(cut_timestamps, start=1):
+        cut_ms = max(0, int((cut_sec - 0.12) * 1000))
         lbl = f"sfx{k}"
         filters.append(
             f"anoisesrc=color=pink:duration=0.32:amplitude=0.18,"
@@ -185,11 +231,15 @@ def render_video(
     enable_pan: bool = True,
     enable_mastering: Optional[bool] = None,
     enable_sfx: Optional[bool] = None,
+    beat_meta: Optional[List[dict]] = None,
 ) -> Path:
     work_dir.mkdir(parents=True, exist_ok=True)
     audio_duration = _ffprobe_duration(audio_path)
-    background, scene_duration = _build_scene_track(
-        scene_images, audio_duration, work_dir, enable_pan=enable_pan
+    scene_durations = compute_beat_synced_durations(
+        beat_meta, len(scene_images), audio_duration
+    )
+    background, cut_timestamps = _build_scene_track(
+        scene_images, scene_durations, work_dir, enable_pan=enable_pan
     )
 
     master_on = config.ENABLE_VOICE_MASTERING if enable_mastering is None else enable_mastering
@@ -198,8 +248,7 @@ def render_video(
         audio_path,
         work_dir / "mixed_audio.m4a",
         audio_duration,
-        len(scene_images),
-        scene_duration,
+        cut_timestamps,
         enable_mastering=master_on,
         enable_sfx=sfx_on,
     )
@@ -247,5 +296,12 @@ if __name__ == "__main__":
                   WordTiming("manga", 0.8, 0.5), WordTiming("pipeline", 1.4, 0.6)]
     ass_path = build_ass(demo_words, tmp / "captions.ass")
 
-    out = render_video(fake_audio, ass_path, [img_a, img_b], tmp / "final.mp4", tmp / "work")
+    out = render_video(
+        fake_audio,
+        ass_path,
+        [img_a, img_b],
+        tmp / "final.mp4",
+        tmp / "work",
+        beat_meta=[{"duration": 4.0, "emotion": "whisper"}, {"duration": 2.0, "emotion": "shock"}],
+    )
     print("Rendered:", out, "-", _ffprobe_duration(out), "seconds")

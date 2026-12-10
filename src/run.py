@@ -34,7 +34,7 @@ def main() -> None:
 
         print("[2/5] Synthesizing emotion & dialogue voice...")
         audio_path = work_dir / "voice.mp3"
-        word_timings = voice.synthesize_beats(script.beats, audio_path)
+        word_timings, beat_meta = voice.synthesize_beats_detailed(script.beats, audio_path)
         total_duration = word_timings[-1].start + word_timings[-1].duration
         print(f"      {len(word_timings)} words, {total_duration:.1f}s")
 
@@ -45,7 +45,10 @@ def main() -> None:
 
         print("[4/5] Rendering final video...")
         final_path = work_dir / "final.mp4"
-        render.render_video(audio_path, ass_path, scene_images, final_path, work_dir / "render_tmp")
+        render.render_video(
+            audio_path, ass_path, scene_images, final_path, work_dir / "render_tmp",
+            beat_meta=beat_meta,
+        )
         size_mb = final_path.stat().st_size / (1024 * 1024)
         print(f"      {final_path} ({size_mb:.1f} MB)")
 
