@@ -116,9 +116,11 @@ def build_longform_saga(
         outline_path.write_text(outline.model_dump_json(indent=2), encoding="utf-8")
         print(f"[longform] Title: {outline.title}")
 
-    chapter_videos: List[Path] = []
+    chapter_jobs = []
     prev_ending = ""
 
+    # Phase 1: Generate all scripts, audio, and GPU scenes first so Colab/Kaggle
+    # GPU time is never wasted waiting on CPU FFmpeg renders between chapters.
     for ch in outline.chapters:
         ch_dir = saga_dir / f"ch_{ch.chapter_num:02d}"
         ch_dir.mkdir(parents=True, exist_ok=True)
@@ -134,12 +136,11 @@ def build_longform_saga(
 
         prev_ending = ch_script.ending_summary
         if ch_mp4.is_file():
-            print(f"[ch {ch.chapter_num}] Already rendered, skipping ({ch_mp4.name})")
-            chapter_videos.append(ch_mp4)
+            chapter_jobs.append((ch, ch_dir, ch_mp4, ch_script, None, None))
             continue
 
-        print(f"[ch {ch.chapter_num}] Synthesizing audio ({len(ch_script.beats)} beats)...")
         audio_path = ch_dir / "voice.mp3"
+        print(f"[ch {ch.chapter_num}] Synthesizing audio ({len(ch_script.beats)} beats)...")
         word_timings, beat_meta = voice.synthesize_beats_detailed(ch_script.beats, audio_path)
         dur = word_timings[-1].start + word_timings[-1].duration
         print(f"[ch {ch.chapter_num}] Audio: {len(word_timings)} words, {dur:.1f}s")
@@ -165,11 +166,20 @@ def build_longform_saga(
             width=1024,
             height=576,
         )
+        chapter_jobs.append((ch, ch_dir, ch_mp4, ch_script, scene_images, beat_meta))
+
+    # Phase 2: Render all chapters on CPU (safe even if Colab disconnects afterward)
+    chapter_videos: List[Path] = []
+    for ch, ch_dir, ch_mp4, ch_script, scene_images, beat_meta in chapter_jobs:
+        if ch_mp4.is_file():
+            print(f"[ch {ch.chapter_num}] Already rendered, skipping ({ch_mp4.name})")
+            chapter_videos.append(ch_mp4)
+            continue
 
         print(f"[ch {ch.chapter_num}] Rendering 720p 16:9 chapter MP4...")
         render.render_video(
-            audio_path,
-            ass_path,
+            ch_dir / "voice.mp3",
+            ch_dir / "captions.ass",
             scene_images,
             ch_mp4,
             ch_dir / "render_tmp",
