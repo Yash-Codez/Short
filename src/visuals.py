@@ -14,7 +14,8 @@ from . import config
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 3
-RETRY_BACKOFF_SECONDS = [5, 15, 30]
+RETRY_BACKOFF_SECONDS = [15, 35, 65]
+INTER_REQUEST_DELAY_SECONDS = 1.5
 
 NO_TEXT_SUFFIX = ", no text, no speech bubbles, no watermarks"
 
@@ -41,7 +42,8 @@ def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str
         try:
             resp = requests.post(url, headers=headers, json=payload, timeout=90)
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
-                wait = RETRY_BACKOFF_SECONDS[attempt]
+                retry_after = resp.headers.get("Retry-After")
+                wait = int(retry_after) if (retry_after and retry_after.isdigit()) else RETRY_BACKOFF_SECONDS[attempt]
                 print(
                     f"      (Cloudflare AI returned {resp.status_code} — "
                     f"retrying in {wait}s, attempt {attempt + 2}/{MAX_RETRIES + 1})"
@@ -95,13 +97,32 @@ def generate_scene_images(
     generated: List[Path] = []
 
     for i, prompt in enumerate(scene_prompts):
+        if i > 0:
+            time.sleep(INTER_REQUEST_DELAY_SECONDS)
         print(f"      generating scene {i + 1}/{len(scene_prompts)}...")
-        img_bytes = _generate_image(
-            prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN, visual_style
-        )
-        out_path = work_dir / f"scene_{i:02d}.jpg"
-        out_path.write_bytes(img_bytes)
-        generated.append(out_path)
+        try:
+            img_bytes = _generate_image(
+                prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN, visual_style
+            )
+            out_path = work_dir / f"scene_{i:02d}.jpg"
+            out_path.write_bytes(img_bytes)
+            generated.append(out_path)
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if status == 429 and len(generated) >= 4:
+                print(
+                    f"      (Cloudflare 429 quota/rate limit hit at scene {i + 1}; "
+                    f"reusing {len(generated)} generated scenes for remaining slots)"
+                )
+                while len(generated) < len(scene_prompts):
+                    generated.append(generated[len(generated) % len(generated)])
+                break
+            if status == 429:
+                raise RuntimeError(
+                    "Cloudflare Workers AI 429 (free-tier rate limit or 10,000 neurons/day "
+                    "quota reached — resets at 00:00 UTC)."
+                ) from exc
+            raise
 
     return generated
 
