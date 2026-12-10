@@ -35,9 +35,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CUSTOM_GPU_URL: ${{ secrets.CUSTOM_GPU_URL }}
           CUSTOM_GPU_TOKEN: ${{ secrets.CUSTOM_GPU_TOKEN }}
-          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
-          FAL_KEY: ${{ secrets.FAL_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
