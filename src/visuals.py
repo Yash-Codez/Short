@@ -1,8 +1,8 @@
 """
 Generates original scene illustrations via Cloudflare Workers AI
-(@cf/black-forest-labs/flux-1-schnell), with automatic free fallback to
-Pollinations.ai (model=flux) whenever Cloudflare's daily 10k-neuron quota
-or rate limit (429) is reached.
+(@cf/black-forest-labs/flux-1-schnell), with automatic fallback to
+Together AI (TOGETHER_API_KEY), Fal.ai (FAL_KEY), or Pollinations.ai
+whenever Cloudflare's daily 10k-neuron quota or rate limit (429) is reached.
 """
 import base64
 import random
@@ -51,7 +51,6 @@ def _generate_cloudflare_image(
     for attempt in range(MAX_RETRIES + 1):
         try:
             resp = requests.post(url, headers=headers, json=payload, timeout=90)
-            # Fail fast on daily neuron quota exhaustion (code 4006)
             if resp.status_code == 429 and "4006" in resp.text:
                 resp.raise_for_status()
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
@@ -81,12 +80,65 @@ def _generate_cloudflare_image(
                 if exc.response.status_code == 429 and "4006" in exc.response.text:
                     raise
             if attempt < MAX_RETRIES:
-                wait = RETRY_BACKOFF_SECONDS[attempt]
-                time.sleep(wait)
+                time.sleep(RETRY_BACKOFF_SECONDS[attempt])
                 continue
             raise
 
     raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
+
+
+def _generate_together_image(prompt: str, style_key: str) -> bytes:
+    """Calls Together AI FLUX.1-schnell (native 9:16, base64 output)."""
+    if not config.TOGETHER_API_KEY:
+        raise RuntimeError("TOGETHER_API_KEY is not set")
+    resp = requests.post(
+        "https://api.together.ai/v1/images/generations",
+        headers={
+            "Authorization": f"Bearer {config.TOGETHER_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": "black-forest-labs/FLUX.1-schnell",
+            "prompt": _build_full_prompt(prompt, style_key)[:1500],
+            "width": 768,
+            "height": 1344,
+            "steps": 4,
+            "n": 1,
+            "response_format": "base64",
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    data = resp.json().get("data", [])
+    if not data or not data[0].get("b64_json"):
+        raise RuntimeError(f"Together AI response missing b64_json: {resp.text[:300]}")
+    return base64.b64decode(data[0]["b64_json"])
+
+
+def _generate_fal_image(prompt: str, style_key: str) -> bytes:
+    """Calls Fal.ai FLUX.1-schnell (portrait 9:16)."""
+    if not config.FAL_KEY:
+        raise RuntimeError("FAL_KEY is not set")
+    resp = requests.post(
+        "https://fal.run/fal-ai/flux/schnell",
+        headers={
+            "Authorization": f"Key {config.FAL_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "prompt": _build_full_prompt(prompt, style_key)[:1500],
+            "image_size": "portrait_16_9",
+            "num_inference_steps": 4,
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    images = resp.json().get("images", [])
+    if not images or not images[0].get("url"):
+        raise RuntimeError(f"Fal.ai response missing images[0].url: {resp.text[:300]}")
+    img_resp = requests.get(images[0]["url"], timeout=60)
+    img_resp.raise_for_status()
+    return img_resp.content
 
 
 def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
@@ -102,11 +154,9 @@ def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
     for attempt in range(MAX_RETRIES + 1):
         resp = requests.get(url, timeout=90)
         if resp.status_code == 402:
-            if config.HF_TOKEN:
-                return _generate_hf_image(full_prompt)
             raise RuntimeError(
                 "Cloudflare free 10,000 neurons/day quota is exhausted (resets at 00:00 UTC / 5:30 AM IST), "
-                "and Pollinations returned 402 Payment Required. Add a free HF_TOKEN to .env for extra daily builds."
+                "and Pollinations returned 402 Payment Required. Add TOGETHER_API_KEY or FAL_KEY to .env for extra builds."
             )
         if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
             time.sleep(RETRY_BACKOFF_SECONDS[attempt])
@@ -119,42 +169,13 @@ def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
     raise RuntimeError("Pollinations image generation failed after retries")
 
 
-def _generate_hf_image(full_prompt: str) -> bytes:
-    """Optional free-tier fallback via Hugging Face Inference API (FLUX.1-schnell)."""
-    resp = requests.post(
-        "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-        headers={"Authorization": f"Bearer {config.HF_TOKEN}"},
-        json={"inputs": full_prompt[:900]},
-        timeout=90,
-    )
-    resp.raise_for_status()
-    return resp.content
-
-
-def _generate_aihorde_image(full_prompt: str) -> bytes:
-    """Free community fallback via AI Horde (512x512, anonymous key)."""
-    headers = {"apikey": "0000000000", "Client-Agent": "ShortStudio:1.0"}
-    resp = requests.post(
-        "https://aihorde.net/api/v2/generate/async",
-        headers=headers,
-        json={"prompt": full_prompt[:900], "params": {"width": 512, "height": 512, "steps": 20}},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    job_id = resp.json()["id"]
-    for _ in range(30):
-        time.sleep(3)
-        chk = requests.get(f"https://aihorde.net/api/v2/generate/check/{job_id}", timeout=20).json()
-        if chk.get("done"):
-            break
-    status = requests.get(f"https://aihorde.net/api/v2/generate/status/{job_id}", timeout=20).json()
-    gens = status.get("generations", [])
-    if not gens:
-        raise RuntimeError("AI Horde returned no generations")
-    img_url = gens[0]["img"]
-    if img_url.startswith("http"):
-        return requests.get(img_url, timeout=60).content
-    return base64.b64decode(img_url)
+def _generate_with_fallback(prompt: str, style_key: str) -> tuple[bytes, str]:
+    """Picks the best available fallback provider when Cloudflare is unavailable."""
+    if config.TOGETHER_API_KEY:
+        return _generate_together_image(prompt, style_key), "together"
+    if config.FAL_KEY:
+        return _generate_fal_image(prompt, style_key), "fal"
+    return _generate_pollinations_image(prompt, style_key), "pollinations"
 
 
 def generate_scene_images(
@@ -164,7 +185,7 @@ def generate_scene_images(
     provider: str = "auto",
 ) -> List[Path]:
     """Generates one scene image per prompt.
-    provider: 'auto' (Cloudflare first, Pollinations on 429), 'cloudflare', or 'pollinations'.
+    provider: 'auto', 'cloudflare', 'together', 'fal', or 'pollinations'.
     """
     if not scene_prompts:
         raise RuntimeError("No scene_prompts provided for image generation")
@@ -175,15 +196,27 @@ def generate_scene_images(
 
     work_dir.mkdir(parents=True, exist_ok=True)
     generated: List[Path] = []
-    use_pollinations = provider == "pollinations" or (provider == "auto" and not cf_ready)
+    active = provider
+    if active == "auto" and not cf_ready:
+        active = "fallback"
 
     for i, prompt in enumerate(scene_prompts):
         if i > 0:
             time.sleep(INTER_REQUEST_DELAY_SECONDS)
 
-        if use_pollinations:
-            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Pollinations Flux)...")
+        if active == "together":
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Together FLUX)...")
+            img_bytes = _generate_together_image(prompt, visual_style)
+        elif active == "fal":
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Fal.ai FLUX)...")
+            img_bytes = _generate_fal_image(prompt, visual_style)
+        elif active == "pollinations":
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Pollinations)...")
             img_bytes = _generate_pollinations_image(prompt, visual_style)
+        elif active == "fallback":
+            img_bytes, used = _generate_with_fallback(prompt, visual_style)
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} ({used})...")
+            active = used
         else:
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Cloudflare Flux)...")
             try:
@@ -193,9 +226,9 @@ def generate_scene_images(
             except requests.HTTPError as exc:
                 status = exc.response.status_code if exc.response is not None else None
                 if status == 429 and provider == "auto":
-                    print("      (Cloudflare 429 quota reached — switching to free Pollinations.ai fallback)")
-                    use_pollinations = True
-                    img_bytes = _generate_pollinations_image(prompt, visual_style)
+                    img_bytes, used = _generate_with_fallback(prompt, visual_style)
+                    print(f"      (Cloudflare 429 — switched to {used} fallback)")
+                    active = used
                 else:
                     raise
 

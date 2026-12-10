@@ -27,7 +27,9 @@ def _env(name: str) -> str:
 GEMINI_API_KEY = _env("GEMINI_API_KEY")
 CLOUDFLARE_ACCOUNT_ID = _env("CLOUDFLARE_ACCOUNT_ID")
 CLOUDFLARE_API_TOKEN = _env("CLOUDFLARE_API_TOKEN")
-HF_TOKEN = _env("HF_TOKEN")  # optional free-tier fallback for FLUX.1-schnell
+TOGETHER_API_KEY = _env("TOGETHER_API_KEY")
+FAL_KEY = _env("FAL_KEY")
+HF_TOKEN = _env("HF_TOKEN")  # optional fallback
 YT_CLIENT_ID = _env("YT_CLIENT_ID")
 YT_CLIENT_SECRET = _env("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = _env("YT_REFRESH_TOKEN")
