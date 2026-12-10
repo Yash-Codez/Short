@@ -27,6 +27,8 @@ def _env(name: str) -> str:
 GEMINI_API_KEY = _env("GEMINI_API_KEY")
 CLOUDFLARE_ACCOUNT_ID = _env("CLOUDFLARE_ACCOUNT_ID")
 CLOUDFLARE_API_TOKEN = _env("CLOUDFLARE_API_TOKEN")
+CUSTOM_GPU_URL = _env("CUSTOM_GPU_URL")      # optional Colab/Kaggle trycloudflare URL
+CUSTOM_GPU_TOKEN = _env("CUSTOM_GPU_TOKEN")  # optional Bearer token for CUSTOM_GPU_URL
 TOGETHER_API_KEY = _env("TOGETHER_API_KEY")
 FAL_KEY = _env("FAL_KEY")
 HF_TOKEN = _env("HF_TOKEN")  # optional fallback

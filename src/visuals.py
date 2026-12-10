@@ -9,7 +9,7 @@ import random
 import time
 import urllib.parse
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import requests
 
@@ -85,6 +85,39 @@ def _generate_cloudflare_image(
             raise
 
     raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
+
+
+def _generate_custom_gpu_image(
+    prompt: str,
+    style_key: str,
+    gpu_url: Optional[str] = None,
+    gpu_token: Optional[str] = None,
+) -> bytes:
+    """Calls a self-hosted Colab/Kaggle T4 GPU server (colab_kaggle/server.py)."""
+    url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
+    if not url:
+        raise RuntimeError("CUSTOM_GPU_URL is not set")
+    token = gpu_token if gpu_token is not None else config.CUSTOM_GPU_TOKEN
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    resp = requests.post(
+        f"{url}/generate",
+        headers=headers,
+        json={
+            "prompt": _build_full_prompt(prompt, style_key)[:1500],
+            "width": 768,
+            "height": 1344,
+            "steps": 4,
+            "seed": random.randint(1, 999_999),
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    if len(resp.content) < 2000:
+        raise RuntimeError("Custom GPU server returned invalid image payload")
+    return resp.content
 
 
 def _generate_together_image(prompt: str, style_key: str) -> bytes:
@@ -169,8 +202,15 @@ def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
     raise RuntimeError("Pollinations image generation failed after retries")
 
 
-def _generate_with_fallback(prompt: str, style_key: str) -> tuple[bytes, str]:
+def _generate_with_fallback(
+    prompt: str,
+    style_key: str,
+    custom_gpu_url: Optional[str] = None,
+    custom_gpu_token: Optional[str] = None,
+) -> tuple[bytes, str]:
     """Picks the best available fallback provider when Cloudflare is unavailable."""
+    if custom_gpu_url or config.CUSTOM_GPU_URL:
+        return _generate_custom_gpu_image(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu"
     if config.TOGETHER_API_KEY:
         return _generate_together_image(prompt, style_key), "together"
     if config.FAL_KEY:
@@ -183,9 +223,11 @@ def generate_scene_images(
     work_dir: Path,
     visual_style: str = config.DEFAULT_VISUAL_STYLE,
     provider: str = "auto",
+    custom_gpu_url: Optional[str] = None,
+    custom_gpu_token: Optional[str] = None,
 ) -> List[Path]:
     """Generates one scene image per prompt.
-    provider: 'auto', 'cloudflare', 'together', 'fal', or 'pollinations'.
+    provider: 'auto', 'cloudflare', 'custom_gpu', 'together', 'fal', or 'pollinations'.
     """
     if not scene_prompts:
         raise RuntimeError("No scene_prompts provided for image generation")
@@ -204,7 +246,12 @@ def generate_scene_images(
         if i > 0:
             time.sleep(INTER_REQUEST_DELAY_SECONDS)
 
-        if active == "together":
+        if active == "custom_gpu":
+            print(f"      generating scene {i + 1}/{len(scene_prompts)} (Colab/Kaggle T4 GPU)...")
+            img_bytes = _generate_custom_gpu_image(
+                prompt, visual_style, custom_gpu_url, custom_gpu_token
+            )
+        elif active == "together":
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Together FLUX)...")
             img_bytes = _generate_together_image(prompt, visual_style)
         elif active == "fal":
@@ -214,7 +261,9 @@ def generate_scene_images(
             print(f"      generating scene {i + 1}/{len(scene_prompts)} (Pollinations)...")
             img_bytes = _generate_pollinations_image(prompt, visual_style)
         elif active == "fallback":
-            img_bytes, used = _generate_with_fallback(prompt, visual_style)
+            img_bytes, used = _generate_with_fallback(
+                prompt, visual_style, custom_gpu_url, custom_gpu_token
+            )
             print(f"      generating scene {i + 1}/{len(scene_prompts)} ({used})...")
             active = used
         else:
@@ -226,7 +275,9 @@ def generate_scene_images(
             except requests.HTTPError as exc:
                 status = exc.response.status_code if exc.response is not None else None
                 if status == 429 and provider == "auto":
-                    img_bytes, used = _generate_with_fallback(prompt, visual_style)
+                    img_bytes, used = _generate_with_fallback(
+                        prompt, visual_style, custom_gpu_url, custom_gpu_token
+                    )
                     print(f"      (Cloudflare 429 — switched to {used} fallback)")
                     active = used
                 else:

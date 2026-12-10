@@ -238,12 +238,23 @@
 
       <label>Image Provider</label>
       <select id="imageProvider">
-        <option value="auto" selected>Auto (Cloudflare → Together / Fal / Pollinations)</option>
+        <option value="auto" selected>Auto (Cloudflare → Colab/Kaggle / Fallback)</option>
+        <option value="custom_gpu">Colab / Kaggle T4 GPU (Custom URL)</option>
         <option value="together">Together AI (FLUX.1-schnell)</option>
         <option value="fal">Fal.ai (FLUX.1-schnell)</option>
         <option value="pollinations">Pollinations.ai (Free Tier)</option>
         <option value="cloudflare">Cloudflare Workers AI Only</option>
       </select>
+
+      <div id="customGpuWrap" style="display:none;">
+        <label>Colab / Kaggle GPU URL (trycloudflare.com)</label>
+        <input type="text" id="customGpuUrl" placeholder="https://xxxx.trycloudflare.com" />
+        <label>GPU API Token (optional)</label>
+        <input type="text" id="customGpuToken" placeholder="Paste token printed by notebook" />
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" id="btnTestGpu" class="secondary" style="padding:6px 12px;font-size:12px;">Test GPU Connection</button>
+        </div>
+      </div>
 
       <label>Narrator Voice (edge-tts)</label>
       <select id="narratorVoice"></select>
@@ -355,7 +366,30 @@
         .join("");
 
       renderActiveSeries(cfg.active_series);
+      if (cfg.custom_gpu_url) $("customGpuUrl").value = cfg.custom_gpu_url;
     }
+
+    $("imageProvider").onchange = () => {
+      const p = $("imageProvider").value;
+      $("customGpuWrap").style.display = (p === "custom_gpu" || p === "auto") ? "block" : "none";
+    };
+    $("customGpuWrap").style.display = "block";
+
+    $("btnTestGpu").onclick = async () => {
+      setStatus("Checking Colab/Kaggle T4 GPU /health...");
+      try {
+        const res = await fetch("/api/test-gpu", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ custom_gpu_url: $("customGpuUrl").value.trim() }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Health check failed");
+        setStatus(`GPU Ready: ${data.device} (${data.model})`, "ok");
+      } catch (err) {
+        setStatus("GPU check failed: " + err.message, "err");
+      }
+    };
 
     function renderActiveSeries(s) {
       const box = $("activeSeriesBox");
@@ -495,6 +529,8 @@
             narrator_voice: $("narratorVoice").value,
             visual_style: $("visualStyle").value,
             image_provider: $("imageProvider").value,
+            custom_gpu_url: $("customGpuUrl").value.trim(),
+            custom_gpu_token: $("customGpuToken").value.trim(),
             words_per_chunk: Number($("wordsPerChunk").value),
             use_emotions: $("useEmotions").checked,
             use_dialogue_voices: $("useDialogue").checked,

@@ -88,6 +88,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "default_privacy": config.YT_PRIVACY_STATUS,
                 "topic_history_limit": config.TOPIC_HISTORY_LIMIT,
                 "active_series": series_manager.load_series(),
+                "custom_gpu_url": config.CUSTOM_GPU_URL,
             })
             return
 
@@ -140,6 +141,17 @@ class StudioHandler(BaseHTTPRequestHandler):
             if path == "/api/series/reset":
                 series_manager.clear_series()
                 self._send_json(200, {"active_series": None})
+                return
+
+            if path == "/api/test-gpu":
+                import requests as _req
+                url = (payload.get("custom_gpu_url") or config.CUSTOM_GPU_URL or "").rstrip("/")
+                if not url:
+                    self._send_json(400, {"error": "Enter a Colab/Kaggle GPU URL first"})
+                    return
+                r = _req.get(f"{url}/health", timeout=10)
+                r.raise_for_status()
+                self._send_json(200, r.json())
                 return
 
             if path == "/api/generate-script":
@@ -222,6 +234,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                     build_dir,
                     visual_style=payload.get("visual_style") or config.DEFAULT_VISUAL_STYLE,
                     provider=payload.get("image_provider") or "auto",
+                    custom_gpu_url=payload.get("custom_gpu_url") or None,
+                    custom_gpu_token=payload.get("custom_gpu_token") or None,
                 )
 
                 final_path = build_dir / "final.mp4"

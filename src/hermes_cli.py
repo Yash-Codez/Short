@@ -108,7 +108,7 @@ def main() -> None:
     b.add_argument("--mode", default="standalone")
     b.add_argument("--style", default=None)
     b.add_argument("--voice", default=None)
-    b.add_argument("--provider", default="auto", choices=["auto", "cloudflare", "pollinations"])
+    b.add_argument("--provider", default="auto", choices=["auto", "cloudflare", "custom_gpu", "together", "fal", "pollinations"])
 
     u = sub.add_parser("upload")
     u.add_argument("--build-dir", required=True)
