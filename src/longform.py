@@ -46,10 +46,10 @@ class SagaOutline(BaseModel):
 
 class ChapterScript(BaseModel):
     beats: List[script_gen.StoryBeat] = Field(
-        description="18-24 rich, gripping narrative & dialogue beats (~700-800 words total)"
+        description="24-30 rich, detailed narrative & dialogue beats (each beat 2-4 vivid sentences, totaling ~700-850 words)"
     )
     scene_prompts: List[str] = Field(
-        description="20-24 chronological 16:9 dark-fantasy/manga visual prompts matching the beats (no text/bubbles)"
+        description="22-26 chronological 16:9 dark-fantasy/manga visual prompts matching the beats (no text/bubbles)"
     )
     ending_summary: str = Field(
         description="2-sentence summary of where this chapter ends so the next chapter continues seamlessly"
@@ -83,7 +83,7 @@ def _generate_chapter(
         f"- Child form: {outline.child_sheet}\n"
         f"- Warrior form: {outline.warrior_sheet}\n"
         f"- Gods: {outline.god_sheet}\n"
-        f"Target length: 700-800 spoken words across 18-24 beats (about 5 minutes spoken).\n"
+        f"Target length: 750-850 spoken words across 24-30 beats (2-4 full sentences per beat, ~5 minutes spoken).\n"
         f"Include vivid sensory storytelling, emotional pacing (whisper, tense, intense, shock, calm), "
         f"and dramatic dialogue lines (speaker='protagonist', 'antagonist', 'mysterious').\n"
         f"Provide 20-24 chronological 16:9 widescreen scene_prompts (no text or speech bubbles).\n"

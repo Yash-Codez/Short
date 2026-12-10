@@ -6,6 +6,7 @@ import asyncio
 import json
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List, Optional
@@ -174,9 +175,19 @@ def synthesize_beats_detailed(
 
             raw_seg_path = tmp_dir / f"raw_{idx:02d}.mp3"
             seg_path = tmp_dir / f"seg_{idx:02d}.mp3"
-            seg_timings = asyncio.run(
-                _synthesize_segment(text, raw_seg_path, voice_name, rate, pitch, volume)
-            )
+            seg_timings = None
+            for tts_attempt in range(4):
+                try:
+                    seg_timings = asyncio.run(
+                        _synthesize_segment(text, raw_seg_path, voice_name, rate, pitch, volume)
+                    )
+                    break
+                except Exception as exc:
+                    if tts_attempt == 3:
+                        raise
+                    wait = [3, 6, 12][tts_attempt]
+                    print(f"      (edge-tts transient error on beat {idx + 1}: {exc} — retrying in {wait}s)")
+                    time.sleep(wait)
             if emotions_on:
                 _apply_emotion_dsp(raw_seg_path, seg_path, emotion, speaker)
             else:
