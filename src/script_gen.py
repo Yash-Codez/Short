@@ -47,7 +47,7 @@ class VideoScript(BaseModel):
         description="3-5 hashtags starting with '#' (e.g. '#MangaStory', '#OriginalManga')"
     )
     scene_prompts: List[str] = Field(
-        description="8-10 sequential visual prompts for fast-paced animated scenes (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
+        description="6 sequential visual prompts for fast-paced animated scenes (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
     )
     cliffhanger_or_payoff: str = Field(
         default="",
@@ -83,7 +83,7 @@ STORY & VOICE DESIGN:
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
 - Write for the EAR: short sentences, zero emojis, zero asterisks or stage directions.
-- scene_prompts: 8-10 chronological visual prompts matching the beats (no text/bubbles)."""
+- scene_prompts: 6 chronological visual prompts matching the beats (no text/bubbles)."""
 
 
 def _load_recent_topics(limit: int = None) -> List[dict]:

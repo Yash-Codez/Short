@@ -2,10 +2,12 @@ name: Publish Short
 
 on:
   schedule:
-    # Once daily at 6:00 PM IST (12:30 UTC).
-    # GitHub may delay scheduled runs by a few minutes under load — that's
-    # normal and not something to debug.
-    - cron: "30 12 * * *"
+    # 4 runs daily (IST): 12:00 PM (06:30 UTC), 7:00 PM (13:30 UTC),
+    # 9:00 PM (15:30 UTC), and 12:00 AM (18:30 UTC).
+    - cron: "30 6 * * *"
+    - cron: "30 13 * * *"
+    - cron: "30 15 * * *"
+    - cron: "30 18 * * *"
   workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
 
 permissions:

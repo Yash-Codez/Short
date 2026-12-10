@@ -45,7 +45,7 @@ DEFAULT_SERIES_PARTS = 3
 
 # --- Cloudflare Workers AI (image generation) ----------------------------
 CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
-CLOUDFLARE_IMAGE_STEPS = 4
+CLOUDFLARE_IMAGE_STEPS = 2  # tuned so 4 Shorts/day fit inside 10,000 free neurons/day
 
 # --- Content / script generation ----------------------------------------
 # Google retires Gemini model IDs with little warning — gemini-2.5-flash,
