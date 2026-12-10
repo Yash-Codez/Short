@@ -1,12 +1,11 @@
 """
-Assembles the final vertical video: loops/crops background clips to cover
-the voiceover length, burns in the ASS captions, muxes the audio.
+Assembles the final vertical video: converts generated manga scene images
+into panned 9:16 clips covering the voiceover length, burns in the ASS
+captions, and muxes the audio.
 Outputs H.264 + AAC in an MP4 container, which is what YouTube's ingest
-pipeline expects (mismatched codecs are the most common cause of an
-upload silently landing in a "Processing failed" state).
+pipeline expects.
 """
 import json
-import math
 import subprocess
 from pathlib import Path
 from typing import List
@@ -31,46 +30,80 @@ def _ffprobe_duration(path: Path) -> float:
     return float(json.loads(result.stdout)["format"]["duration"])
 
 
-def _normalize_clip(src: Path, dst: Path) -> None:
-    """Scale+crop to fill the vertical frame, strip audio, standardize
-    codec/fps so clips concatenate cleanly regardless of source size."""
+def _pan_expression(index: int, duration: float) -> str:
+    """Returns a smooth 9:16 pan crop expression for a 2160x2160+ upscaled image."""
+    w = config.VIDEO_WIDTH
+    h = config.VIDEO_HEIGHT
+    dur = max(duration, 0.5)
+    mode = index % 4
+
+    if mode == 0:
+        # Pan left to right
+        x = f"(iw-{w})*0.15+(iw-{w})*0.7*(t/{dur:.3f})"
+        y = f"(ih-{h})/2"
+    elif mode == 1:
+        # Pan right to left
+        x = f"(iw-{w})*0.85-(iw-{w})*0.7*(t/{dur:.3f})"
+        y = f"(ih-{h})/2"
+    elif mode == 2:
+        # Pan top to bottom
+        x = f"(iw-{w})/2"
+        y = f"(ih-{h})*0.05+(ih-{h})*0.9*(t/{dur:.3f})"
+    else:
+        # Pan bottom to top
+        x = f"(iw-{w})/2"
+        y = f"(ih-{h})*0.95-(ih-{h})*0.9*(t/{dur:.3f})"
+
+    return f"crop={w}:{h}:x='{x}':y='{y}'"
+
+
+def _image_to_panned_clip(src_image: Path, dst_clip: Path, duration: float, index: int) -> None:
+    """Converts a still image into a 9:16 panned H.264 clip of the given duration."""
+    scale_target = max(config.VIDEO_WIDTH, config.VIDEO_HEIGHT) + 240  # 2160 for 1080x1920
+    crop_expr = _pan_expression(index, duration)
     vf = (
-        f"scale={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT}:force_original_aspect_ratio=increase,"
-        f"crop={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT},"
+        f"scale={scale_target}:{scale_target}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"{crop_expr},"
         f"fps={config.VIDEO_FPS},setsar=1"
     )
-    _run(["ffmpeg", "-y", "-i", str(src), "-vf", vf, "-an",
-          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)])
+    _run([
+        "ffmpeg", "-y",
+        "-loop", "1",
+        "-t", f"{duration:.3f}",
+        "-i", str(src_image),
+        "-vf", vf,
+        "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        str(dst_clip),
+    ])
 
 
-def _build_looped_background(clips: List[Path], min_duration: float, work_dir: Path) -> Path:
-    normalized = []
-    for i, clip in enumerate(clips):
-        norm = work_dir / f"norm_{i:02d}.mp4"
-        _normalize_clip(clip, norm)
-        normalized.append(norm)
-
-    clip_durations = [_ffprobe_duration(c) for c in normalized]
-    total = sum(clip_durations) or 1.0
-    reps = max(1, math.ceil((min_duration + 1.5) / total))
+def _build_scene_track(images: List[Path], min_duration: float, work_dir: Path) -> Path:
+    scene_duration = (min_duration + 0.5) / len(images)
+    clips: List[Path] = []
+    for i, img in enumerate(images):
+        clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
+        _image_to_panned_clip(img, clip_path, scene_duration, i)
+        clips.append(clip_path)
 
     list_path = work_dir / "concat_list.txt"
     with open(list_path, "w") as f:
-        for _ in range(reps):
-            for c in normalized:
-                f.write(f"file '{c.resolve().as_posix()}'\n")
+        for c in clips:
+            f.write(f"file '{c.resolve().as_posix()}'\n")
 
-    looped_path = work_dir / "background_looped.mp4"
-    _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
-          "-c", "copy", str(looped_path)])
-    return looped_path
+    track_path = work_dir / "background_track.mp4"
+    _run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
+        "-c", "copy", str(track_path),
+    ])
+    return track_path
 
 
-def render_video(audio_path: Path, ass_path: Path, background_clips: List[Path],
-                  output_path: Path, work_dir: Path) -> Path:
+def render_video(audio_path: Path, ass_path: Path, scene_images: List[Path],
+                 output_path: Path, work_dir: Path) -> Path:
     work_dir.mkdir(parents=True, exist_ok=True)
     audio_duration = _ffprobe_duration(audio_path)
-    background = _build_looped_background(background_clips, audio_duration, work_dir)
+    background = _build_scene_track(scene_images, audio_duration, work_dir)
 
     # Escape the subtitles path for ffmpeg's filter-argument parser (colons
     # and backslashes are special inside a filtergraph string).
@@ -91,7 +124,7 @@ def render_video(audio_path: Path, ass_path: Path, background_clips: List[Path],
 
 
 if __name__ == "__main__":
-    # Self-contained smoke test using synthetic clips + tone audio —
+    # Self-contained smoke test using synthetic images + tone audio —
     # no network required. Run: python -m src.render
     from .captions import build_ass
     from .voice import WordTiming
@@ -99,22 +132,20 @@ if __name__ == "__main__":
     tmp = Path("test_render")
     tmp.mkdir(exist_ok=True)
 
-    # Fake 6s audio tone standing in for a real TTS voiceover
     fake_audio = tmp / "fake_audio.mp3"
     _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
           "-c:a", "libmp3lame", str(fake_audio)])
 
-    # Two fake colored background clips standing in for Pexels downloads
-    clip_a = tmp / "clip_a.mp4"
-    clip_b = tmp / "clip_b.mp4"
-    _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=blue:s=640x360:d=3",
-          "-c:v", "libx264", str(clip_a)])
-    _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=green:s=640x360:d=3",
-          "-c:v", "libx264", str(clip_b)])
+    img_a = tmp / "scene_a.jpg"
+    img_b = tmp / "scene_b.jpg"
+    _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=navy:s=1024x1024",
+          "-frames:v", "1", str(img_a)])
+    _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=darkred:s=1024x1024",
+          "-frames:v", "1", str(img_b)])
 
     demo_words = [WordTiming("Testing", 0.2, 0.4), WordTiming("the", 0.6, 0.15),
-                  WordTiming("render", 0.8, 0.5), WordTiming("pipeline", 1.4, 0.6)]
+                  WordTiming("manga", 0.8, 0.5), WordTiming("pipeline", 1.4, 0.6)]
     ass_path = build_ass(demo_words, tmp / "captions.ass")
 
-    out = render_video(fake_audio, ass_path, [clip_a, clip_b], tmp / "final.mp4", tmp / "work")
+    out = render_video(fake_audio, ass_path, [img_a, img_b], tmp / "final.mp4", tmp / "work")
     print("Rendered:", out, "-", _ffprobe_duration(out), "seconds")

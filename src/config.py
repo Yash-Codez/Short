@@ -18,7 +18,8 @@ def _env(name: str) -> str:
 
 
 GEMINI_API_KEY = _env("GEMINI_API_KEY")
-PEXELS_API_KEY = _env("PEXELS_API_KEY")
+CLOUDFLARE_ACCOUNT_ID = _env("CLOUDFLARE_ACCOUNT_ID")
+CLOUDFLARE_API_TOKEN = _env("CLOUDFLARE_API_TOKEN")
 YT_CLIENT_ID = _env("YT_CLIENT_ID")
 YT_CLIENT_SECRET = _env("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = _env("YT_REFRESH_TOKEN")
@@ -28,6 +29,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 WORK_DIR = ROOT_DIR / "work"          # scratch space, wiped each run
 TOPICS_LOG = DATA_DIR / "used_topics.json"   # history, committed back to git
+
+# --- Cloudflare Workers AI (image generation) ----------------------------
+CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+CLOUDFLARE_IMAGE_STEPS = 4
 
 # --- Content / script generation ----------------------------------------
 # Google retires Gemini model IDs with little warning — gemini-2.5-flash,
@@ -64,13 +69,13 @@ TOPIC_HISTORY_LIMIT = 150
 # AI-generated filler — see the note on YouTube's "inauthentic content"
 # policy in the README before you change this.
 CONTENT_ANGLES = [
-    "a little-known but verified historical fact",
-    "a psychology or human-behavior fact that explains something everyday",
-    "a science or space fact that sounds unbelievable but is true",
-    "an unsolved mystery or strange unexplained event",
-    "a surprising fact about the human body",
-    "a strange-but-true law or historical rule from somewhere in the world",
-    "a fact about animals that most people get wrong",
+    "a dark fantasy tale about a cursed artifact with an unexpected cost",
+    "a cyberpunk sci-fi story about a memory broker or rogue android twist",
+    "a supernatural mystery set in a quiet town with a strict hidden rule",
+    "a samurai or wandering blade duel of wits with a moral twist",
+    "a psychological thriller about a time loop or doppelganger dilemma",
+    "a post-apocalyptic survival story about a lone courier and a relic",
+    "a fantasy academy or trial underdog who wins through a clever trick",
 ]
 
 TARGET_SCRIPT_WORDS = "110-150"   # ≈ 45-60 seconds spoken at the rate below
@@ -87,8 +92,8 @@ VIDEO_FPS = 30
 # Caption styling (burned-in ASS subtitles)
 CAPTION_FONT = "DejaVu Sans"     # bundled on most Linux runners incl. GitHub Actions
 CAPTION_FONT_SIZE = 90
-CAPTION_WORDS_PER_CHUNK = 3       # short punchy bursts, not full sentences
+CAPTION_WORDS_PER_CHUNK = 1       # word-by-word captions
 
 # --- YouTube -------------------------------------------------------------
-YT_CATEGORY_ID = "27"     # "Education" — see videoCategories.list for others
-YT_PRIVACY_STATUS = "public"
+YT_CATEGORY_ID = "24"     # "Entertainment" — see videoCategories.list for others
+YT_PRIVACY_STATUS = "private"

@@ -1,80 +1,117 @@
 """
-Fetches free, royalty-free background video clips from Pexels, keyed off
-the visual_keywords the script generator produced for this video.
+Generates original manga-style scene illustrations via Cloudflare Workers AI
+(@cf/black-forest-labs/flux-1-schnell), keyed off the scene_prompts produced
+by the script generator.
 """
+import base64
+import time
 from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 import requests
 
 from . import config
 
-SEARCH_URL = "https://api.pexels.com/videos/search"
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = [5, 15, 30]
+
+MANGA_STYLE_SUFFIX = (
+    ", Japanese manga illustration style, crisp black ink linework, "
+    "dramatic screentone shading, cinematic framing, high contrast, "
+    "no text, no speech bubbles, no watermarks"
+)
 
 
-def _pick_file_url(video_json: dict) -> Optional[str]:
-    """Prefer a mid-resolution file (fast download, still plenty sharp for a
-    1080x1920 export) over the largest 4K master file Pexels offers."""
-    files = [f for f in video_json.get("video_files", []) if f.get("link")]
-    if not files:
-        return None
-    mid = [f for f in files if f.get("height") and 720 <= f["height"] <= 1440]
-    pool = mid or files
-    pool.sort(key=lambda f: f.get("height", 0))
-    return pool[len(pool) // 2]["link"]
+def _generate_image(prompt: str, account_id: str, api_token: str) -> bytes:
+    """Calls Cloudflare Workers AI flux-1-schnell and returns raw JPEG bytes."""
+    url = (
+        f"https://api.cloudflare.com/client/v4/accounts/{account_id}"
+        f"/ai/run/{config.CLOUDFLARE_IMAGE_MODEL}"
+    )
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json",
+    }
+    full_prompt = f"{prompt.strip()}{MANGA_STYLE_SUFFIX}"[:2048]
+    payload = {
+        "prompt": full_prompt,
+        "steps": config.CLOUDFLARE_IMAGE_STEPS,
+    }
+
+    last_error = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=90)
+            if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
+                wait = RETRY_BACKOFF_SECONDS[attempt]
+                print(
+                    f"      (Cloudflare AI returned {resp.status_code} — "
+                    f"retrying in {wait}s, attempt {attempt + 2}/{MAX_RETRIES + 1})"
+                )
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            if not data.get("success", True):
+                raise RuntimeError(f"Cloudflare AI error: {data.get('errors')}")
+            image_b64 = data.get("result", {}).get("image")
+            if not image_b64:
+                raise RuntimeError(f"Cloudflare AI response missing result.image: {data}")
+            return base64.b64decode(image_b64)
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt < MAX_RETRIES:
+                wait = RETRY_BACKOFF_SECONDS[attempt]
+                print(
+                    f"      (Cloudflare AI request error: {exc} — "
+                    f"retrying in {wait}s, attempt {attempt + 2}/{MAX_RETRIES + 1})"
+                )
+                time.sleep(wait)
+                continue
+            raise
+
+    raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
 
 
-def _search(query: str, headers: dict, portrait_only: bool) -> list:
-    params = {"query": query, "per_page": 6}
-    if portrait_only:
-        params["orientation"] = "portrait"
-    resp = requests.get(SEARCH_URL, headers=headers, params=params, timeout=20)
-    resp.raise_for_status()
-    return resp.json().get("videos", [])
+def generate_scene_images(scene_prompts: List[str], work_dir: Path) -> List[Path]:
+    """Generates one manga-style image per scene prompt. Returns paths in order."""
+    missing = [
+        name
+        for name, val in [
+            ("CLOUDFLARE_ACCOUNT_ID", config.CLOUDFLARE_ACCOUNT_ID),
+            ("CLOUDFLARE_API_TOKEN", config.CLOUDFLARE_API_TOKEN),
+        ]
+        if not val
+    ]
+    if missing:
+        raise RuntimeError(f"Missing Cloudflare credentials: {', '.join(missing)}")
 
+    if not scene_prompts:
+        raise RuntimeError("No scene_prompts provided for image generation")
 
-def fetch_background_clips(keywords: List[str], work_dir: Path) -> List[Path]:
-    """Downloads one background clip per keyword (falls back to a generic
-    query if a specific keyword returns nothing). Returns paths in order."""
-    if not config.PEXELS_API_KEY:
-        raise RuntimeError("PEXELS_API_KEY is not set")
-
-    headers = {"Authorization": config.PEXELS_API_KEY}
     work_dir.mkdir(parents=True, exist_ok=True)
-    downloaded: List[Path] = []
+    generated: List[Path] = []
 
-    queries = keywords if keywords else ["abstract motion background"]
-
-    for i, query in enumerate(queries):
-        results = _search(query, headers, portrait_only=True)
-        if not results:
-            results = _search(query, headers, portrait_only=False)
-        if not results:
-            results = _search("abstract background motion", headers, portrait_only=True)
-        if not results:
-            continue
-
-        url = _pick_file_url(results[0])
-        if not url:
-            continue
-
-        out_path = work_dir / f"bg_{i:02d}.mp4"
-        with requests.get(url, stream=True, timeout=60) as r:
-            r.raise_for_status()
-            with open(out_path, "wb") as f:
-                for chunk in r.iter_content(chunk_size=1 << 16):
-                    f.write(chunk)
-        downloaded.append(out_path)
-
-    if not downloaded:
-        raise RuntimeError(
-            "Could not fetch any background clips from Pexels — check "
-            "PEXELS_API_KEY and rate limits (200 req/hour on the free tier)."
+    for i, prompt in enumerate(scene_prompts):
+        print(f"      generating scene {i + 1}/{len(scene_prompts)}...")
+        img_bytes = _generate_image(
+            prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN
         )
-    return downloaded
+        out_path = work_dir / f"scene_{i:02d}.jpg"
+        out_path.write_bytes(img_bytes)
+        generated.append(out_path)
+
+    return generated
 
 
 if __name__ == "__main__":
     # Quick manual test: python -m src.visuals
-    clips = fetch_background_clips(["ocean waves aerial", "city street night"], Path("test_bg"))
-    print("Downloaded:", clips)
+    imgs = generate_scene_images(
+        [
+            "A lone swordsman standing on a rain-soaked wooden bridge at midnight",
+            "Close-up of a glowing cracked mask on a stone altar",
+        ],
+        Path("test_bg"),
+    )
+    print("Generated:", imgs)

@@ -30,14 +30,14 @@ def main() -> None:
         total_duration = word_timings[-1].start + word_timings[-1].duration
         print(f"      {len(word_timings)} words, {total_duration:.1f}s")
 
-        print("[3/5] Building captions + fetching background footage...")
+        print("[3/5] Building captions + generating manga scenes...")
         ass_path = captions.build_ass(word_timings, work_dir / "captions.ass")
-        bg_clips = visuals.fetch_background_clips(script.visual_keywords, work_dir / "bg")
-        print(f"      {len(bg_clips)} background clips")
+        scene_images = visuals.generate_scene_images(script.scene_prompts, work_dir / "scenes")
+        print(f"      {len(scene_images)} manga scenes generated")
 
         print("[4/5] Rendering final video...")
         final_path = work_dir / "final.mp4"
-        render.render_video(audio_path, ass_path, bg_clips, final_path, work_dir / "render_tmp")
+        render.render_video(audio_path, ass_path, scene_images, final_path, work_dir / "render_tmp")
         size_mb = final_path.stat().st_size / (1024 * 1024)
         print(f"      {final_path} ({size_mb:.1f} MB)")
 

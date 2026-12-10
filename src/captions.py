@@ -61,7 +61,7 @@ def build_ass(word_timings: List[WordTiming], output_path: Path) -> Path:
         if not chunk:
             continue
         start = chunk[0].start
-        end = chunk[-1].start + chunk[-1].duration
+        end = max(chunk[-1].start + chunk[-1].duration, start + 0.05)
         text = _escape(" ".join(w.text for w in chunk).upper())
         lines.append(
             f"Dialogue: 0,{_fmt_time(start)},{_fmt_time(end)},Default,,0,0,0,,{text}\n"

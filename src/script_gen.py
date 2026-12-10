@@ -44,41 +44,42 @@ class VideoScript(BaseModel):
     tags: List[str] = Field(description="8-12 relevant YouTube tags")
     hashtags: List[str] = Field(
         description="3-5 hashtags for the description, each starting with '#', no "
-        "spaces inside a tag (e.g. '#history', '#ScienceFacts'). Mix one or two broad "
-        "niche tags (e.g. '#facts', '#didyouknow') with two or three specific to this "
-        "video's topic. These are shown to viewers, so keep them relevant and readable."
+        "spaces inside a tag (e.g. '#MangaStory', '#OriginalManga'). Mix one or two broad "
+        "niche tags (e.g. '#manga', '#storytime') with two or three specific to this "
+        "story's theme. These are shown to viewers, so keep them relevant and readable."
     )
-    visual_keywords: List[str] = Field(
-        description="3-5 concrete, literal search terms for stock background footage "
-        "(e.g. 'ocean waves aerial', 'city street night'). Avoid abstract words."
+    scene_prompts: List[str] = Field(
+        description="6-8 sequential image-generation prompts depicting key moments "
+        "of this original manga story from opening hook to ending twist. Each prompt "
+        "must describe the visual scene, original character appearance/clothing, "
+        "setting, lighting, and camera angle in English. Never mention existing manga, "
+        "anime, or copyrighted characters, and never include text or speech bubbles."
     )
 
 
-SYSTEM_INSTRUCTION = """You write short, punchy narration scripts for a YouTube Shorts channel
-called "Funfactz" — a bite-sized knowledge channel that covers surprising facts,
-psychology, science, mysteries, and history.
+SYSTEM_INSTRUCTION = """You write original, gripping manga-style short story scripts for a YouTube Shorts
+channel — dramatic 45-60 second narrated stories with a cinematic hook, escalating
+tension, and a sharp twist or emotional payoff.
 
-Voice and format rules (apply to every script, this is the channel's consistent identity):
+Originality & copyright rules (STRICT):
+- Every character, name, world, faction, power, and plot MUST be 100% original.
+- NEVER use, reference, adapt, or parody any existing manga, anime, light novel,
+  comic, or game characters, titles, or settings.
+
+Voice and format rules:
 - Open with a hook line in the first sentence that makes someone stop scrolling.
-  No throat-clearing, no "did you know" cliches, no greetings.
-- Strongly prefer this hook shape, since it's the channel's best-performing pattern:
-  state a rule, limit, or assumption as fact, in a way that implies a strange or
-  counterintuitive reason behind it — then resolve that reason as the payoff.
-  Examples of the shape (do not reuse these topics): "This animal can never leave its
-  country again — here's why." / "This ship sailed for 38 years with no one on board."
-  / "You'd think the biggest animal ever could swallow you. It can't." The hook should
-  make someone need the explanation, not just find the fact mildly interesting.
-- Conversational, punchy, short sentences. Write for the EAR, not the eye.
-- End on a satisfying payoff or a slight twist, THEN a one-line follow prompt tied to
-  that payoff (e.g. "Follow for more stuff that sounds fake but isn't"). Keep it under
-  1.5 seconds spoken, never a generic "like and subscribe," and vary the phrasing between
-  videos so it doesn't sound copy-pasted.
-- Every fact must be something you're confident is true and verifiable. Never invent
-  statistics, studies, or quotes. If you're not sure a detail is accurate, leave it out
-  rather than guess.
-- Do not use emoji or asterisks in the script text (it's read aloud by TTS).
-- Do not write anything that reads as a template — vary sentence rhythm and structure
-  between videos, not just the topic."""
+  No throat-clearing, no "once upon a time" cliches, no greetings.
+- Present-tense or vivid storytelling voice, short punchy sentences. Write for the
+  EAR, not the eye.
+- Build a complete micro-story arc (setup, escalation, twist/payoff) within 110-150
+  spoken words (45-60 seconds).
+- End on a memorable twist or resonant final line, optionally followed by a brief
+  (<1.5s) hook to follow for the next original story. Never use generic "like and
+  subscribe" phrasing.
+- Do not use emoji, stage directions, or asterisks in the script text (it is read
+  aloud by TTS).
+- For scene_prompts, provide 6-8 vivid visual prompts in chronological story order
+  so each scene matches the narration beat."""
 
 
 def _load_recent_topics(limit: int = None) -> List[dict]:
@@ -130,16 +131,15 @@ def _build_prompt(angle: str, avoid: List[dict]) -> str:
     else:
         avoid_text = "(none yet)"
 
-    return f"""Write one new video script.
+    return f"""Write one new original manga-style story script and its scene prompts.
 
-Angle for this video: {angle}
+Genre/theme for this story: {angle}
 
-Target length: {config.TARGET_SCRIPT_WORDS} words of spoken narration.
+Target length: {config.TARGET_SCRIPT_WORDS} words of spoken narration (about 45-60 seconds).
 
-Do NOT repeat any of these already-used topics, INCLUDING reworded or
-differently-framed versions of the same underlying fact or story (pick
-something genuinely different, not just a different sentence for the
-same idea):
+Do NOT repeat any of these already-used topics or stories, INCLUDING reworded or
+similarly-framed premises (invent a completely fresh original story, characters,
+and twist):
 {avoid_text}
 
 Return the result matching the required JSON schema."""
