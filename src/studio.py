@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, config, render, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, config, gpu_registry, render, script_gen, series_manager, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -77,6 +77,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/config":
+            live_url, live_tok = gpu_registry.fetch_live_gpu()
             self._send_json(200, {
                 "angles": config.CONTENT_ANGLES,
                 "sheru_angles": config.SHERU_ANGLES,
@@ -88,7 +89,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "default_privacy": config.YT_PRIVACY_STATUS,
                 "topic_history_limit": config.TOPIC_HISTORY_LIMIT,
                 "active_series": series_manager.load_series(),
-                "custom_gpu_url": config.CUSTOM_GPU_URL,
+                "custom_gpu_url": live_url,
+                "custom_gpu_token": live_tok,
             })
             return
 

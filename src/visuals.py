@@ -13,7 +13,7 @@ from typing import List, Optional
 
 import requests
 
-from . import config
+from . import config, gpu_registry
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 2
@@ -87,6 +87,16 @@ def _generate_cloudflare_image(
     raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
 
 
+def _resolve_gpu_creds(
+    gpu_url: Optional[str] = None,
+    gpu_token: Optional[str] = None,
+) -> tuple[str, str]:
+    if gpu_url:
+        return gpu_url.rstrip("/"), (gpu_token if gpu_token is not None else config.CUSTOM_GPU_TOKEN)
+    live_url, live_tok = gpu_registry.fetch_live_gpu()
+    return live_url, (gpu_token if gpu_token is not None else live_tok)
+
+
 def _generate_custom_gpu_image(
     prompt: str,
     style_key: str,
@@ -96,10 +106,9 @@ def _generate_custom_gpu_image(
     height: int = 1344,
 ) -> bytes:
     """Calls a self-hosted Colab/Kaggle T4 GPU server (colab_kaggle/server.py)."""
-    url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
+    url, token = _resolve_gpu_creds(gpu_url, gpu_token)
     if not url:
         raise RuntimeError("CUSTOM_GPU_URL is not set")
-    token = gpu_token if gpu_token is not None else config.CUSTOM_GPU_TOKEN
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -129,10 +138,9 @@ def _generate_custom_gpu_video(
     gpu_token: Optional[str] = None,
 ) -> bytes:
     """Calls Colab/Kaggle SDXL-Turbo -> SVD async endpoint to avoid Cloudflare 524 100s timeouts."""
-    url = (gpu_url or config.CUSTOM_GPU_URL).rstrip("/")
+    url, token = _resolve_gpu_creds(gpu_url, gpu_token)
     if not url:
         raise RuntimeError("CUSTOM_GPU_URL is not set")
-    token = gpu_token if gpu_token is not None else config.CUSTOM_GPU_TOKEN
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -265,7 +273,8 @@ def _generate_with_fallback(
     animate_video: bool = False,
 ) -> tuple[bytes, str, str]:
     """Picks the best available fallback provider when Cloudflare is unavailable."""
-    if custom_gpu_url or config.CUSTOM_GPU_URL:
+    has_custom_gpu = bool(custom_gpu_url or config.CUSTOM_GPU_URL or (config.GPU_REGISTRY_URL and config.GPU_REGISTRY_KEY))
+    if has_custom_gpu:
         if animate_video:
             return _generate_custom_gpu_video(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu", ".mp4"
         return _generate_custom_gpu_image(prompt, style_key, custom_gpu_url, custom_gpu_token), "custom_gpu", ".jpg"
