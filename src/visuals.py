@@ -90,17 +90,24 @@ def _generate_cloudflare_image(
 
 
 def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
-    """Free zero-key fallback via Pollinations.ai Flux (native 9:16)."""
+    """Free zero-key fallback via Pollinations.ai default model (native 9:16)."""
     full_prompt = _build_full_prompt(prompt, style_key)[:900]
     encoded = urllib.parse.quote(full_prompt, safe="")
     seed = random.randint(1, 999_999)
     url = (
         f"https://image.pollinations.ai/prompt/{encoded}"
-        f"?width=768&height=1344&model=flux&nologo=true&seed={seed}"
+        f"?width=512&height=896&nologo=true&seed={seed}"
     )
 
     for attempt in range(MAX_RETRIES + 1):
         resp = requests.get(url, timeout=90)
+        if resp.status_code == 402:
+            if config.HF_TOKEN:
+                return _generate_hf_image(full_prompt)
+            raise RuntimeError(
+                "Cloudflare free 10,000 neurons/day quota is exhausted (resets at 00:00 UTC / 5:30 AM IST), "
+                "and Pollinations returned 402 Payment Required. Add a free HF_TOKEN to .env for extra daily builds."
+            )
         if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
             time.sleep(RETRY_BACKOFF_SECONDS[attempt])
             continue
@@ -110,6 +117,44 @@ def _generate_pollinations_image(prompt: str, style_key: str) -> bytes:
         return resp.content
 
     raise RuntimeError("Pollinations image generation failed after retries")
+
+
+def _generate_hf_image(full_prompt: str) -> bytes:
+    """Optional free-tier fallback via Hugging Face Inference API (FLUX.1-schnell)."""
+    resp = requests.post(
+        "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+        headers={"Authorization": f"Bearer {config.HF_TOKEN}"},
+        json={"inputs": full_prompt[:900]},
+        timeout=90,
+    )
+    resp.raise_for_status()
+    return resp.content
+
+
+def _generate_aihorde_image(full_prompt: str) -> bytes:
+    """Free community fallback via AI Horde (512x512, anonymous key)."""
+    headers = {"apikey": "0000000000", "Client-Agent": "ShortStudio:1.0"}
+    resp = requests.post(
+        "https://aihorde.net/api/v2/generate/async",
+        headers=headers,
+        json={"prompt": full_prompt[:900], "params": {"width": 512, "height": 512, "steps": 20}},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    job_id = resp.json()["id"]
+    for _ in range(30):
+        time.sleep(3)
+        chk = requests.get(f"https://aihorde.net/api/v2/generate/check/{job_id}", timeout=20).json()
+        if chk.get("done"):
+            break
+    status = requests.get(f"https://aihorde.net/api/v2/generate/status/{job_id}", timeout=20).json()
+    gens = status.get("generations", [])
+    if not gens:
+        raise RuntimeError("AI Horde returned no generations")
+    img_url = gens[0]["img"]
+    if img_url.startswith("http"):
+        return requests.get(img_url, timeout=60).content
+    return base64.b64decode(img_url)
 
 
 def generate_scene_images(
