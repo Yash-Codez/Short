@@ -6,9 +6,13 @@ word-by-word ASS captions, and mixes mastered voice + ambient bed +
 transition whooshes + sub-bass impact hits.
 """
 import json
+import math
+import random
 import subprocess
 from pathlib import Path
 from typing import List, Optional
+
+from PIL import Image, ImageDraw
 
 from . import config
 
@@ -283,6 +287,57 @@ def _build_sound_design_audio(
     return out_audio_path
 
 
+def _make_particle_overlay(out_path: Path) -> Path:
+    """Generates a seamless tileable RGBA PNG of atmospheric rain streaks and embers."""
+    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    rng = random.Random(42)
+
+    # Diagonal atmospheric streaks
+    for _ in range(85):
+        x = rng.randint(0, w - 1)
+        y = rng.randint(0, h - 1)
+        length = rng.randint(24, 65)
+        alpha = rng.randint(25, 65)
+        draw.line([(x, y), (x + 6, y + length)], fill=(210, 225, 255, alpha), width=2)
+
+    # Soft glowing embers / dust motes
+    for _ in range(45):
+        x = rng.randint(0, w - 1)
+        y = rng.randint(0, h - 1)
+        r = rng.randint(2, 5)
+        alpha = rng.randint(45, 110)
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=(255, 210, 130, alpha))
+
+    img.save(out_path, "PNG")
+    return out_path
+
+
+def _make_speedlines_overlay(out_path: Path) -> Path:
+    """Generates radial manga action speed-lines around the outer perimeter."""
+    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    cx, cy = w // 2, h // 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    rng = random.Random(99)
+
+    for i in range(110):
+        angle = (2 * math.pi * i) / 110 + rng.uniform(-0.015, 0.015)
+        inner_r = rng.randint(int(w * 0.44), int(w * 0.58))
+        outer_r = int(h * 0.85)
+        x1 = cx + int(math.cos(angle) * inner_r)
+        y1 = cy + int(math.sin(angle) * inner_r)
+        x2 = cx + int(math.cos(angle) * outer_r)
+        y2 = cy + int(math.sin(angle) * outer_r)
+        alpha = rng.randint(55, 125)
+        width = rng.randint(2, 5)
+        draw.line([(x1, y1), (x2, y2)], fill=(255, 255, 255, alpha), width=width)
+
+    img.save(out_path, "PNG")
+    return out_path
+
+
 def render_video(
     audio_path: Path,
     ass_path: Path,
@@ -323,12 +378,48 @@ def render_video(
         escaped = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
         ass_filter = f"ass='{escaped}'"
 
+    particle_png = _make_particle_overlay(work_dir / "particles.png")
+    speedlines_png = _make_speedlines_overlay(work_dir / "speedlines.png")
+
+    intense_windows = []
+    flash_windows = []
+    if beat_meta:
+        for b in beat_meta:
+            s = float(b.get("start", 0.0))
+            d = float(b.get("duration", 0.0))
+            emo = b.get("emotion", "")
+            if emo in ("intense", "shock") and d > 0.1:
+                intense_windows.append(f"between(t,{s:.2f},{s + d:.2f})")
+            if emo == "shock" and s > 0.1:
+                flash_windows.append(f"between(t,{s:.2f},{s + 0.08:.2f})")
+
+    flash_filter = (
+        f",eq=brightness=0.32:enable='{'+'.join(flash_windows)}'"
+        if flash_windows
+        else ""
+    )
+
+    filter_parts = [
+        f"[0:v]vignette=PI/5{flash_filter}[vbase]",
+        "[1:v]format=rgba,scroll=v=0.45:h=0.08[part]",
+        "[vbase][part]overlay=shortest=1:format=auto[vpart]",
+    ]
+    last_v = "[vpart]"
+    if intense_windows:
+        enable_expr = "+".join(intense_windows)
+        filter_parts.append(f"{last_v}[2:v]overlay=shortest=1:enable='{enable_expr}'[vspd]")
+        last_v = "[vspd]"
+
+    filter_parts.append(f"{last_v}{ass_filter}[vfinal]")
+
     _run([
         "ffmpeg", "-y",
         "-i", str(background),
+        "-loop", "1", "-r", str(config.VIDEO_FPS), "-i", str(particle_png),
+        "-loop", "1", "-r", str(config.VIDEO_FPS), "-i", str(speedlines_png),
         "-i", str(mixed_audio),
-        "-vf", f"vignette=PI/5,{ass_filter}",
-        "-map", "0:v:0", "-map", "1:a:0",
+        "-filter_complex", ";".join(filter_parts),
+        "-map", "[vfinal]", "-map", "3:a:0",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
         "-shortest",

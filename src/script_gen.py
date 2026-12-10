@@ -47,7 +47,7 @@ class VideoScript(BaseModel):
         description="3-5 hashtags starting with '#' (e.g. '#MangaStory', '#OriginalManga')"
     )
     scene_prompts: List[str] = Field(
-        description="6-8 sequential visual prompts for manga art (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
+        description="10-12 sequential visual prompts for fast-paced animated scenes (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
     )
     cliffhanger_or_payoff: str = Field(
         default="",
@@ -83,7 +83,7 @@ STORY & VOICE DESIGN:
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
 - Write for the EAR: short sentences, zero emojis, zero asterisks or stage directions.
-- scene_prompts: 6-8 chronological visual prompts matching the beats (no text/bubbles)."""
+- scene_prompts: 10-12 chronological visual prompts matching the beats (no text/bubbles)."""
 
 
 def _load_recent_topics(limit: int = None) -> List[dict]:
@@ -392,7 +392,7 @@ def generate_sheru_script(
         f"4. CLEVER POWER MOVE (speaker='narrator' or 'sheru', emotion='calm'): A specific, satisfying twist (e.g. one phone call, revealing he already owns the place, or buying the deed on the spot) that leaves the opponent frozen.\n"
         f"5. MIC-DROP PUNCHLINE (speaker='sheru', emotion='calm'): Ice-cold, quotable Hinglish one-liner using 'Bhai', 'Aukat', or 'System' naturally.\n"
         f"6. SLOW-MO EXIT (speaker='narrator', emotion='tense'): Short cinematic walk-away + subtle hook for next episode.\n\n"
-        f"SCENE PROMPTS: 6 chronological 3D CGI prompts featuring the anthropomorphic lion boss Sheru Bhai "
+        f"SCENE PROMPTS: 10-12 chronological 3D CGI prompts featuring the anthropomorphic lion boss Sheru Bhai "
         f"with varied camera angles (extreme close-up on sunglasses reflection, over-the-shoulder confrontation, "
         f"macro gold watch/phone, shocked opponent face, low-angle slow-motion walk-away). No text/bubbles.\n"
         f"Avoid repeating topics: {avoid_line}\n"
