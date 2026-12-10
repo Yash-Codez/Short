@@ -22,6 +22,8 @@ UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
 
 VOICE_OPTIONS = [
     {"id": "en-US-ChristopherNeural", "label": "Christopher (Deep Narrator)"},
+    {"id": "hi-IN-MadhurNeural", "label": "Madhur (Sheru Bhai Hindi/Hinglish)"},
+    {"id": "en-IN-PrabhatNeural", "label": "Prabhat (Indian English / Hinglish)"},
     {"id": "en-US-GuyNeural", "label": "Guy (Dramatic Male)"},
     {"id": "en-US-SteffanNeural", "label": "Steffan (Sharp / Intense)"},
     {"id": "en-US-AriaNeural", "label": "Aria (Expressive Female)"},
@@ -77,6 +79,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         if path == "/api/config":
             self._send_json(200, {
                 "angles": config.CONTENT_ANGLES,
+                "sheru_angles": config.SHERU_ANGLES,
                 "hook_styles": config.HOOK_STYLES,
                 "visual_styles": config.VISUAL_STYLES,
                 "default_visual_style": config.DEFAULT_VISUAL_STYLE,
@@ -163,6 +166,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                         s_state,
                         hook_style=payload.get("hook_style") or None,
                         target_words=payload.get("target_words") or None,
+                    )
+                elif mode == "sheru":
+                    script = script_gen.generate_sheru_script(
+                        angle=payload.get("angle") or None,
+                        hook_style=payload.get("hook_style") or None,
+                        target_words=payload.get("target_words") or None,
+                        custom_premise=payload.get("custom_premise") or None,
+                        save_history=False,
                     )
                 else:
                     script = script_gen.generate_script(

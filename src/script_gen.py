@@ -28,8 +28,9 @@ class StoryBeat(BaseModel):
     emotion: Literal["tense", "whisper", "intense", "calm", "shock"] = Field(
         description="Vocal emotion matching this beat's narrative context"
     )
-    speaker: Literal["narrator", "protagonist", "antagonist", "mysterious"] = Field(
-        description="Use 'narrator' for narration, or character role for direct spoken dialogue"
+    speaker: Literal["narrator", "protagonist", "antagonist", "mysterious", "sheru", "opponent"] = Field(
+        default="narrator",
+        description="Use 'narrator' for narration, 'sheru'/'opponent' for Sheru Bhai videos, or character role for manga dialogue"
     )
 
 
@@ -354,6 +355,57 @@ def generate_series_part(
 
     object.__setattr__(script, "_token_info", token_info)
     object.__setattr__(script, "_series_part", part_num)
+    return script
+
+
+def generate_sheru_script(
+    angle: Optional[str] = None,
+    hook_style: Optional[str] = None,
+    target_words: Optional[str] = None,
+    custom_premise: Optional[str] = None,
+    save_history: bool = False,
+) -> VideoScript:
+    """Generates a viral Hinglish (Roman script) 'Sheru Bhai' lion mafia boss Short."""
+    chosen_angle = angle or random.choice(config.SHERU_ANGLES)
+    hook_key = hook_style or "cold_open"
+    hook_rule = config.HOOK_STYLES.get(hook_key, "")
+    words = target_words or "75-105"
+
+    local_history = _load_recent_topics(config.LOCAL_DEDUP_LIMIT)
+    avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
+    avoid_line = ", ".join(avoid) if avoid else "none"
+    premise_block = f"\nCustom scenario: {custom_premise.strip()}" if custom_premise else ""
+
+    prompt = (
+        f"Create a viral 'Sheru Bhai' YouTube Short.\n"
+        f"CHARACTER: Sheru Bhai — an anthropomorphic muscular lion mafia boss in a tailored suit, "
+        f"dark sunglasses, and heavy gold chain. Calm, unbothered, ultra-rich.\n"
+        f"LANGUAGE: Punchy Hinglish in ROMAN ALPHABET ONLY (never Devanagari). "
+        f"Use iconic words naturally like 'Bhai', 'Aukat', 'System', 'Crore'.\n"
+        f"Scenario: {chosen_angle}{premise_block}\n"
+        f"Hook style: {hook_rule}\n"
+        f"Target total spoken words: {words} (4-6 tight beats).\n"
+        f"SPEAKERS: Tag opponent lines with speaker='opponent', Sheru Bhai's cold dominance lines "
+        f"with speaker='sheru', and setup/outro with speaker='narrator' or 'sheru'.\n"
+        f"SCENE PROMPTS: 5-6 chronological visual prompts featuring the anthropomorphic lion boss "
+        f"Sheru Bhai in a suit and sunglasses in this luxury/dramatic setting (no text/bubbles).\n"
+        f"Avoid repeating topics: {avoid_line}\n"
+        f"Return JSON matching VideoScript."
+    )
+
+    script, token_info = _generate_once(prompt, schema=VideoScript)
+    if "#sherubhai" not in " ".join(script.hashtags).lower():
+        script.hashtags = ["#SheruBhai", "#Shorts"] + list(script.hashtags)[:3]
+
+    if token_info.get("total_tokens"):
+        print(
+            f"      sheru tokens: {token_info['prompt_tokens']} in / "
+            f"{token_info['output_tokens']} out ({token_info['model']})"
+        )
+
+    object.__setattr__(script, "_token_info", token_info)
+    if save_history:
+        save_topic(script.topic, script.title)
     return script
 
 

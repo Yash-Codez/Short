@@ -24,6 +24,11 @@ EMOTION_PRESETS = {
     "shock": {"rate": "+12%", "pitch": "+6Hz"},
 }
 
+SPEAKER_TONE_OVERRIDES = {
+    "sheru": {"rate": "-5%", "pitch": "-16Hz"},
+    "opponent": {"rate": "+6%", "pitch": "+2Hz"},
+}
+
 
 @dataclass
 class WordTiming:
@@ -135,8 +140,13 @@ def synthesize_beats_detailed(
                 voice_name = base_narrator
 
             preset = EMOTION_PRESETS.get(emotion, EMOTION_PRESETS["calm"])
-            rate = preset["rate"] if emotions_on else config.TTS_RATE
-            pitch = preset["pitch"] if emotions_on else "+0Hz"
+            if dialogue_on and speaker in SPEAKER_TONE_OVERRIDES:
+                override = SPEAKER_TONE_OVERRIDES[speaker]
+                rate = override["rate"]
+                pitch = override["pitch"]
+            else:
+                rate = preset["rate"] if emotions_on else config.TTS_RATE
+                pitch = preset["pitch"] if emotions_on else "+0Hz"
 
             seg_path = tmp_dir / f"seg_{idx:02d}.mp3"
             seg_timings = asyncio.run(

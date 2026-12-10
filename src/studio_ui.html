@@ -201,8 +201,9 @@
 
       <label>Story Mode</label>
       <select id="storyMode">
-        <option value="standalone">Standalone Story (1 Part)</option>
-        <option value="series_new">Start New Multi-Part Series</option>
+        <option value="standalone">Standalone Manga Story (1 Part)</option>
+        <option value="sheru">Sheru Bhai (Lion Mafia Boss • Hinglish)</option>
+        <option value="series_new">Start New Multi-Part Manga Series</option>
         <option value="series_next">Continue Active Series (Next Part)</option>
       </select>
 
@@ -306,7 +307,7 @@
   </main>
 
   <script>
-    const state = { script: null, buildId: null };
+    const state = { script: null, buildId: null, cfg: null };
     const $ = (id) => document.getElementById(id);
 
     function setStatus(msg, kind = "") {
@@ -315,13 +316,20 @@
       box.className = "status" + (kind ? " " + kind : "");
     }
 
+    function populateAngles() {
+      if (!state.cfg) return;
+      const isSheru = $("storyMode").value === "sheru";
+      const list = isSheru ? (state.cfg.sheru_angles || []) : (state.cfg.angles || []);
+      const label = isSheru ? "Random Sheru Bhai Scenario" : "Random Manga Genre";
+      $("angle").innerHTML = `<option value="">${label}</option>` +
+        list.map(a => `<option value="${a}">${a}</option>`).join("");
+    }
+
     async function loadConfig() {
       const res = await fetch("/api/config");
       const cfg = await res.json();
-
-      const angleSel = $("angle");
-      angleSel.innerHTML = `<option value="">Random Manga Genre</option>` +
-        cfg.angles.map(a => `<option value="${a}">${a}</option>`).join("");
+      state.cfg = cfg;
+      populateAngles();
 
       const hookSel = $("hookStyle");
       hookSel.innerHTML = `<option value="">Random Hook Style</option>` +
@@ -370,14 +378,25 @@
     }
 
     $("storyMode").onchange = () => {
-      $("seriesPartsWrap").style.display = $("storyMode").value === "series_new" ? "block" : "none";
+      const mode = $("storyMode").value;
+      $("seriesPartsWrap").style.display = mode === "series_new" ? "block" : "none";
+      populateAngles();
+      if (mode === "sheru") {
+        $("visualStyle").value = "sheru_3d";
+        $("narratorVoice").value = "hi-IN-MadhurNeural";
+        $("targetWords").value = "85-110";
+      } else if ($("visualStyle").value === "sheru_3d") {
+        $("visualStyle").value = state.cfg?.default_visual_style || "manga_ink";
+        $("narratorVoice").value = state.cfg?.default_voice || "en-US-ChristopherNeural";
+        $("targetWords").value = "110-150";
+      }
     };
 
     function renderBeats(beats) {
       const container = $("beatsContainer");
       container.innerHTML = "";
       const emotions = ["tense", "whisper", "intense", "calm", "shock"];
-      const speakers = ["narrator", "protagonist", "antagonist", "mysterious"];
+      const speakers = ["narrator", "sheru", "opponent", "protagonist", "antagonist", "mysterious"];
 
       beats.forEach((b) => {
         const row = document.createElement("div");

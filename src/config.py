@@ -114,8 +114,21 @@ VISUAL_STYLES = {
         "cinematic full-color anime webtoon panel, dramatic cel shading, "
         "vivid rim lighting, expressive character art, clean composition"
     ),
+    "sheru_3d": (
+        "3D CGI cinematic animation style, anthropomorphic muscular lion mafia boss "
+        "wearing a sharp tailored suit, dark aviator sunglasses, heavy gold chain, "
+        "dramatic luxury lighting, ultra detailed fur"
+    ),
 }
 DEFAULT_VISUAL_STYLE = "manga_ink"
+
+SHERU_ANGLES = [
+    "luxury car showroom or auction where an arrogant rich guy underestimates Sheru Bhai",
+    "police station confrontation where Sheru Bhai buys the whole system without blinking",
+    "5-star VIP hotel or restaurant disrespect turned into Sheru Bhai owning the building",
+    "rival gang ambush where Sheru Bhai arrives by helicopter in slow motion",
+    "someone disrespecting Sheru Bhai's brother or family, leading to ultimate dominance",
+]
 
 # --- Voice & Audio Design (edge-tts + FFmpeg) ------------------------------
 TTS_VOICE = "en-US-ChristopherNeural"   # run `edge-tts --list-voices` for options
@@ -130,6 +143,8 @@ DIALOGUE_VOICE_MAP = {
     "protagonist": "en-US-GuyNeural",
     "antagonist": "en-US-SteffanNeural",
     "mysterious": "en-US-AriaNeural",
+    "sheru": "hi-IN-MadhurNeural",
+    "opponent": "en-IN-PrabhatNeural",
 }
 
 # --- Video -------------------------------------------------------------
