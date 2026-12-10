@@ -123,11 +123,11 @@ VISUAL_STYLES = {
 DEFAULT_VISUAL_STYLE = "manga_ink"
 
 SHERU_ANGLES = [
-    "luxury car showroom or auction where an arrogant rich guy underestimates Sheru Bhai",
-    "police station confrontation where Sheru Bhai buys the whole system without blinking",
-    "5-star VIP hotel or restaurant disrespect turned into Sheru Bhai owning the building",
-    "rival gang ambush where Sheru Bhai arrives by helicopter in slow motion",
-    "someone disrespecting Sheru Bhai's brother or family, leading to ultimate dominance",
+    "luxury car showroom where a snobby manager insults Sheru Bhai's loyal driver, so Sheru buys the entire dealership",
+    "police station where a corrupt inspector tries to frame Sheru Bhai's younger brother, until one phone call flips the room",
+    "5-star rooftop restaurant where an arrogant billionaire mocks Sheru Bhai's table, not knowing Sheru owns the hotel chain",
+    "high-stakes underground auction where rivals laugh at Sheru Bhai's bid, until he drops the deed to their own empire",
+    "rainy midnight highway ambush where 20 goons surround Sheru Bhai's car, and he steps out alone without blinking",
 ]
 
 # --- Voice & Audio Design (edge-tts + FFmpeg) ------------------------------
