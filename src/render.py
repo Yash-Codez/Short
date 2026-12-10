@@ -1,14 +1,12 @@
 """
 Assembles the final vertical video: converts generated manga scene images
 into panned 9:16 clips covering the voiceover length, burns in the ASS
-captions, and muxes the audio.
-Outputs H.264 + AAC in an MP4 container, which is what YouTube's ingest
-pipeline expects.
+captions, and mixes mastered voiceover + subtle ambient bed + transition SFX.
 """
 import json
 import subprocess
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from . import config
 
@@ -38,29 +36,34 @@ def _pan_expression(index: int, duration: float) -> str:
     mode = index % 4
 
     if mode == 0:
-        # Pan left to right
         x = f"(iw-{w})*0.15+(iw-{w})*0.7*(t/{dur:.3f})"
         y = f"(ih-{h})/2"
     elif mode == 1:
-        # Pan right to left
         x = f"(iw-{w})*0.85-(iw-{w})*0.7*(t/{dur:.3f})"
         y = f"(ih-{h})/2"
     elif mode == 2:
-        # Pan top to bottom
         x = f"(iw-{w})/2"
         y = f"(ih-{h})*0.05+(ih-{h})*0.9*(t/{dur:.3f})"
     else:
-        # Pan bottom to top
         x = f"(iw-{w})/2"
         y = f"(ih-{h})*0.95-(ih-{h})*0.9*(t/{dur:.3f})"
 
     return f"crop={w}:{h}:x='{x}':y='{y}'"
 
 
-def _image_to_panned_clip(src_image: Path, dst_clip: Path, duration: float, index: int) -> None:
-    """Converts a still image into a 9:16 panned H.264 clip of the given duration."""
+def _image_to_panned_clip(
+    src_image: Path,
+    dst_clip: Path,
+    duration: float,
+    index: int,
+    enable_pan: bool = True,
+) -> None:
+    """Converts a still image into a 9:16 H.264 clip (panned or centered crop)."""
     scale_target = max(config.VIDEO_WIDTH, config.VIDEO_HEIGHT) + 240  # 2160 for 1080x1920
-    crop_expr = _pan_expression(index, duration)
+    if enable_pan:
+        crop_expr = _pan_expression(index, duration)
+    else:
+        crop_expr = f"crop={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT}"
     vf = (
         f"scale={scale_target}:{scale_target}:force_original_aspect_ratio=increase:flags=lanczos,"
         f"{crop_expr},"
@@ -78,16 +81,21 @@ def _image_to_panned_clip(src_image: Path, dst_clip: Path, duration: float, inde
     ])
 
 
-def _build_scene_track(images: List[Path], min_duration: float, work_dir: Path) -> Path:
+def _build_scene_track(
+    images: List[Path],
+    min_duration: float,
+    work_dir: Path,
+    enable_pan: bool = True,
+) -> tuple[Path, float]:
     scene_duration = (min_duration + 0.5) / len(images)
     clips: List[Path] = []
     for i, img in enumerate(images):
         clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
-        _image_to_panned_clip(img, clip_path, scene_duration, i)
+        _image_to_panned_clip(img, clip_path, scene_duration, i, enable_pan=enable_pan)
         clips.append(clip_path)
 
     list_path = work_dir / "concat_list.txt"
-    with open(list_path, "w") as f:
+    with open(list_path, "w", encoding="utf-8") as f:
         for c in clips:
             f.write(f"file '{c.resolve().as_posix()}'\n")
 
@@ -96,24 +104,118 @@ def _build_scene_track(images: List[Path], min_duration: float, work_dir: Path) 
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
         "-c", "copy", str(track_path),
     ])
-    return track_path
+    return track_path, scene_duration
 
 
-def render_video(audio_path: Path, ass_path: Path, scene_images: List[Path],
-                 output_path: Path, work_dir: Path) -> Path:
+def _build_sound_design_audio(
+    voice_path: Path,
+    out_audio_path: Path,
+    duration: float,
+    num_scenes: int,
+    scene_duration: float,
+    enable_mastering: bool,
+    enable_sfx: bool,
+) -> Path:
+    """Applies broadcast voice mastering and optionally mixes a subtle dark
+    ambient bed + scene-transition whoosh SFX using pure FFmpeg synthesis."""
+    if not enable_mastering and not enable_sfx:
+        return voice_path
+
+    voice_chain = (
+        "[0:a]highpass=f=85,"
+        "acompressor=threshold=-18dB:ratio=3:attack=10:release=120,"
+        "loudnorm=I=-14:TP=-1.5:LRA=7[voice]"
+        if enable_mastering
+        else "[0:a]anull[voice]"
+    )
+
+    if not enable_sfx:
+        _run([
+            "ffmpeg", "-y", "-i", str(voice_path),
+            "-filter_complex", voice_chain,
+            "-map", "[voice]",
+            "-c:a", "aac", "-b:a", "192k",
+            str(out_audio_path),
+        ])
+        return out_audio_path
+
+    dur_str = f"{duration + 0.6:.2f}"
+    # Subtle dark atmospheric drone (low-passed brown noise + soft 55Hz sub-pad)
+    # plus short filtered-noise transition whooshes at each scene cut.
+    filters = [
+        voice_chain,
+        f"anoisesrc=color=brown:duration={dur_str}:amplitude=0.06,lowpass=f=240,volume=0.35[drone_n]",
+        f"sine=frequency=55:duration={dur_str},volume=0.035[drone_s]",
+        "[drone_n][drone_s]amix=inputs=2:normalize=0,afade=t=in:d=0.6,afade=t=out:st="
+        f"{max(0.1, duration - 0.5):.2f}:d=0.6[bed]",
+    ]
+
+    mix_labels = ["[voice]", "[bed]"]
+    for k in range(1, num_scenes):
+        cut_ms = max(0, int((k * scene_duration - 0.12) * 1000))
+        lbl = f"sfx{k}"
+        filters.append(
+            f"anoisesrc=color=pink:duration=0.32:amplitude=0.18,"
+            f"bandpass=f=750:width_type=h:w=550,"
+            f"afade=t=in:d=0.10,afade=t=out:st=0.12:d=0.20,"
+            f"adelay={cut_ms}|{cut_ms}[{lbl}]"
+        )
+        mix_labels.append(f"[{lbl}]")
+
+    filters.append(
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[mix]"
+    )
+
+    _run([
+        "ffmpeg", "-y", "-i", str(voice_path),
+        "-filter_complex", ";".join(filters),
+        "-map", "[mix]",
+        "-c:a", "aac", "-b:a", "192k",
+        str(out_audio_path),
+    ])
+    return out_audio_path
+
+
+def render_video(
+    audio_path: Path,
+    ass_path: Path,
+    scene_images: List[Path],
+    output_path: Path,
+    work_dir: Path,
+    enable_pan: bool = True,
+    enable_mastering: Optional[bool] = None,
+    enable_sfx: Optional[bool] = None,
+) -> Path:
     work_dir.mkdir(parents=True, exist_ok=True)
     audio_duration = _ffprobe_duration(audio_path)
-    background = _build_scene_track(scene_images, audio_duration, work_dir)
+    background, scene_duration = _build_scene_track(
+        scene_images, audio_duration, work_dir, enable_pan=enable_pan
+    )
 
-    # Escape the subtitles path for ffmpeg's filter-argument parser (colons
-    # and backslashes are special inside a filtergraph string).
-    ass_filter_path = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
+    master_on = config.ENABLE_VOICE_MASTERING if enable_mastering is None else enable_mastering
+    sfx_on = config.ENABLE_SFX_AMBIENCE if enable_sfx is None else enable_sfx
+    mixed_audio = _build_sound_design_audio(
+        audio_path,
+        work_dir / "mixed_audio.m4a",
+        audio_duration,
+        len(scene_images),
+        scene_duration,
+        enable_mastering=master_on,
+        enable_sfx=sfx_on,
+    )
+
+    try:
+        rel_ass = ass_path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+        ass_filter = f"ass='{rel_ass}'"
+    except ValueError:
+        escaped = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
+        ass_filter = f"ass='{escaped}'"
 
     _run([
         "ffmpeg", "-y",
         "-i", str(background),
-        "-i", str(audio_path),
-        "-vf", f"ass={ass_filter_path}",
+        "-i", str(mixed_audio),
+        "-vf", ass_filter,
         "-map", "0:v:0", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
@@ -124,8 +226,6 @@ def render_video(audio_path: Path, ass_path: Path, scene_images: List[Path],
 
 
 if __name__ == "__main__":
-    # Self-contained smoke test using synthetic images + tone audio —
-    # no network required. Run: python -m src.render
     from .captions import build_ass
     from .voice import WordTiming
 

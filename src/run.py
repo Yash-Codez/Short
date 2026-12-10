@@ -24,9 +24,9 @@ def main() -> None:
         print(f"      topic: {script.topic}")
         print(f"      title: {script.title}")
 
-        print("[2/5] Synthesizing voice...")
+        print("[2/5] Synthesizing emotion & dialogue voice...")
         audio_path = work_dir / "voice.mp3"
-        word_timings = voice.synthesize(script.script, audio_path)
+        word_timings = voice.synthesize_beats(script.beats, audio_path)
         total_duration = word_timings[-1].start + word_timings[-1].duration
         print(f"      {len(word_timings)} words, {total_duration:.1f}s")
 

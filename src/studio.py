@@ -1,0 +1,254 @@
+"""
+Local Web Control Studio for the Manga YouTube Shorts pipeline.
+Lets you configure genres/hooks/voices/SFX, generate & edit scripts with
+token telemetry, build & preview videos locally, and upload to YouTube
+only when you choose.
+
+Run: python -m src.studio
+"""
+import json
+import mimetypes
+import os
+import re
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+
+from . import captions, config, render, script_gen, visuals, voice, youtube_upload
+
+STUDIO_WORK_DIR = config.WORK_DIR / "studio"
+UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
+
+VOICE_OPTIONS = [
+    {"id": "en-US-ChristopherNeural", "label": "Christopher (Deep Narrator)"},
+    {"id": "en-US-GuyNeural", "label": "Guy (Dramatic Male)"},
+    {"id": "en-US-SteffanNeural", "label": "Steffan (Sharp / Intense)"},
+    {"id": "en-US-AriaNeural", "label": "Aria (Expressive Female)"},
+    {"id": "en-US-JennyNeural", "label": "Jenny (Clear Storyteller)"},
+]
+
+
+def _ensure_ffmpeg_in_path() -> None:
+    """On Windows, winget installs FFmpeg into LocalAppData\\Microsoft\\WinGet\\Packages."""
+    local_app = os.environ.get("LOCALAPPDATA")
+    if not local_app:
+        return
+    pkg_root = Path(local_app) / "Microsoft" / "WinGet" / "Packages"
+    if not pkg_root.exists():
+        return
+    for bin_dir in pkg_root.glob("Gyan.FFmpeg*/*/bin"):
+        if (bin_dir / "ffmpeg.exe").is_file():
+            p = str(bin_dir)
+            if p not in os.environ.get("PATH", ""):
+                os.environ["PATH"] = p + os.pathsep + os.environ.get("PATH", "")
+            break
+
+
+class StudioHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        print(f"[studio] {args[0]}")
+
+    def _send_json(self, status: int, data: dict) -> None:
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        return json.loads(raw.decode("utf-8"))
+
+    def do_GET(self) -> None:
+        path = unquote(self.path.split("?", 1)[0])
+
+        if path == "/" or path == "/index.html":
+            html = UI_PATH.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+            return
+
+        if path == "/api/config":
+            self._send_json(200, {
+                "angles": config.CONTENT_ANGLES,
+                "hook_styles": config.HOOK_STYLES,
+                "visual_styles": config.VISUAL_STYLES,
+                "default_visual_style": config.DEFAULT_VISUAL_STYLE,
+                "voices": VOICE_OPTIONS,
+                "default_voice": config.TTS_VOICE,
+                "default_privacy": config.YT_PRIVACY_STATUS,
+                "topic_history_limit": config.TOPIC_HISTORY_LIMIT,
+            })
+            return
+
+        if path.startswith("/media/"):
+            rel = path[len("/media/"):]
+            parts = rel.split("/", 1)
+            if len(parts) != 2 or not re.fullmatch(r"[A-Za-z0-9_-]+", parts[0]):
+                self._send_json(400, {"error": "Invalid media path"})
+                return
+            target = (STUDIO_WORK_DIR / parts[0] / Path(parts[1]).name).resolve()
+            if not target.is_file() or STUDIO_WORK_DIR.resolve() not in target.parents:
+                self._send_json(404, {"error": "File not found"})
+                return
+
+            ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+            size = target.stat().st_size
+            range_hdr = self.headers.get("Range")
+            if range_hdr and range_hdr.startswith("bytes="):
+                start_s, _, end_s = range_hdr[6:].partition("-")
+                start = int(start_s) if start_s else 0
+                end = int(end_s) if end_s else size - 1
+                end = min(end, size - 1)
+                length = max(0, end - start + 1)
+                self.send_response(206)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.send_header("Content-Length", str(length))
+                self.end_headers()
+                with open(target, "rb") as f:
+                    f.seek(start)
+                    self.wfile.write(f.read(length))
+            else:
+                data = target.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            return
+
+        self._send_json(404, {"error": "Not found"})
+
+    def do_POST(self) -> None:
+        path = self.path.split("?", 1)[0]
+        try:
+            payload = self._read_json()
+
+            if path == "/api/generate-script":
+                script = script_gen.generate_script(
+                    angle=payload.get("angle") or None,
+                    hook_style=payload.get("hook_style") or None,
+                    target_words=payload.get("target_words") or None,
+                    custom_premise=payload.get("custom_premise") or None,
+                    save_history=False,
+                )
+                data = script.model_dump()
+                data["token_info"] = getattr(script, "_token_info", {})
+                self._send_json(200, data)
+                return
+
+            if path == "/api/build-video":
+                build_id = time.strftime("%Y%m%d-%H%M%S")
+                build_dir = STUDIO_WORK_DIR / build_id
+                build_dir.mkdir(parents=True, exist_ok=True)
+
+                beats = payload.get("beats", [])
+                scene_prompts = [p.strip() for p in payload.get("scene_prompts", []) if p.strip()]
+                if not beats or not scene_prompts:
+                    self._send_json(400, {"error": "Beats and scene_prompts are required"})
+                    return
+
+                audio_path = build_dir / "voice.mp3"
+                word_timings = voice.synthesize_beats(
+                    beats,
+                    audio_path,
+                    narrator_voice=payload.get("narrator_voice") or config.TTS_VOICE,
+                    use_emotions=bool(payload.get("use_emotions", True)),
+                    use_dialogue_voices=bool(payload.get("use_dialogue_voices", True)),
+                )
+
+                ass_path = captions.build_ass(
+                    word_timings,
+                    build_dir / "captions.ass",
+                    words_per_chunk=int(payload.get("words_per_chunk", 1)),
+                )
+
+                scene_images = visuals.generate_scene_images(
+                    scene_prompts,
+                    build_dir,
+                    visual_style=payload.get("visual_style") or config.DEFAULT_VISUAL_STYLE,
+                )
+
+                final_path = build_dir / "final.mp4"
+                render.render_video(
+                    audio_path,
+                    ass_path,
+                    scene_images,
+                    final_path,
+                    build_dir / "render_tmp",
+                    enable_pan=bool(payload.get("enable_pan", True)),
+                    enable_mastering=bool(payload.get("enable_mastering", True)),
+                    enable_sfx=bool(payload.get("enable_sfx", True)),
+                )
+
+                duration = word_timings[-1].start + word_timings[-1].duration
+                size_mb = round(final_path.stat().st_size / (1024 * 1024), 2)
+                self._send_json(200, {
+                    "build_id": build_id,
+                    "video_url": f"/media/{build_id}/final.mp4",
+                    "scene_urls": [f"/media/{build_id}/{p.name}" for p in scene_images],
+                    "duration": round(duration, 1),
+                    "size_mb": size_mb,
+                })
+                return
+
+            if path == "/api/upload":
+                build_id = payload.get("build_id", "")
+                if not re.fullmatch(r"[A-Za-z0-9_-]+", build_id):
+                    self._send_json(400, {"error": "Invalid build_id"})
+                    return
+                final_path = STUDIO_WORK_DIR / build_id / "final.mp4"
+                if not final_path.is_file():
+                    self._send_json(404, {"error": "Rendered video not found"})
+                    return
+
+                privacy = payload.get("privacy_status") or config.YT_PRIVACY_STATUS
+                if privacy not in {"private", "unlisted", "public"}:
+                    privacy = "private"
+
+                video_id = youtube_upload.upload_short(
+                    final_path,
+                    title=payload.get("title", "Original Manga Short"),
+                    description=payload.get("description", ""),
+                    tags=payload.get("tags", []),
+                    hashtags=payload.get("hashtags", []),
+                    privacy_status=privacy,
+                )
+                if payload.get("topic") and payload.get("title"):
+                    script_gen.save_topic(payload["topic"], payload["title"])
+
+                self._send_json(200, {
+                    "video_id": video_id,
+                    "url": f"https://youtube.com/watch?v={video_id}",
+                    "privacy_status": privacy,
+                })
+                return
+
+            self._send_json(404, {"error": "Unknown endpoint"})
+        except Exception as exc:
+            self._send_json(500, {"error": str(exc)})
+
+
+def main() -> None:
+    _ensure_ffmpeg_in_path()
+    STUDIO_WORK_DIR.mkdir(parents=True, exist_ok=True)
+    host, port = "127.0.0.1", int(os.environ.get("STUDIO_PORT", "8765"))
+    server = ThreadingHTTPServer((host, port), StudioHandler)
+    print(f"Manga Shorts Control Studio running at http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down studio.")
+
+
+if __name__ == "__main__":
+    main()

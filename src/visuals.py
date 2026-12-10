@@ -16,14 +16,10 @@ RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECONDS = [5, 15, 30]
 
-MANGA_STYLE_SUFFIX = (
-    ", Japanese manga illustration style, crisp black ink linework, "
-    "dramatic screentone shading, cinematic framing, high contrast, "
-    "no text, no speech bubbles, no watermarks"
-)
+NO_TEXT_SUFFIX = ", no text, no speech bubbles, no watermarks"
 
 
-def _generate_image(prompt: str, account_id: str, api_token: str) -> bytes:
+def _generate_image(prompt: str, account_id: str, api_token: str, style_key: str) -> bytes:
     """Calls Cloudflare Workers AI flux-1-schnell and returns raw JPEG bytes."""
     url = (
         f"https://api.cloudflare.com/client/v4/accounts/{account_id}"
@@ -33,7 +29,8 @@ def _generate_image(prompt: str, account_id: str, api_token: str) -> bytes:
         "Authorization": f"Bearer {api_token}",
         "Content-Type": "application/json",
     }
-    full_prompt = f"{prompt.strip()}{MANGA_STYLE_SUFFIX}"[:2048]
+    style_desc = config.VISUAL_STYLES.get(style_key, config.VISUAL_STYLES[config.DEFAULT_VISUAL_STYLE])
+    full_prompt = f"{prompt.strip()}, {style_desc}{NO_TEXT_SUFFIX}"[:2048]
     payload = {
         "prompt": full_prompt,
         "steps": config.CLOUDFLARE_IMAGE_STEPS,
@@ -74,7 +71,11 @@ def _generate_image(prompt: str, account_id: str, api_token: str) -> bytes:
     raise RuntimeError(f"Cloudflare AI failed after retries: {last_error}")
 
 
-def generate_scene_images(scene_prompts: List[str], work_dir: Path) -> List[Path]:
+def generate_scene_images(
+    scene_prompts: List[str],
+    work_dir: Path,
+    visual_style: str = config.DEFAULT_VISUAL_STYLE,
+) -> List[Path]:
     """Generates one manga-style image per scene prompt. Returns paths in order."""
     missing = [
         name
@@ -96,7 +97,7 @@ def generate_scene_images(scene_prompts: List[str], work_dir: Path) -> List[Path
     for i, prompt in enumerate(scene_prompts):
         print(f"      generating scene {i + 1}/{len(scene_prompts)}...")
         img_bytes = _generate_image(
-            prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN
+            prompt, config.CLOUDFLARE_ACCOUNT_ID, config.CLOUDFLARE_API_TOKEN, visual_style
         )
         out_path = work_dir / f"scene_{i:02d}.jpg"
         out_path.write_bytes(img_bytes)

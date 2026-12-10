@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manga Shorts Control Studio</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --panel-2: #191f2e;
+      --border: #262f45;
+      --text: #e7ecf7;
+      --muted: #8e9ab5;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #171b2d, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .toggle input { accent-color: var(--accent); }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: #26314a; }
+    button.success { background: #15803d; }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+    .status.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .status.err { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .beat-row {
+      display: grid;
+      grid-template-columns: 1fr 115px 125px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: start;
+    }
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .scene-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .preview-wrap {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .preview-wrap { grid-template-columns: 1fr; }
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Manga Shorts Control Studio</h1>
+    <span class="badge" id="tokenBadge">Token-Optimized Pipeline • Free Tiers Only</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Story &amp; Production Controls</h2>
+
+      <label>Genre / Story Angle</label>
+      <select id="angle"></select>
+
+      <label>Hook Style</label>
+      <select id="hookStyle"></select>
+
+      <label>Target Length</label>
+      <select id="targetWords">
+        <option value="110-150" selected>45–60s (110–150 words)</option>
+        <option value="85-110">30–45s (85–110 words)</option>
+      </select>
+
+      <label>Custom Premise (optional — overrides random idea)</label>
+      <textarea id="customPremise" placeholder="e.g. A blind mapmaker discovers every line he draws erases a real street..."></textarea>
+
+      <label>Manga Visual Style (Cloudflare flux-1-schnell)</label>
+      <select id="visualStyle"></select>
+
+      <label>Narrator Voice (edge-tts)</label>
+      <select id="narratorVoice"></select>
+
+      <label>Captions</label>
+      <select id="wordsPerChunk">
+        <option value="1" selected>Word-by-word (1 word)</option>
+        <option value="2">2-word punchy bursts</option>
+        <option value="3">3-word bursts</option>
+      </select>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="useEmotions" checked /> Emotion Pacing</label>
+        <label class="toggle"><input type="checkbox" id="useDialogue" checked /> Dialogue Voices</label>
+        <label class="toggle"><input type="checkbox" id="enableSfx" checked /> Ambient + SFX</label>
+        <label class="toggle"><input type="checkbox" id="enableMastering" checked /> Voice Mastering</label>
+        <label class="toggle"><input type="checkbox" id="enablePan" checked /> 9:16 Pan Motion</label>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnScript">1. Generate Script</button>
+        <button id="btnBuild" class="secondary" disabled>2. Build Video</button>
+      </div>
+
+      <div id="statusBox" class="status">Ready. Generate a script first, edit any beats or prompts if you like, then build &amp; preview before uploading.</div>
+    </section>
+
+    <section style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card">
+        <h2>2. Script, Emotions &amp; Scene Prompts (Editable)</h2>
+        <div class="pill-bar" id="metaPills"></div>
+
+        <label>YouTube Title</label>
+        <input type="text" id="titleInput" placeholder="Generated title will appear here..." />
+
+        <label>YouTube Description</label>
+        <textarea id="descInput" placeholder="Generated description..."></textarea>
+
+        <label>Story Beats (Text • Emotion • Speaker)</label>
+        <div id="beatsContainer"></div>
+
+        <label>Manga Scene Prompts (one per line)</label>
+        <textarea id="scenesInput" style="min-height:130px;"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>3. Local Preview &amp; On-Demand YouTube Upload</h2>
+        <div class="preview-wrap">
+          <div>
+            <video id="videoPreview" controls playsinline></video>
+          </div>
+          <div>
+            <div class="pill-bar" id="buildPills"></div>
+            <label>Upload Privacy</label>
+            <select id="privacySelect">
+              <option value="private" selected>Private (recommended until reviewed)</option>
+              <option value="unlisted">Unlisted</option>
+              <option value="public">Public</option>
+            </select>
+            <div class="btn-row">
+              <button id="btnUpload" class="success" disabled>3. Upload to YouTube</button>
+            </div>
+            <div id="uploadResult" class="status" style="display:none;"></div>
+            <label style="margin-top:16px;">Generated Manga Panels</label>
+            <div class="scene-grid" id="sceneGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { script: null, buildId: null };
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg, kind = "") {
+      const box = $("statusBox");
+      box.textContent = msg;
+      box.className = "status" + (kind ? " " + kind : "");
+    }
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const cfg = await res.json();
+
+      const angleSel = $("angle");
+      angleSel.innerHTML = `<option value="">Random Manga Genre</option>` +
+        cfg.angles.map(a => `<option value="${a}">${a}</option>`).join("");
+
+      const hookSel = $("hookStyle");
+      hookSel.innerHTML = `<option value="">Random Hook Style</option>` +
+        Object.keys(cfg.hook_styles).map(k => `<option value="${k}">${k.replaceAll("_", " ")}</option>`).join("");
+
+      const visSel = $("visualStyle");
+      visSel.innerHTML = Object.keys(cfg.visual_styles)
+        .map(k => `<option value="${k}" ${k === cfg.default_visual_style ? "selected" : ""}>${k.replaceAll("_", " ")}</option>`)
+        .join("");
+
+      const voiceSel = $("narratorVoice");
+      voiceSel.innerHTML = cfg.voices
+        .map(v => `<option value="${v.id}" ${v.id === cfg.default_voice ? "selected" : ""}>${v.label}</option>`)
+        .join("");
+    }
+
+    function renderBeats(beats) {
+      const container = $("beatsContainer");
+      container.innerHTML = "";
+      const emotions = ["tense", "whisper", "intense", "calm", "shock"];
+      const speakers = ["narrator", "protagonist", "antagonist", "mysterious"];
+
+      beats.forEach((b) => {
+        const row = document.createElement("div");
+        row.className = "beat-row";
+        row.innerHTML = `
+          <textarea class="beat-text">${b.text || ""}</textarea>
+          <select class="beat-emotion">${emotions.map(e => `<option value="${e}" ${e === b.emotion ? "selected" : ""}>${e}</option>`).join("")}</select>
+          <select class="beat-speaker">${speakers.map(s => `<option value="${s}" ${s === b.speaker ? "selected" : ""}>${s}</option>`).join("")}</select>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function collectEditedScript() {
+      const beats = [...document.querySelectorAll(".beat-row")].map(row => ({
+        text: row.querySelector(".beat-text").value.trim(),
+        emotion: row.querySelector(".beat-emotion").value,
+        speaker: row.querySelector(".beat-speaker").value,
+      })).filter(b => b.text);
+
+      const scene_prompts = $("scenesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+      return {
+        ...(state.script || {}),
+        title: $("titleInput").value.trim(),
+        description: $("descInput").value.trim(),
+        beats,
+        scene_prompts,
+      };
+    }
+
+    $("btnScript").onclick = async () => {
+      $("btnScript").disabled = true;
+      setStatus("Generating original manga script & scene prompts via Gemini...");
+      try {
+        const res = await fetch("/api/generate-script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            angle: $("angle").value,
+            hook_style: $("hookStyle").value,
+            target_words: $("targetWords").value,
+            custom_premise: $("customPremise").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Script generation failed");
+
+        state.script = data;
+        $("titleInput").value = data.title || "";
+        $("descInput").value = data.description || "";
+        renderBeats(data.beats || []);
+        $("scenesInput").value = (data.scene_prompts || []).join("\n");
+
+        const ti = data.token_info || {};
+        const wordCount = (data.beats || []).map(b => b.text).join(" ").split(/\s+/).filter(Boolean).length;
+        $("metaPills").innerHTML = `
+          <span class="pill">topic: ${data.topic}</span>
+          <span class="pill">${wordCount} words</span>
+          <span class="pill">${(data.scene_prompts || []).length} scenes</span>
+          ${ti.total_tokens ? `<span class="pill">${ti.prompt_tokens} in / ${ti.output_tokens} out (${ti.model})</span>` : ""}
+        `;
+        $("btnBuild").disabled = false;
+        setStatus("Script ready! Review or edit beats & scene prompts, then click '2. Build Video'.", "ok");
+      } catch (err) {
+        setStatus("Error: " + err.message, "err");
+      } finally {
+        $("btnScript").disabled = false;
+      }
+    };
+
+    $("btnBuild").onclick = async () => {
+      const edited = collectEditedScript();
+      $("btnBuild").disabled = true;
+      $("btnUpload").disabled = true;
+      setStatus("Building voiceover, generating manga scenes (Cloudflare AI), mixing SFX, and rendering 9:16 MP4...");
+      try {
+        const res = await fetch("/api/build-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            beats: edited.beats,
+            scene_prompts: edited.scene_prompts,
+            narrator_voice: $("narratorVoice").value,
+            visual_style: $("visualStyle").value,
+            words_per_chunk: Number($("wordsPerChunk").value),
+            use_emotions: $("useEmotions").checked,
+            use_dialogue_voices: $("useDialogue").checked,
+            enable_sfx: $("enableSfx").checked,
+            enable_mastering: $("enableMastering").checked,
+            enable_pan: $("enablePan").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Build failed");
+
+        state.buildId = data.build_id;
+        $("videoPreview").src = data.video_url + "?t=" + Date.now();
+        $("buildPills").innerHTML = `
+          <span class="pill">build: ${data.build_id}</span>
+          <span class="pill">${data.duration}s</span>
+          <span class="pill">${data.size_mb} MB</span>
+        `;
+        $("sceneGrid").innerHTML = (data.scene_urls || [])
+          .map(u => `<img src="${u}" loading="lazy" />`)
+          .join("");
+        $("btnUpload").disabled = false;
+        setStatus("Video built! Preview it on the right. Upload to YouTube only when ready.", "ok");
+      } catch (err) {
+        setStatus("Build error: " + err.message, "err");
+      } finally {
+        $("btnBuild").disabled = false;
+      }
+    };
+
+    $("btnUpload").onclick = async () => {
+      if (!state.buildId) return;
+      const edited = collectEditedScript();
+      $("btnUpload").disabled = true;
+      const upBox = $("uploadResult");
+      upBox.style.display = "block";
+      upBox.className = "status";
+      upBox.textContent = "Uploading to YouTube...";
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            build_id: state.buildId,
+            topic: edited.topic,
+            title: edited.title,
+            description: edited.description,
+            tags: edited.tags || [],
+            hashtags: edited.hashtags || [],
+            privacy_status: $("privacySelect").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Upload failed");
+        upBox.className = "status ok";
+        upBox.innerHTML = `Uploaded (${data.privacy_status}): <a href="${data.url}" target="_blank" style="color:#86efac;">${data.url}</a>`;
+      } catch (err) {
+        upBox.className = "status err";
+        upBox.textContent = "Upload error: " + err.message;
+      } finally {
+        $("btnUpload").disabled = false;
+      }
+    };
+
+    loadConfig();
+  </script>
+</body>
+</html>

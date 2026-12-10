@@ -6,6 +6,13 @@ scattered across modules.
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+for _env_path in (ROOT_DIR / ".env", ROOT_DIR.parent / ".env"):
+    if _env_path.is_file():
+        load_dotenv(_env_path, override=False)
+
 # --- Secrets / API keys (set as env vars locally via .env, or as
 # GitHub Actions repo secrets in production — see README) -------------------
 def _env(name: str) -> str:
@@ -51,18 +58,17 @@ CLOUDFLARE_IMAGE_STEPS = 4
 # Google's aliases and pinned names shift over time (as the note above
 # describes), so treat this as a starting point, not a guarantee.
 GEMINI_MODEL_CANDIDATES = [
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
 ]
 
-# How many past topics get fed back to Gemini as "don't repeat these."
-# Raised from 40 -> 150 since videos were repeating: at 40, anything
-# published more than ~40 runs ago had fully aged out of the dedup
-# window and became fair game again. Cheap to raise since it's just
-# extra prompt text.
-TOPIC_HISTORY_LIMIT = 150
+# How many past topic labels get fed to Gemini as "don't repeat these."
+# Kept compact (40 topic-only labels) to minimize input tokens; offline
+# SequenceMatcher still checks the full LOCAL_DEDUP_LIMIT window for free.
+TOPIC_HISTORY_LIMIT = 40
+LOCAL_DEDUP_LIMIT = 200
 
 # Broad, algorithm-friendly pool. The script generator picks ONE angle per
 # video but always writes it in the same voice/format (see PROMPT below),
@@ -81,9 +87,48 @@ CONTENT_ANGLES = [
 
 TARGET_SCRIPT_WORDS = "110-150"   # ≈ 45-60 seconds spoken at the rate below
 
-# --- Voice (edge-tts) ------------------------------------------------------
+HOOK_STYLES = {
+    "forbidden_rule": "Open with a strict, unsettling rule in this world and someone breaking it.",
+    "paradox": "Open with a counterintuitive statement or impossible contradiction that demands an explanation.",
+    "countdown": "Open with an urgent ticking clock, limit, or final second before disaster.",
+    "betrayal": "Open mid-betrayal or right as a trusted ally reveals a chilling truth.",
+    "cold_open": "Drop straight into the middle of high-stakes action with zero exposition.",
+}
+
+VISUAL_STYLES = {
+    "manga_ink": (
+        "Japanese manga illustration style, crisp black ink linework, "
+        "dramatic screentone shading, cinematic framing, high contrast"
+    ),
+    "dark_seinen": (
+        "dark seinen manga panel art, heavy ink shadows, gritty crosshatching, "
+        "moody atmospheric lighting, dramatic close-up composition"
+    ),
+    "cyberpunk_manga": (
+        "cyberpunk manga illustration, sharp ink lines with neon cyan and crimson "
+        "rim lighting, rain-slicked futuristic city, high contrast"
+    ),
+    "colored_webtoon": (
+        "cinematic full-color anime webtoon panel, dramatic cel shading, "
+        "vivid rim lighting, expressive character art, clean composition"
+    ),
+}
+DEFAULT_VISUAL_STYLE = "manga_ink"
+
+# --- Voice & Audio Design (edge-tts + FFmpeg) ------------------------------
 TTS_VOICE = "en-US-ChristopherNeural"   # run `edge-tts --list-voices` for options
 TTS_RATE = "+8%"                        # slightly faster reads better on Shorts
+ENABLE_VOICE_EMOTIONS = True
+ENABLE_DIALOGUE_VOICES = True
+ENABLE_SFX_AMBIENCE = True
+ENABLE_VOICE_MASTERING = True
+
+DIALOGUE_VOICE_MAP = {
+    "narrator": "en-US-ChristopherNeural",
+    "protagonist": "en-US-GuyNeural",
+    "antagonist": "en-US-SteffanNeural",
+    "mysterious": "en-US-AriaNeural",
+}
 
 # --- Video -------------------------------------------------------------
 VIDEO_WIDTH = 1080

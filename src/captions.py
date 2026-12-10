@@ -46,14 +46,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
-def build_ass(word_timings: List[WordTiming], output_path: Path) -> Path:
-    chunks = _chunk_words(word_timings, config.CAPTION_WORDS_PER_CHUNK)
+def build_ass(
+    word_timings: List[WordTiming],
+    output_path: Path,
+    words_per_chunk: int = None,
+    font_size: int = None,
+) -> Path:
+    chunks = _chunk_words(word_timings, words_per_chunk or config.CAPTION_WORDS_PER_CHUNK)
 
     lines = [HEADER.format(
         width=config.VIDEO_WIDTH,
         height=config.VIDEO_HEIGHT,
         font=config.CAPTION_FONT,
-        size=config.CAPTION_FONT_SIZE,
+        size=font_size or config.CAPTION_FONT_SIZE,
         margin_v=int(config.VIDEO_HEIGHT * 0.32),
     )]
 

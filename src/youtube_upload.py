@@ -15,7 +15,7 @@ thing — see README "YouTube setup" section before relying on this:
      uploads will still succeed, they'll just land as Private.
 """
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -53,6 +53,7 @@ def upload_short(
     description: str,
     tags: List[str],
     hashtags: List[str] = None,
+    privacy_status: Optional[str] = None,
 ) -> str:
     """Uploads video_path as a Short. Returns the new video's ID."""
     youtube = _get_service()
@@ -80,7 +81,7 @@ def upload_short(
             "categoryId": config.YT_CATEGORY_ID,
         },
         "status": {
-            "privacyStatus": config.YT_PRIVACY_STATUS,
+            "privacyStatus": privacy_status or config.YT_PRIVACY_STATUS,
             "selfDeclaredMadeForKids": False,
             # This channel's content is written from scratch by an LLM and
             # narrated by TTS, not a realistic depiction of real people/events,
