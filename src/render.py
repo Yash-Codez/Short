@@ -104,9 +104,11 @@ def _image_to_animated_clip(
     frames = max(15, int(round(duration * fps)))
 
     if src_image.suffix.lower() in {".mp4", ".mov", ".webm"}:
+        # Interpolate 7fps SVD clips up to smooth 30fps before upscaling
         vf = (
+            f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
             f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={w}:{h},fps={fps},setsar=1"
+            f"crop={w}:{h},setsar=1"
         )
         _run([
             "ffmpeg", "-y", "-stream_loop", "-1", "-t", f"{duration:.3f}", "-i", str(src_image),

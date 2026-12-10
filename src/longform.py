@@ -198,6 +198,74 @@ def build_longform_saga(
     return final_mp4
 
 
+ACTION_CLASH_PREMISE = (
+    "An intense 2-act anime boss-fight showcase contrasting the Untold Warrior's "
+    "desperate duel against the Sky God BEFORE his defeat (shattering in the sky) "
+    "with his FINAL REBORN Sand-Shard form returning to unleash a god-slaying clash."
+)
+
+
+def build_action_clash(
+    visual_style: str = "dark_seinen",
+    provider: str = "custom_gpu",
+    upload_privacy: Optional[str] = None,
+) -> Path:
+    """Builds a fully AI-animated (SDXL->SVD->30fps) action sequence comparing
+    the Before-Defeat clash and the Final Reborn God-War clash."""
+    clash_id = "clash_" + time.strftime("%Y%m%d-%H%M%S")
+    clash_dir = config.WORK_DIR / "longform" / clash_id
+    clash_dir.mkdir(parents=True, exist_ok=True)
+
+    print("[action-clash] Generating Before & Final Reborn battle script...")
+    script = script_gen.generate_script(
+        angle="an epic two-phase anime boss fight: Phase 1 Before Defeat vs Phase 2 Final Reborn Climax",
+        hook_style="cold_open",
+        target_words="120-150",
+        custom_premise=ACTION_CLASH_PREMISE,
+        save_history=False,
+    )
+    (clash_dir / "script.json").write_text(script.model_dump_json(indent=2), encoding="utf-8")
+
+    audio_path = clash_dir / "voice.mp3"
+    word_timings, beat_meta = voice.synthesize_beats_detailed(script.beats, audio_path)
+    ass_path = captions.build_ass(word_timings, clash_dir / "captions.ass", words_per_chunk=1)
+
+    print(f"[action-clash] Generating {len(script.scene_prompts)} AI SVD video clips (30fps interpolated)...")
+    scene_clips = visuals.generate_scene_images(
+        script.scene_prompts,
+        clash_dir / "clips",
+        visual_style=visual_style,
+        provider=provider,
+        animate_video=True,
+    )
+
+    final_mp4 = clash_dir / "action_clash_30fps.mp4"
+    render.render_video(
+        audio_path,
+        ass_path,
+        scene_clips,
+        final_mp4,
+        clash_dir / "render_tmp",
+        enable_pan=True,
+        enable_mastering=True,
+        enable_sfx=True,
+        beat_meta=beat_meta,
+    )
+    print(f"[action-clash] DONE: {final_mp4}")
+
+    if upload_privacy:
+        vid = youtube_upload.upload_short(
+            final_mp4,
+            title=script.title,
+            description=script.description,
+            tags=script.tags,
+            hashtags=script.hashtags,
+            privacy_status=upload_privacy,
+        )
+        print(f"Uploaded ({upload_privacy}): https://youtube.com/watch?v={vid}")
+    return final_mp4
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build a ~30-minute 16:9 animated saga")
     parser.add_argument("--premise", default=DEFAULT_PREMISE)
@@ -206,7 +274,16 @@ def main() -> None:
     parser.add_argument("--style", default="dark_seinen")
     parser.add_argument("--provider", default="custom_gpu")
     parser.add_argument("--upload", default=None, choices=["private", "unlisted", "public"])
+    parser.add_argument("--action-clash", action="store_true", help="Build fully animated 30fps SVD Before vs Reborn battle")
     args = parser.parse_args()
+
+    if args.action_clash:
+        build_action_clash(
+            visual_style=args.style,
+            provider=args.provider,
+            upload_privacy=args.upload,
+        )
+        return
 
     final_mp4 = build_longform_saga(
         premise=args.premise,
