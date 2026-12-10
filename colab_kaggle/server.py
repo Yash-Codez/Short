@@ -7,6 +7,7 @@ Google Colab (T4) or Kaggle (T4 x2) GPUs.
                      image-to-video MP4 clip with model CPU offload to stay
                      under 15 GB T4 VRAM.
 """
+import gc
 import io
 import os
 import secrets
@@ -125,6 +126,8 @@ def generate(req: GenerateRequest, authorization: Optional[str] = Header(default
 
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=92)
+        del img
+        gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
