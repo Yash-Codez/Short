@@ -23,7 +23,10 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+]
 
 
 def main() -> None:

@@ -42,6 +42,8 @@ WORK_DIR = ROOT_DIR / "work"          # scratch space, wiped each run
 TOPICS_LOG = DATA_DIR / "used_topics.json"   # history, committed back to git
 SERIES_STATE_FILE = DATA_DIR / "active_series.json"  # active multi-part saga state
 RESEARCHED_TOPICS_FILE = DATA_DIR / "researched_topics.json"  # trending topics scraped by Hermes/researcher
+YT_STATS_FILE = DATA_DIR / "yt_stats.json"  # collected YouTube video performance stats
+HERMES_LEARNINGS_FILE = DATA_DIR / "hermes_learnings.json"  # self-learned prompt & hook rules
 DEFAULT_SERIES_PARTS = 4
 
 # --- Cloudflare Workers AI (image generation) ----------------------------

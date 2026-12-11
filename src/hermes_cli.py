@@ -12,7 +12,11 @@ import json
 import time
 from pathlib import Path
 
-from . import captions, config, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+from . import analytics, captions, config, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+
+
+def cmd_stats(_args) -> None:
+    print(json.dumps(analytics.collect_stats(), indent=2))
 
 
 def cmd_research(_args) -> None:
@@ -99,6 +103,7 @@ def cmd_upload(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("stats")
     sub.add_parser("research")
 
     g = sub.add_parser("generate")
@@ -122,7 +127,9 @@ def main() -> None:
     u.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
 
     args = parser.parse_args()
-    if args.cmd == "research":
+    if args.cmd == "stats":
+        cmd_stats(args)
+    elif args.cmd == "research":
         cmd_research(args)
     elif args.cmd == "generate":
         cmd_generate(args)

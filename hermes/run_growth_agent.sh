@@ -7,10 +7,11 @@ set -a
 [ -f /home/ubuntu/Short/.env ] && source /home/ubuntu/Short/.env
 set +a
 
-PROMPT="Run your autonomous YouTube Growth & Research loop using the youtube-shorts-studio skill:
-1. Run .venv/bin/python -m src.hermes_cli research to gather fresh trends.
-2. Inspect data/used_topics.json (last 15 entries), data/active_series.json, and data/researched_topics.json.
-3. Write a crisp growth & scripting brief to data/growth_brief.md with 3 high-retention video ideas (1 Manga 4-part saga, 1 Sheru Bhai Hinglish Reel, 1 Watch-Hour Long-Form hook) optimized for CTR, retention, and faster monetization."
+PROMPT="Run your autonomous YouTube Self-Learning & Growth loop using the youtube-shorts-studio skill:
+1. Run .venv/bin/python -m src.hermes_cli stats to pull YouTube performance stats into data/yt_stats.json.
+2. Run .venv/bin/python -m src.hermes_cli research to gather fresh trends into data/researched_topics.json.
+3. Inspect data/yt_stats.json, data/used_topics.json (last 15 entries), and data/active_series.json, then update data/hermes_learnings.json (JSON with winning_hooks, prompt_rules, avoid_patterns, updated_at) so future scripts automatically improve.
+4. Write a crisp growth & scripting brief to data/growth_brief.md summarizing what you learned from YT stats + 3 high-retention video ideas (1 Manga 4-part saga, 1 Sheru Bhai Hinglish Reel, 1 Watch-Hour Long-Form hook)."
 
 /home/ubuntu/hermes-agent/.venv/bin/hermes chat \
   --oneshot --yolo --max-turns 15 \

@@ -148,6 +148,24 @@ def _most_similar_past_entry(topic: str, title: str, history: List[dict]):
     return best_entry, best_ratio
 
 
+def _load_hermes_learnings() -> str:
+    """Loads compact self-learned rules from Hermes Agent's YT stats analysis."""
+    if not config.HERMES_LEARNINGS_FILE.exists():
+        return ""
+    try:
+        d = json.loads(config.HERMES_LEARNINGS_FILE.read_text(encoding="utf-8"))
+        parts = []
+        if d.get("winning_hooks"):
+            parts.append("Winning hooks: " + "; ".join(d["winning_hooks"][:3]))
+        if d.get("prompt_rules"):
+            parts.append("Rules: " + "; ".join(d["prompt_rules"][:3]))
+        if d.get("avoid_patterns"):
+            parts.append("Avoid: " + "; ".join(d["avoid_patterns"][:2]))
+        return "\n".join(parts)
+    except Exception:
+        return ""
+
+
 def _build_prompt(
     angle: str,
     hook_rule: str,
@@ -158,11 +176,13 @@ def _build_prompt(
     # Compact comma-separated topic labels save ~70% input tokens vs full titles.
     avoid_line = ", ".join(avoid_topics) if avoid_topics else "none"
     premise_block = f"\nCustom premise/direction: {custom_premise.strip()}" if custom_premise else ""
+    learnings = _load_hermes_learnings()
+    learn_block = f"\nSelf-learned YT performance rules:\n{learnings}" if learnings else ""
 
     return (
         f"Genre: {angle}\n"
         f"Hook style: {hook_rule}\n"
-        f"Target total spoken words: {target_words}{premise_block}\n"
+        f"Target total spoken words: {target_words}{premise_block}{learn_block}\n"
         f"Avoid repeating these topics: {avoid_line}\n"
         f"Return JSON matching the schema."
     )
@@ -413,6 +433,8 @@ def generate_sheru_script(
     avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
     avoid_line = ", ".join(avoid) if avoid else "none"
     premise_block = f"\nCustom scenario: {custom_premise.strip()}" if custom_premise else ""
+    learnings = _load_hermes_learnings()
+    learn_block = f"\nSelf-learned YT rules:\n{learnings}" if learnings else ""
 
     prompt = (
         f"Write a gripping, cinema-grade 'Sheru Bhai' YouTube Short (6 tight beats).\n"
@@ -420,7 +442,7 @@ def generate_sheru_script(
         f"dark aviator sunglasses, and heavy gold chain. Never shouts, never loses cool, always 10 steps ahead.\n"
         f"LANGUAGE: Natural, punchy Mumbai/Delhi street-cinema Hinglish in ROMAN ALPHABET ONLY "
         f"(never Devanagari). Keep sentences short and rhythmic for TTS.\n"
-        f"Scenario: {chosen_angle}{premise_block}\n"
+        f"Scenario: {chosen_angle}{premise_block}{learn_block}\n"
         f"Hook style: {hook_rule}\n"
         f"Target total spoken words: {words}\n\n"
         f"6-BEAT STORYTELLING ARC (STRICT):\n"
@@ -471,10 +493,12 @@ def create_full_four_part_saga(
     avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
     avoid_line = ", ".join(avoid) if avoid else "none"
     premise_block = f"\nCustom premise: {custom_premise.strip()}" if custom_premise else ""
+    learnings = _load_hermes_learnings()
+    learn_block = f"\nSelf-learned YT rules:\n{learnings}" if learnings else ""
 
     prompt = (
         f"Create ONE complete, cohesive {num_parts}-part original manga storyline.\n"
-        f"Genre: {chosen_angle}{premise_block}\n"
+        f"Genre: {chosen_angle}{premise_block}{learn_block}\n"
         f"Generate ALL {num_parts} parts together in one unified arc:\n"
         f"- Part 1: Scroll-stopping hook + mystery setup + sharp cliffhanger.\n"
         f"- Middle parts: Open directly off the previous cliffhanger, escalate stakes, end on a sharper cliffhanger.\n"

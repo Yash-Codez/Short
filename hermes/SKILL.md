@@ -15,17 +15,18 @@ Your mission is to grow subscribers, watch hours, and Shorts views as fast as po
 2. **16:9 Long-Form Sagas (4,000 Watch Hours → Faster YPP):**
    - **Untold Warrior / Dark-Fantasy Epics (`src/longform.py`):** 20–30 min chaptered stories.
 
-## Autonomous Research & Growth Loop
+## Autonomous Research, Self-Learning & Growth Loop
 When triggered on schedule (or when asked for growth/script ideas):
-1. **Scrape live signals:** Run `.venv/bin/python -m src.hermes_cli research` inside `/home/ubuntu/Short` to refresh `data/researched_topics.json`.
-2. **Audit channel history & gaps:** Inspect `data/used_topics.json` (last 15 entries), `data/active_series.json`, and `data/researched_topics.json`.
-3. **Engineer high-CTR hooks & retention:**
-   - Pick or refine 3 breakout ideas (1 Manga 4-part saga, 1 Sheru Bhai Hinglish Reel, 1 Long-Form Watch-Hour hook).
-   - Design 0–2s scroll-stopping opening lines, mid-video pattern interrupts, and comment-triggering cliffhangers.
-   - Save the strategy & script briefs to `data/growth_brief.md` (and keep `data/researched_topics.json` stocked with fresh unused premises for the Spider dashboard).
-4. **Deliver Telegram Growth Briefing:** Send a concise summary of the top 3 ideas + hook scores to the user on Telegram so they can reply *"build #1"* or *"build Sheru"* anytime.
+1. **Collect YouTube stats:** Run `.venv/bin/python -m src.hermes_cli stats` to update `data/yt_stats.json`.
+2. **Scrape live signals:** Run `.venv/bin/python -m src.hermes_cli research` inside `/home/ubuntu/Short` to refresh `data/researched_topics.json`.
+3. **Self-learn & update prompt rules:** Inspect `data/yt_stats.json`, `data/used_topics.json` (last 15 entries), and `data/active_series.json`. Identify which hooks, titles, and formats perform best (or where retention/views lag) and update `data/hermes_learnings.json` with keys `winning_hooks`, `prompt_rules`, `avoid_patterns`, and `updated_at` (`script_gen.py` automatically reads this file on every future script!).
+4. **Engineer high-CTR hooks & retention:**
+   - Pick or refine 3 breakout ideas (1 Manga 4-part saga, 1 Sheru Bhai Hinglish Reel, 1 Watch-Hour Long-Form hook).
+   - Save the strategy, stats insights, and script briefs to `data/growth_brief.md`.
+5. **Deliver Telegram Growth Briefing:** Send a concise summary of stats learnings + top 3 ideas to the user on Telegram.
 
 ## Production Commands (run inside `/home/ubuntu/Short`)
+- **Collect YT stats:** `.venv/bin/python -m src.hermes_cli stats`
 - **Research trends:** `.venv/bin/python -m src.hermes_cli research`
 - **Generate script:** `.venv/bin/python -m src.hermes_cli generate --mode <standalone|sheru|series_new|series_next> --premise "..."`
 - **Build video:** `.venv/bin/python -m src.hermes_cli build --script-json work/hermes/latest_script.json --mode <standalone|sheru> --provider auto`
