@@ -4,19 +4,25 @@
   "genre": "a psychological thriller about a time loop or doppelganger dilemma",
   "character_sheet": "Kaelen: messy ash-grey hair, dark worn trench coat, jagged scar across his left knuckle",
   "total_parts": 3,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "part_outlines": [
     "Part 1: Kaelen discovers a second set of muddy footprints inside his locked apartment.",
     "Part 2: The doppelganger leaves a threatening note demanding Kaelen surrender his identity before midnight.",
     "Part 3: Kaelen confronts the intruder only to realize the mirror has already shattered and he is the reflection."
   ],
-  "last_cliffhanger": "Kaelen discovers his mirror reflection is a separate entity that just smiled back at him.",
+  "last_cliffhanger": "The mirror breaks into shards, but every single piece now reflects the doppelganger stepping out into the real world as midnight strikes.",
   "uploads": [
     {
       "part": 1,
       "video_id": "_QmFE1RWXQs",
       "url": "https://youtube.com/watch?v=_QmFE1RWXQs",
       "title": "The Dead Bolt Was Still Thrown When I Found Muddy Footprints Inside My Locked R (Part 1/3)"
+    },
+    {
+      "part": 2,
+      "video_id": "uuc-w4D71_c",
+      "url": "https://youtube.com/watch?v=uuc-w4D71_c",
+      "title": "Never let your reflection speak first #Shorts (Part 2/3)"
     }
   ],
   "bible_tokens": {
