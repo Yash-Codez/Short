@@ -23,6 +23,7 @@ REDDIT_FEEDS = [
     "https://www.reddit.com/r/WritingPrompts/top.json?t=day&limit=8",
     "https://www.reddit.com/r/nosleep/top.json?t=week&limit=6",
     "https://www.reddit.com/r/anime/top.json?t=day&limit=6",
+    "https://www.reddit.com/r/manga/top.json?t=day&limit=6",
 ]
 
 TRENDS_RSS_FEEDS = [
@@ -114,10 +115,14 @@ def run_research() -> List[dict]:
 
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     prompt = (
-        "You are a YouTube Shorts viral trend researcher.\n"
-        "Using these live scraped trends and story prompts as inspiration, invent 10-12 "
-        "100% ORIGINAL high-retention Shorts story premises (manga dark fantasy, "
-        "psychological thriller, sci-fi, or Sheru Bhai alpha-boss style). "
+        "You are the lead viral researcher for a YouTube Shorts channel targeting "
+        "India + Global Gen-Z / young-adult anime & storytelling audiences.\n"
+        "CHANNEL NICHES (strictly align every idea to one of these 3 niches):\n"
+        "1. Original Dark-Fantasy / Psychological-Thriller Manga Stories (high-stakes twists, curses, time loops).\n"
+        "2. 'Sheru Bhai' Hinglish Alpha-Boss Reels (anthropomorphic lion mafia boss, street-cinema respect/payback).\n"
+        "3. Untold Warrior / Mythic Anime Action Duels (underdog training, god-slaying clashes).\n\n"
+        "Using these live scraped trends and story signals as inspiration, invent 10-12 "
+        "100% ORIGINAL high-retention Shorts premises tailored to our channel's audience. "
         "NEVER use copyrighted character names or copy Reddit stories verbatim.\n\n"
         f"Live scraped signals:\n{raw_text}\n\n"
         "Return JSON matching ResearchBatch."
