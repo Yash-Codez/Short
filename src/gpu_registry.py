@@ -64,6 +64,12 @@ class RegistryHandler(BaseHTTPRequestHandler):
         if not self._authorized():
             self._send_json(401, {"error": "Unauthorized"})
             return
+        if self.path.split("?", 1)[0] == "/research":
+            if config.RESEARCHED_TOPICS_FILE.is_file():
+                self._send_json(200, {"topics": json.loads(config.RESEARCHED_TOPICS_FILE.read_text(encoding="utf-8"))})
+            else:
+                self._send_json(200, {"topics": []})
+            return
         if self.path.split("?", 1)[0] == "/current":
             if STATE_FILE.is_file():
                 self._send_json(200, json.loads(STATE_FILE.read_text(encoding="utf-8")))

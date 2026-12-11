@@ -77,7 +77,20 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/research":
-            self._send_json(200, {"topics": researcher.load_researched_topics()})
+            topics = researcher.load_researched_topics()
+            if config.GPU_REGISTRY_URL and config.GPU_REGISTRY_KEY:
+                try:
+                    import requests as _req
+                    r = _req.get(
+                        config.GPU_REGISTRY_URL.rstrip("/") + "/research",
+                        headers={"Authorization": f"Bearer {config.GPU_REGISTRY_KEY}"},
+                        timeout=4,
+                    )
+                    if r.status_code == 200 and r.json().get("topics"):
+                        topics = r.json()["topics"]
+                except Exception:
+                    pass
+            self._send_json(200, {"topics": topics})
             return
 
         if path == "/api/config":

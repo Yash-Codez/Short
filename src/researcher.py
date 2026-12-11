@@ -139,13 +139,17 @@ def run_research() -> List[dict]:
         raise RuntimeError("All Gemini models failed during research")
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    new_items = [
-        {**idea.model_dump(), "used": False, "researched_at": now}
-        for idea in resp.parsed.ideas
-    ]
-    save_researched_topics(new_items)
-    print(f"[researcher] Saved {len(new_items)} trending Shorts ideas to {config.RESEARCHED_TOPICS_FILE}")
-    return new_items
+    existing = load_researched_topics()
+    seen = {x.get("label", "").lower() for x in existing}
+    added = 0
+    for idea in resp.parsed.ideas:
+        if idea.label.lower() not in seen:
+            existing.insert(0, {**idea.model_dump(), "used": False, "researched_at": now})
+            seen.add(idea.label.lower())
+            added += 1
+    save_researched_topics(existing[:60])
+    print(f"[researcher] Added {added} new ideas (total {len(existing[:60])}) in {config.RESEARCHED_TOPICS_FILE}")
+    return existing[:60]
 
 
 if __name__ == "__main__":
