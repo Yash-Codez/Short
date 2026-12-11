@@ -1,5 +1,201 @@
 [
   {
+    "label": "Mythic Blade Duel",
+    "niche": "Untold Warrior / Mythic Anime Action Duels",
+    "premise": "Two immortal warlords clash on a floating shattered continent, each strike shattering dimensions until only one god-killer remains standing.",
+    "hook_style": "paradox",
+    "trend_source": "anime what if stories Hindi searches",
+    "score": 92,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "The Berserk Eclipse Curse",
+    "niche": "Original Dark-Fantasy / Psychological-Thriller Manga Stories",
+    "premise": "A mercenary bearing the brand of sacrifice realizes every friend he makes is destined to be slaughtered by the blood moon entity.",
+    "hook_style": "betrayal",
+    "trend_source": "BerserkDude - The Complete BERSERK Timeline",
+    "score": 97,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "Dark Origins Fairy Tale",
+    "niche": "Original Dark-Fantasy / Psychological-Thriller Manga Stories",
+    "premise": "Children in a cursed village learn that their favorite bedtime fairy tales were actually warnings left by survivors of a flesh-eating monster outbreak.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "Easily Explained - Your Favorite Disney Movies\u2019 Dark Origins",
+    "score": 95,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "Underdog Spirit Awakening",
+    "niche": "Untold Warrior / Mythic Anime Action Duels",
+    "premise": "Mocked by the elite warrior guild, an outcast fighter unlocks a forbidden demon spirit housed inside his scarred left eye during the tournament finals.",
+    "hook_style": "countdown",
+    "trend_source": "KrazzySam - Top 5 Best Anime To Watch Explained in Hindi",
+    "score": 91,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "Titan War Origin Secret",
+    "niche": "Original Dark-Fantasy / Psychological-Thriller Manga Stories",
+    "premise": "A hidden underground scroll reveals that the first giant titan was actually a human who sacrificed his soul to seal away a primordial entity.",
+    "hook_style": "cold_open",
+    "trend_source": "Loginion - HISTORY of TITANS from Attack on Titan",
+    "score": 93,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "Sheru Bhai Midnight Tax",
+    "niche": "Sheru Bhai",
+    "premise": "A corrupt politician thinks he can buy off the city's apex predator, only to find Sheru Bhai sitting in his executive chair waiting for the midnight tax.",
+    "hook_style": "betrayal",
+    "trend_source": "sheru bhai cartoon & audio trends",
+    "score": 90,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "The 100th Time Loop",
+    "niche": "Original Dark-Fantasy / Psychological-Thriller Manga Stories",
+    "premise": "Protagonist discovers he is trapped in a psychological time loop where he must murder his best friend every 24 hours to keep the world from ending.",
+    "hook_style": "paradox",
+    "trend_source": "Super Eyepatch Wolf - The Manga That Breaks People",
+    "score": 96,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "God Slayer's Final Form",
+    "niche": "Untold Warrior / Mythic Anime Action Duels",
+    "premise": "The weakest sword disciple trains for 1,000 years in a time-dilated abyss, finally emerging to duel the celestial deity who cursed his bloodline.",
+    "hook_style": "countdown",
+    "trend_source": "Carthu's Dojo - The Entire Granolah Arc",
+    "score": 94,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "Sheru Bhai Street Rules",
+    "niche": "Sheru Bhai",
+    "premise": "When a local street dealer tries to shortchange Sheru Bhai's territory, the lion mafia boss teaches him that respect is paid in blood, not cash.",
+    "hook_style": "cold_open",
+    "trend_source": "sheru bhai song & game top search spikes",
+    "score": 92,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "The Mind-Reader Wife",
+    "niche": "Original Dark-Fantasy / Psychological-Thriller Manga Stories",
+    "premise": "A newlywed man realizes his wife's silence isn't shyness; every time he thinks about betraying her, she answers him out loud before he speaks.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "Deadjosey - The Wife Who Can Read Her Husband's Mind",
+    "score": 95,
+    "used": false,
+    "researched_at": "2026-12-11T09:21:28Z"
+  },
+  {
+    "label": "The Perpetual Leverage",
+    "premise": "A high-stakes underground trader bets his entire empire on a volatile market index that crashes every time a mythical beast awakens.",
+    "hook_style": "paradox",
+    "trend_source": "tqqq",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Legacy of the Old General",
+    "premise": "A grizzled veteran mentor watches his arrogant pupil make the exact same fatal mistake he made thirty years ago in the canyon wars.",
+    "hook_style": "cold_open",
+    "trend_source": "john malkovich",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "The Cursed Appetite",
+    "premise": "An elite assassin takes an elixir that grants god-like speed but drains his life force every single time he swallows.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "ozempic",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Sheru Bhai Street Payback",
+    "premise": "Disrespecting Sheru Bhai on the downtown strip costs a rival syndicate boss his entire territory before sunrise.",
+    "hook_style": "betrayal",
+    "trend_source": "adelaide united vs macarthur",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "The Elite Tournament Final",
+    "premise": "The grand martial arts tournament reaches its apocalyptic final match precisely at midnight, determining who rules the floating sky citadel.",
+    "hook_style": "countdown",
+    "trend_source": "pmgc 2026 final date and time",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Phantom Strike Duel",
+    "premise": "Two legendary sword masters face off in a silent stadium where the first one to blink forfeits their heartbeat to the spectators.",
+    "hook_style": "paradox",
+    "trend_source": "glenn phillips",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Sheru Bhai Coffee Trap",
+    "premise": "When a snitch tries to poison Sheru Bhai's midnight espresso at the corner lounge, the boss calmly hands the cup right back to him.",
+    "hook_style": "cold_open",
+    "trend_source": "starbucks news for 2027",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "The Golden Bharat Shield",
+    "premise": "A forgotten ancient warrior awakens to forge an indestructible alloy shield capable of deflecting the supreme deity's divine judgment strike.",
+    "hook_style": "betrayal",
+    "trend_source": "\u0c2d\u0c3e\u0c30\u0c24\u0c30\u0c24\u0c4d\u0c28",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Cyclone God's Wrath",
+    "premise": "An underdog street fighter must channel the destructive pressure of a hundred coastal gales to defeat an immortal arena champion.",
+    "hook_style": "countdown",
+    "trend_source": "\u0998\u09c2\u09b0\u09cd\u09a3\u09bf\u099d\u09a1\u09bc",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Sheru Bhai Highway Takeover",
+    "premise": "Sheru Bhai pulls up in a modified black sedan to intercept a rival syndicate convoy trying to muscle in on the midnight expressway toll mafia.",
+    "hook_style": "cold_open",
+    "trend_source": "volkswagen virtus facelift",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "Exam of the Damned",
+    "premise": "Only one candidate survives the imperial bureaucratic trial where failing an auditing exam results in immediate soul extraction.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "upsc epfo apfc exam admit card",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
+    "label": "The Navy Time Loop",
+    "premise": "A disgraced cadet trapped in a sinking military vessel discovers every time the bulkhead breaches, his memories reset except for the betrayal code.",
+    "hook_style": "paradox",
+    "trend_source": "navy",
+    "used": false,
+    "researched_at": "2026-12-11T09:01:58Z"
+  },
+  {
     "label": "The Navy Paradox",
     "premise": "The captain ordered his entire crew to abandon the sunken vessel before it even hit the iceberg. When the sole survivor surfaced, his logbook showed entries dated three years in the future.",
     "hook_style": "paradox",

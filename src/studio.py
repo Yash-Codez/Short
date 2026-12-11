@@ -78,6 +78,12 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/research":
             topics = researcher.load_researched_topics()
+            graph = {}
+            if config.KNOWLEDGE_GRAPH_FILE.is_file():
+                try:
+                    graph = json.loads(config.KNOWLEDGE_GRAPH_FILE.read_text(encoding="utf-8"))
+                except Exception:
+                    graph = {}
             if config.GPU_REGISTRY_URL and config.GPU_REGISTRY_KEY:
                 try:
                     import requests as _req
@@ -88,9 +94,13 @@ class StudioHandler(BaseHTTPRequestHandler):
                     )
                     if r.status_code == 200 and r.json().get("topics"):
                         topics = r.json()["topics"]
+                        if r.json().get("graph"):
+                            graph = r.json()["graph"]
                 except Exception:
                     pass
-            self._send_json(200, {"topics": topics})
+            if not graph and topics:
+                graph = researcher.build_knowledge_graph(topics, [])
+            self._send_json(200, {"topics": topics, "graph": graph})
             return
 
         if path == "/api/config":

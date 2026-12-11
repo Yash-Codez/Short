@@ -98,10 +98,12 @@ def scrape_yt_benchmarks() -> List[dict]:
 
 
 class ResearchedIdea(BaseModel):
-    label: str = Field(description="2-4 word catchy topic label for the Spider dashboard")
-    premise: str = Field(description="1-2 sentence original Shorts story premise inspired by current trends (zero copyrighted names)")
+    label: str = Field(description="2-4 word catchy topic label for the Knowledge Graph")
+    niche: str = Field(description="One of: Dark Manga, Sheru Bhai, Untold Warrior")
+    premise: str = Field(description="1-2 sentence original Shorts story premise inspired by crawled trends & competitor data")
     hook_style: str = Field(description="One of: forbidden_rule, paradox, countdown, betrayal, cold_open")
-    trend_source: str = Field(description="Brief note on what trend/hook pattern inspired this")
+    trend_source: str = Field(description="Real reference channel/view fact or crawled trend signal supporting this idea")
+    score: int = Field(description="Viral potential score 1-100 based on competitor views & hook strength")
 
 
 class ResearchBatch(BaseModel):
@@ -171,11 +173,93 @@ def pick_random_topic(mark_used: bool = True) -> Optional[dict]:
     return chosen
 
 
+def _fetch_autocomplete_clusters() -> List[str]:
+    """Queries Google/YouTube suggest API for real viewer search sub-questions."""
+    seeds = ["manga story", "sheru bhai", "anime what if", "scary short story"]
+    clusters: List[str] = []
+    for q in seeds:
+        try:
+            r = requests.get(
+                "https://suggestqueries.google.com/complete/search",
+                params={"client": "firefox", "ds": "yt", "q": q},
+                timeout=8,
+            )
+            if r.status_code == 200:
+                suggestions = r.json()[1][:5]
+                for s in suggestions:
+                    clusters.append(f"[YT Search] {s}")
+        except Exception:
+            pass
+    return clusters
+
+
+def build_knowledge_graph(ideas: List[dict], benchmarks: List[dict]) -> dict:
+    """Builds an InfraNodus/Obsidian-style Knowledge Graph (nodes + edges)
+    linking Channel -> 3 Niche Hubs -> Competitor Channels & Researched Ideas."""
+    nodes = [{"id": "root", "label": "Your Channel", "kind": "root", "x": 50, "y": 50}]
+    edges = []
+
+    niche_hubs = {
+        "Dark Manga": {"id": "hub_manga", "x": 22, "y": 28},
+        "Sheru Bhai": {"id": "hub_sheru", "x": 78, "y": 28},
+        "Untold Warrior": {"id": "hub_warrior", "x": 50, "y": 80},
+    }
+    for name, meta in niche_hubs.items():
+        nodes.append({"id": meta["id"], "label": name, "kind": "hub", "x": meta["x"], "y": meta["y"]})
+        edges.append({"from": "root", "to": meta["id"]})
+
+    # Add top competitor channel nodes
+    seen_ch = set()
+    ch_coords = [(10, 14), (34, 12), (66, 12), (90, 14)]
+    ch_idx = 0
+    for b in benchmarks:
+        ch = b.get("channel", "")
+        if not ch or ch in seen_ch or ch_idx >= len(ch_coords):
+            continue
+        seen_ch.add(ch)
+        cx, cy = ch_coords[ch_idx]
+        nid = f"ch_{ch_idx}"
+        nodes.append({"id": nid, "label": f"{ch[:18]} ({b.get('views','')})", "kind": "channel", "x": cx, "y": cy})
+        hub_id = "hub_sheru" if "sheru" in b.get("niche_query", "").lower() else "hub_manga"
+        edges.append({"from": hub_id, "to": nid})
+        ch_idx += 1
+
+    # Add researched topic idea nodes clustered around their niche hub
+    offsets = [(-12, 16), (12, 16), (-14, -14), (14, -14), (0, 22)]
+    hub_counts = {"hub_manga": 0, "hub_sheru": 0, "hub_warrior": 0}
+    for i, it in enumerate(ideas[:10]):
+        niche = it.get("niche", "Dark Manga")
+        hub = niche_hubs.get(niche, niche_hubs["Dark Manga"])
+        hid = hub["id"]
+        idx = hub_counts[hid]
+        hub_counts[hid] = idx + 1
+        dx, dy = offsets[idx % len(offsets)]
+        nx = max(8, min(92, hub["x"] + dx))
+        ny = max(14, min(90, hub["y"] + dy))
+        nid = f"idea_{i}"
+        nodes.append({
+            "id": nid,
+            "label": it["label"],
+            "kind": "idea",
+            "x": nx,
+            "y": ny,
+            "idea_index": i,
+            "score": it.get("score", 80),
+        })
+        edges.append({"from": hid, "to": nid})
+
+    graph = {"nodes": nodes, "edges": edges}
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    config.KNOWLEDGE_GRAPH_FILE.write_text(json.dumps(graph, indent=2), encoding="utf-8")
+    return graph
+
+
 def run_research() -> List[dict]:
     benchmarks = scrape_yt_benchmarks()
     raw = _fetch_raw_trends()
+    yt_queries = _fetch_autocomplete_clusters()
     bench_lines = [f"[YT Benchmark] {b['channel']} ({b['views']}): {b['title']}" for b in benchmarks[:8]]
-    raw_text = "\n".join((bench_lines + raw)[:28]) if (bench_lines or raw) else "General viral dark fantasy, betrayal, and survival twists."
+    raw_text = "\n".join((bench_lines + yt_queries + raw)[:32]) if (bench_lines or yt_queries or raw) else "General viral dark fantasy, betrayal, and survival twists."
 
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set")
@@ -220,7 +304,8 @@ def run_research() -> List[dict]:
             seen.add(idea.label.lower())
             added += 1
     save_researched_topics(existing[:60])
-    print(f"[researcher] Added {added} new ideas (total {len(existing[:60])}) in {config.RESEARCHED_TOPICS_FILE}")
+    build_knowledge_graph(existing[:60], benchmarks)
+    print(f"[researcher] Added {added} new ideas (total {len(existing[:60])}) + Knowledge Graph in {config.DATA_DIR}")
     return existing[:60]
 
 

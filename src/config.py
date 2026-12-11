@@ -45,6 +45,7 @@ RESEARCHED_TOPICS_FILE = DATA_DIR / "researched_topics.json"  # trending topics 
 YT_STATS_FILE = DATA_DIR / "yt_stats.json"  # collected YouTube video performance stats
 HERMES_LEARNINGS_FILE = DATA_DIR / "hermes_learnings.json"  # self-learned prompt & hook rules
 COMPETITOR_BENCHMARKS_FILE = DATA_DIR / "competitor_benchmarks.json"  # real YT channel/view benchmarks
+KNOWLEDGE_GRAPH_FILE = DATA_DIR / "knowledge_graph.json"  # Obsidian/InfraNodus-style topic cluster graph
 DEFAULT_SERIES_PARTS = 4
 
 # --- Cloudflare Workers AI (image generation) ----------------------------
