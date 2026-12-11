@@ -1,0 +1,90 @@
+[
+  {
+    "label": "The Navy Paradox",
+    "premise": "The captain ordered his entire crew to abandon the sunken vessel before it even hit the iceberg. When the sole survivor surfaced, his logbook showed entries dated three years in the future.",
+    "hook_style": "paradox",
+    "trend_source": "navy",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Exam Admit Curse",
+    "premise": "An ambitious student finally downloaded the golden exam permit for the ultimate government post, only to realize his own face was listed as the supervisor scheduled to execute him.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "upsc epfo apfc exam admit card",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Cyclone Evacuation Lie",
+    "premise": "The local weather broadcast warned citizens to lock their doors against the roaring cyclone because something hunting in the winds could mimic human voices. Then a knock came from the attic.",
+    "hook_style": "cold_open",
+    "trend_source": "\u0998\u09c2\u09b0\u09cd\u09a3\u09bf\u099d\u09a1\u09bc",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Miracle Weight Trap",
+    "premise": "She finally got her hands on the viral miracle appetite shot that promised instant transformation, but every pound she lost reappeared as memories stolen from her childhood best friend.",
+    "hook_style": "betrayal",
+    "trend_source": "ozempic",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "The 2027 Coffee Curse",
+    "premise": "A barista at a high-end futuristic coffee chain accidentally served a cup labeled for the year 2027 to a customer who vanished into thin air the moment the receipt printed.",
+    "hook_style": "countdown",
+    "trend_source": "starbucks news for 2027",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Silent Championship",
+    "premise": "The legendary golfer stepped onto the 18th hole where hitting a single par meant trading one year of his lifespan for every stroke under par. His opponent was smiling with zero years left.",
+    "hook_style": "paradox",
+    "trend_source": "golf",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "The Facelift Prototype",
+    "premise": "He bought the newly unveiled luxury sedan with adaptive biometric seating, but the car locked its doors and drove him straight to a deserted warehouse when his heart rate dropped.",
+    "hook_style": "cold_open",
+    "trend_source": "volkswagen virtus facelift",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Grandmaster Betrayal",
+    "premise": "The undisputed esports champion thought he had secured the ultimate global tournament victory, until his own teammate unplugged the main server to reveal they were inside a simulation.",
+    "hook_style": "betrayal",
+    "trend_source": "pmgc 2026 final date and time",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "The Sleep State",
+    "premise": "Everyone who crossed into the legendary dream district known as the land of nod woke up with completely different fingerprints and no recollection of their real families.",
+    "hook_style": "forbidden_rule",
+    "trend_source": "land of nod",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "San Jacinto Heist",
+    "premise": "Three masked infiltrators cracked the subterranean vault beneath the historical monument only to find an infinite hallway filled with clones of themselves holding bags of ash.",
+    "hook_style": "countdown",
+    "trend_source": "san jacinto",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  },
+  {
+    "label": "Leveraged Leverage",
+    "premise": "He bet his entire life savings on a triple-leveraged index fund that traded strictly on human emotional stability. When the global panic index hit zero, his bank account balance turned negative.",
+    "hook_style": "paradox",
+    "trend_source": "tqqq",
+    "used": false,
+    "researched_at": "2026-12-11T08:56:30Z"
+  }
+]

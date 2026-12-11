@@ -9,6 +9,11 @@ Use this skill when the user asks to create, preview, or upload a YouTube Short 
 
 ## Commands (run inside the `Short/` repo directory)
 
+0. **Research trending Shorts topics & hooks** (updates `data/researched_topics.json`):
+   ```bash
+   .venv/bin/python -m src.hermes_cli research
+   ```
+
 1. **Generate a script** (`standalone`, `sheru`, `series_new`, or `series_next`):
    ```bash
    .venv/bin/python -m src.hermes_cli generate --mode sheru --premise "optional premise"

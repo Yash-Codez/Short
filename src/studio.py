@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, config, gpu_registry, render, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, config, gpu_registry, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -74,6 +74,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
+            return
+
+        if path == "/api/research":
+            self._send_json(200, {"topics": researcher.load_researched_topics()})
             return
 
         if path == "/api/config":
@@ -143,6 +147,11 @@ class StudioHandler(BaseHTTPRequestHandler):
             if path == "/api/series/reset":
                 series_manager.clear_series()
                 self._send_json(200, {"active_series": None})
+                return
+
+            if path == "/api/research/run":
+                topics = researcher.run_research()
+                self._send_json(200, {"topics": topics})
                 return
 
             if path == "/api/test-gpu":

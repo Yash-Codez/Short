@@ -12,7 +12,12 @@ import json
 import time
 from pathlib import Path
 
-from . import captions, config, render, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, config, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+
+
+def cmd_research(_args) -> None:
+    ideas = researcher.run_research()
+    print(json.dumps({"status": "ok", "count": len(ideas), "ideas": ideas[:5]}))
 
 
 def cmd_generate(args) -> None:
@@ -94,6 +99,7 @@ def cmd_upload(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("research")
 
     g = sub.add_parser("generate")
     g.add_argument("--mode", default="standalone", choices=["standalone", "sheru", "series_new", "series_next"])
@@ -116,7 +122,9 @@ def main() -> None:
     u.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
 
     args = parser.parse_args()
-    if args.cmd == "generate":
+    if args.cmd == "research":
+        cmd_research(args)
+    elif args.cmd == "generate":
         cmd_generate(args)
     elif args.cmd == "build":
         cmd_build(args)

@@ -13,7 +13,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from . import config
+from . import config, researcher
 
 RETRYABLE_CODES = {429, 500, 503}
 MAX_RETRIES_PER_MODEL = 3
@@ -233,6 +233,13 @@ def generate_script(
     save_history: bool = True,
 ) -> VideoScript:
     chosen_angle = angle or random.choice(config.CONTENT_ANGLES)
+    if not custom_premise:
+        picked = researcher.pick_random_topic(mark_used=True)
+        if picked:
+            custom_premise = picked["premise"]
+            if not hook_style and picked.get("hook_style"):
+                hook_style = picked["hook_style"]
+            print(f"      [spider-research] picked trending premise: {picked['label']}")
     hook_key = hook_style or random.choice(list(config.HOOK_STYLES.keys()))
     hook_rule = config.HOOK_STYLES.get(hook_key, next(iter(config.HOOK_STYLES.values())))
     words = target_words or config.TARGET_SCRIPT_WORDS
@@ -278,6 +285,11 @@ def create_series_bible(
 ) -> dict:
     """Generates a compact SeriesBible for an N-part original manga saga."""
     chosen_angle = angle or random.choice(config.CONTENT_ANGLES)
+    if not custom_premise:
+        picked = researcher.pick_random_topic(mark_used=True)
+        if picked:
+            custom_premise = picked["premise"]
+            print(f"      [spider-research] picked trending saga premise: {picked['label']}")
     local_history = _load_recent_topics(config.LOCAL_DEDUP_LIMIT)
     avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
     avoid_line = ", ".join(avoid) if avoid else "none"
@@ -450,6 +462,11 @@ def create_full_four_part_saga(
     in ONE Gemini call so foreshadowing, character visuals, and cliffhangers
     stay 100% unified across all 4 compiled Shorts."""
     chosen_angle = angle or random.choice(config.CONTENT_ANGLES)
+    if not custom_premise:
+        picked = researcher.pick_random_topic(mark_used=True)
+        if picked:
+            custom_premise = picked["premise"]
+            print(f"      [spider-research] picked trending saga premise: {picked['label']}")
     local_history = _load_recent_topics(config.LOCAL_DEDUP_LIMIT)
     avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
     avoid_line = ", ".join(avoid) if avoid else "none"

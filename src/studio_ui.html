@@ -187,6 +187,50 @@
       border: 1px solid var(--border);
       color: var(--accent-2);
     }
+    .spider-arena {
+      position: relative;
+      height: 200px;
+      background: radial-gradient(circle at center, #141c2f 0%, #0b0e17 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .web-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(25, 31, 46, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      z-index: 2;
+    }
+    .web-node.active {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    #spiderBot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      transform: translate(-50%, -50%);
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6));
+    }
+    @keyframes legWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+    #spiderBot svg { width: 100%; height: 100%; animation: legWiggle 0.45s infinite ease-in-out; }
   </style>
 </head>
 <body>
@@ -282,6 +326,30 @@
 
     <section style="display:flex; flex-direction:column; gap:18px;">
       <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Trending Research &amp; Spider Topic Selector</h2>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnResearch" class="secondary" style="padding:6px 12px;font-size:12px;">Scrape Trending Now</button>
+            <button type="button" id="btnSpiderPick" style="padding:6px 12px;font-size:12px;">Spider Pick Topic</button>
+          </div>
+        </div>
+        <div class="spider-arena" id="spiderArena">
+          <svg id="webLines" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></svg>
+          <div id="spiderBot" style="left:50%;top:50%;">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="34" r="9" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+              <circle cx="32" cy="21" r="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+              <circle cx="29.5" cy="19.5" r="1.5" fill="#22d3ee"/>
+              <circle cx="34.5" cy="19.5" r="1.5" fill="#22d3ee"/>
+              <path d="M24 28 L10 18 M23 33 L8 32 M24 38 L10 46 M26 42 L15 54" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M40 28 L54 18 M41 33 L56 32 M40 38 L54 46 M38 42 L49 54" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div id="spiderHint" style="font-size:12px;color:var(--muted);margin-top:8px;">Spider crawls trending topics scraped from Google Trends &amp; Reddit. Click a node or press "Spider Pick Topic".</div>
+      </div>
+
+      <div class="card">
         <h2>2. Script, Emotions &amp; Scene Prompts (Editable)</h2>
         <div class="pill-bar" id="metaPills"></div>
 
@@ -366,7 +434,99 @@
       renderActiveSeries(cfg.active_series);
       if (cfg.custom_gpu_url) $("customGpuUrl").value = cfg.custom_gpu_url;
       if (cfg.custom_gpu_token) $("customGpuToken").value = cfg.custom_gpu_token;
+      loadResearchTopics();
     }
+
+    let researchedList = [];
+    let spiderNodes = [];
+
+    async function loadResearchTopics() {
+      const res = await fetch("/api/research");
+      const data = await res.json();
+      researchedList = data.topics || [];
+      renderSpiderWeb();
+    }
+
+    function renderSpiderWeb() {
+      const arena = $("spiderArena");
+      const svg = $("webLines");
+      arena.querySelectorAll(".web-node").forEach(n => n.remove());
+      svg.innerHTML = "";
+      spiderNodes = [];
+
+      const subset = researchedList.slice(0, 8);
+      if (!subset.length) {
+        $("spiderHint").textContent = "No trending topics scraped yet — click 'Scrape Trending Now' to feed the spider!";
+        return;
+      }
+
+      const coords = [
+        [18, 26], [50, 20], [82, 26],
+        [15, 72], [38, 52], [64, 52], [85, 72], [50, 82]
+      ];
+      subset.forEach((item, idx) => {
+        const [x, y] = coords[idx % coords.length];
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", "50%"); line.setAttribute("y1", "50%");
+        line.setAttribute("x2", x + "%"); line.setAttribute("y2", y + "%");
+        line.setAttribute("stroke", "rgba(124, 92, 255, 0.28)");
+        line.setAttribute("stroke-width", "1.5");
+        svg.appendChild(line);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "web-node";
+        btn.style.left = x + "%";
+        btn.style.top = y + "%";
+        btn.textContent = item.label;
+        btn.onclick = () => selectSpiderNode(idx);
+        arena.appendChild(btn);
+        spiderNodes.push({ item, x, y, el: btn });
+      });
+    }
+
+    function selectSpiderNode(idx) {
+      if (!spiderNodes[idx]) return;
+      spiderNodes.forEach(n => n.el.classList.remove("active"));
+      const target = spiderNodes[idx];
+      target.el.classList.add("active");
+      $("spiderBot").style.left = target.x + "%";
+      $("spiderBot").style.top = target.y + "%";
+      $("customPremise").value = target.item.premise;
+      if (target.item.hook_style) $("hookStyle").value = target.item.hook_style;
+      $("spiderHint").textContent = `Spider selected: "${target.item.label}" — ${target.item.premise}`;
+    }
+
+    // Autonomous spider patrol across web nodes every 2.8s
+    setInterval(() => {
+      if (!spiderNodes.length || document.querySelector(".web-node.active")) return;
+      const pick = spiderNodes[Math.floor(Math.random() * spiderNodes.length)];
+      $("spiderBot").style.left = pick.x + "%";
+      $("spiderBot").style.top = pick.y + "%";
+    }, 2800);
+
+    $("btnSpiderPick").onclick = () => {
+      if (!spiderNodes.length) return;
+      const idx = Math.floor(Math.random() * spiderNodes.length);
+      selectSpiderNode(idx);
+    };
+
+    $("btnResearch").onclick = async () => {
+      $("btnResearch").disabled = true;
+      $("spiderHint").textContent = "Hermes researcher scraping live Google Trends & Reddit story signals...";
+      try {
+        const res = await fetch("/api/research/run", { method: "POST", body: "{}" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Research failed");
+        researchedList = data.topics || [];
+        renderSpiderWeb();
+        if (spiderNodes.length) selectSpiderNode(0);
+      } catch (err) {
+        $("spiderHint").textContent = "Research error: " + err.message;
+      } finally {
+        $("btnResearch").disabled = false;
+      }
+    };
 
     $("imageProvider").onchange = () => {
       const p = $("imageProvider").value;
