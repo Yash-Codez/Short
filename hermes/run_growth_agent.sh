@@ -9,9 +9,9 @@ set +a
 
 PROMPT="Run your autonomous YouTube Self-Learning & Growth loop using the youtube-shorts-studio skill:
 1. Run .venv/bin/python -m src.hermes_cli stats to pull YouTube performance stats into data/yt_stats.json.
-2. Run .venv/bin/python -m src.hermes_cli research to gather fresh trends into data/researched_topics.json.
-3. Inspect data/yt_stats.json, data/used_topics.json (last 15 entries), and data/active_series.json, then update data/hermes_learnings.json (JSON with winning_hooks, prompt_rules, avoid_patterns, updated_at) so future scripts automatically improve.
-4. Write a crisp growth & scripting brief to data/growth_brief.md summarizing what you learned from YT stats + 3 high-retention video ideas (1 Manga 4-part saga, 1 Sheru Bhai Hinglish Reel, 1 Watch-Hour Long-Form hook)."
+2. Run .venv/bin/python -m src.hermes_cli research to gather fresh trends (data/researched_topics.json) and real YouTube competitor channel/view benchmarks (data/competitor_benchmarks.json).
+3. Inspect data/yt_stats.json, data/competitor_benchmarks.json, data/used_topics.json (last 15 entries), and data/active_series.json, then update data/hermes_learnings.json (JSON with winning_hooks, prompt_rules, avoid_patterns, updated_at).
+4. Write a concise, data-backed growth brief to data/growth_brief.md citing REAL reference YouTube channels, video view counts, and facts from data/competitor_benchmarks.json, plus your recommended next topic, format, and opening script hook to follow."
 
 /home/ubuntu/hermes-agent/.venv/bin/hermes chat \
   --oneshot --yolo --max-turns 15 \

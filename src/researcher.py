@@ -8,7 +8,9 @@ Run: python -m src.researcher
 """
 import json
 import random
+import re
 import time
+import urllib.parse
 import xml.etree.ElementTree as ET
 from typing import List, Optional
 
@@ -30,6 +32,69 @@ TRENDS_RSS_FEEDS = [
     "https://trends.google.com/trending/rss?geo=IN",
     "https://trends.google.com/trending/rss?geo=US",
 ]
+
+YT_BENCHMARK_QUERIES = [
+    "manga story shorts",
+    "sheru bhai shorts",
+    "dark fantasy anime story explained",
+]
+
+
+def scrape_yt_benchmarks() -> List[dict]:
+    """Scrapes real YouTube search results (channel, title, view count) for our
+    niches from public ytInitialData so Hermes cites real data & channels."""
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    results: List[dict] = []
+
+    for query in YT_BENCHMARK_QUERIES:
+        try:
+            url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp=CAMSAhAB"
+            r = requests.get(url, headers=headers, timeout=15)
+            if r.status_code != 200:
+                continue
+            m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
+            if not m:
+                continue
+            data = json.loads(m.group(1))
+            contents = (
+                data.get("contents", {})
+                .get("twoColumnSearchResultsRenderer", {})
+                .get("primaryContents", {})
+                .get("sectionListRenderer", {})
+                .get("contents", [{}])[0]
+                .get("itemSectionRenderer", {})
+                .get("contents", [])
+            )
+            count = 0
+            for item in contents:
+                v = item.get("videoRenderer")
+                if not v:
+                    continue
+                title = "".join(r.get("text", "") for r in v.get("title", {}).get("runs", []))
+                channel = "".join(r.get("text", "") for r in v.get("ownerText", {}).get("runs", []))
+                views = v.get("viewCountText", {}).get("simpleText", "") or v.get("shortViewCountText", {}).get("simpleText", "")
+                vid = v.get("videoId", "")
+                if title and channel:
+                    results.append({
+                        "niche_query": query,
+                        "channel": channel,
+                        "title": title[:110],
+                        "views": views,
+                        "url": f"https://youtube.com/watch?v={vid}" if vid else "",
+                    })
+                    count += 1
+                if count >= 4:
+                    break
+        except Exception:
+            continue
+
+    if results:
+        config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        config.COMPETITOR_BENCHMARKS_FILE.write_text(
+            json.dumps({"scraped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "benchmarks": results}, indent=2),
+            encoding="utf-8",
+        )
+    return results
 
 
 class ResearchedIdea(BaseModel):
@@ -107,8 +172,10 @@ def pick_random_topic(mark_used: bool = True) -> Optional[dict]:
 
 
 def run_research() -> List[dict]:
+    benchmarks = scrape_yt_benchmarks()
     raw = _fetch_raw_trends()
-    raw_text = "\n".join(raw[:24]) if raw else "General viral dark fantasy, betrayal, and survival twists."
+    bench_lines = [f"[YT Benchmark] {b['channel']} ({b['views']}): {b['title']}" for b in benchmarks[:8]]
+    raw_text = "\n".join((bench_lines + raw)[:28]) if (bench_lines or raw) else "General viral dark fantasy, betrayal, and survival twists."
 
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set")
