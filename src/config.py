@@ -41,11 +41,11 @@ DATA_DIR = ROOT_DIR / "data"
 WORK_DIR = ROOT_DIR / "work"          # scratch space, wiped each run
 TOPICS_LOG = DATA_DIR / "used_topics.json"   # history, committed back to git
 SERIES_STATE_FILE = DATA_DIR / "active_series.json"  # active multi-part saga state
-DEFAULT_SERIES_PARTS = 3
+DEFAULT_SERIES_PARTS = 4
 
 # --- Cloudflare Workers AI (image generation) ----------------------------
 CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
-CLOUDFLARE_IMAGE_STEPS = 2  # tuned so 4 Shorts/day fit inside 10,000 free neurons/day
+CLOUDFLARE_IMAGE_STEPS = 2  # 4 Shorts x 9-10 scenes x 2 steps fits inside 10k free neurons/day
 
 # --- Content / script generation ----------------------------------------
 # Google retires Gemini model IDs with little warning — gemini-2.5-flash,

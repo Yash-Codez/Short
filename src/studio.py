@@ -159,28 +159,27 @@ class StudioHandler(BaseHTTPRequestHandler):
             if path == "/api/generate-script":
                 mode = payload.get("story_mode", "standalone")
                 if mode == "series_new":
-                    parts = max(2, min(5, int(payload.get("series_parts", 3))))
-                    s_state = script_gen.create_series_bible(
+                    parts = max(2, min(5, int(payload.get("series_parts", 4))))
+                    s_state = script_gen.create_full_four_part_saga(
                         angle=payload.get("angle") or None,
-                        total_parts=parts,
+                        num_parts=parts,
                         custom_premise=payload.get("custom_premise") or None,
                     )
                     series_manager.save_series(s_state)
-                    script = script_gen.generate_series_part(
-                        s_state,
-                        hook_style=payload.get("hook_style") or None,
-                        target_words=payload.get("target_words") or None,
-                    )
+                    script = script_gen.get_pregenerated_part(s_state, 1)
                 elif mode == "series_next":
                     s_state = series_manager.load_series()
                     if not series_manager.has_pending_part(s_state):
                         self._send_json(400, {"error": "No pending parts in active series. Start a new series first."})
                         return
-                    script = script_gen.generate_series_part(
-                        s_state,
-                        hook_style=payload.get("hook_style") or None,
-                        target_words=payload.get("target_words") or None,
-                    )
+                    next_p = series_manager.next_part_number(s_state)
+                    script = script_gen.get_pregenerated_part(s_state, next_p)
+                    if script is None:
+                        script = script_gen.generate_series_part(
+                            s_state,
+                            hook_style=payload.get("hook_style") or None,
+                            target_words=payload.get("target_words") or None,
+                        )
                 elif mode == "sheru":
                     script = script_gen.generate_sheru_script(
                         angle=payload.get("angle") or None,

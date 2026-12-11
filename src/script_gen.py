@@ -47,7 +47,7 @@ class VideoScript(BaseModel):
         description="3-5 hashtags starting with '#' (e.g. '#MangaStory', '#OriginalManga')"
     )
     scene_prompts: List[str] = Field(
-        description="6 sequential visual prompts for fast-paced animated scenes (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
+        description="9-10 sequential visual prompts for fast-paced animated scenes (character, action, setting, lighting, camera). No text/speech bubbles, no copyrighted names."
     )
     cliffhanger_or_payoff: str = Field(
         default="",
@@ -70,6 +70,32 @@ class SeriesBible(BaseModel):
     )
 
 
+class SagaPart(BaseModel):
+    part_number: int
+    title: str = Field(description="YouTube Shorts title under 90 chars including hook")
+    description: str = Field(description="2-sentence description for this part")
+    tags: List[str] = Field(description="6-8 relevant YouTube tags")
+    hashtags: List[str] = Field(description="3-4 hashtags starting with '#'")
+    beats: List[StoryBeat] = Field(
+        description="5-6 tight spoken beats (~90-120 words total) with emotion & speaker tags"
+    )
+    scene_prompts: List[str] = Field(
+        description="9-10 chronological visual prompts using the shared character_sheet (no text/bubbles)"
+    )
+    cliffhanger_or_payoff: str = Field(description="1-sentence ending cliffhanger (or final payoff)")
+
+
+class FullFourPartSaga(BaseModel):
+    series_title: str = Field(description="Short memorable saga title (2-5 words)")
+    topic: str = Field(description="Short snake_case label for this saga")
+    character_sheet: str = Field(
+        description="Consistent visual description of main character(s) used across all 4 parts"
+    )
+    parts: List[SagaPart] = Field(
+        description="Exactly N sequential, tightly connected parts forming one complete storyline"
+    )
+
+
 SYSTEM_INSTRUCTION = """You write original, gripping 45-60s manga-style YouTube Shorts stories.
 
 STRICT ORIGINALITY:
@@ -83,7 +109,7 @@ STORY & VOICE DESIGN:
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
 - Write for the EAR: short sentences, zero emojis, zero asterisks or stage directions.
-- scene_prompts: 6 chronological visual prompts matching the beats (no text/bubbles)."""
+- scene_prompts: 9-10 chronological visual prompts matching the beats (no text/bubbles)."""
 
 
 def _load_recent_topics(limit: int = None) -> List[dict]:
@@ -392,7 +418,7 @@ def generate_sheru_script(
         f"4. CLEVER POWER MOVE (speaker='narrator' or 'sheru', emotion='calm'): A specific, satisfying twist (e.g. one phone call, revealing he already owns the place, or buying the deed on the spot) that leaves the opponent frozen.\n"
         f"5. MIC-DROP PUNCHLINE (speaker='sheru', emotion='calm'): Ice-cold, quotable Hinglish one-liner using 'Bhai', 'Aukat', or 'System' naturally.\n"
         f"6. SLOW-MO EXIT (speaker='narrator', emotion='tense'): Short cinematic walk-away + subtle hook for next episode.\n\n"
-        f"SCENE PROMPTS: 8-10 chronological 3D CGI prompts featuring the anthropomorphic lion boss Sheru Bhai "
+        f"SCENE PROMPTS: 9-10 chronological 3D CGI prompts featuring the anthropomorphic lion boss Sheru Bhai "
         f"with varied camera angles (extreme close-up on sunglasses reflection, over-the-shoulder confrontation, "
         f"macro gold watch/phone, shocked opponent face, low-angle slow-motion walk-away). No text/bubbles.\n"
         f"Avoid repeating topics: {avoid_line}\n"
@@ -412,6 +438,93 @@ def generate_sheru_script(
     object.__setattr__(script, "_token_info", token_info)
     if save_history:
         save_topic(script.topic, script.title)
+    return script
+
+
+def create_full_four_part_saga(
+    angle: Optional[str] = None,
+    num_parts: int = config.DEFAULT_SERIES_PARTS,
+    custom_premise: Optional[str] = None,
+) -> dict:
+    """Generates ALL parts of a single cohesive storyline + all scene prompts
+    in ONE Gemini call so foreshadowing, character visuals, and cliffhangers
+    stay 100% unified across all 4 compiled Shorts."""
+    chosen_angle = angle or random.choice(config.CONTENT_ANGLES)
+    local_history = _load_recent_topics(config.LOCAL_DEDUP_LIMIT)
+    avoid = [e.get("topic", "") for e in local_history[-config.TOPIC_HISTORY_LIMIT:] if e.get("topic")]
+    avoid_line = ", ".join(avoid) if avoid else "none"
+    premise_block = f"\nCustom premise: {custom_premise.strip()}" if custom_premise else ""
+
+    prompt = (
+        f"Create ONE complete, cohesive {num_parts}-part original manga storyline.\n"
+        f"Genre: {chosen_angle}{premise_block}\n"
+        f"Generate ALL {num_parts} parts together in one unified arc:\n"
+        f"- Part 1: Scroll-stopping hook + mystery setup + sharp cliffhanger.\n"
+        f"- Middle parts: Open directly off the previous cliffhanger, escalate stakes, end on a sharper cliffhanger.\n"
+        f"- Final Part {num_parts}: Open off the cliffhanger, deliver the shocking twist & full payoff.\n"
+        f"Each part must have 5-6 spoken beats (~90-120 words, ~35-45s) and 9-10 chronological scene_prompts "
+        f"that reuse the exact same character_sheet appearance.\n"
+        f"Avoid repeating topics: {avoid_line}\n"
+        f"Return JSON matching FullFourPartSaga with exactly {num_parts} parts."
+    )
+    saga, token_info = _generate_once(prompt, schema=FullFourPartSaga)
+    if token_info.get("total_tokens"):
+        print(
+            f"      full {num_parts}-part saga tokens: "
+            f"{token_info['prompt_tokens']} in / {token_info['output_tokens']} out ({token_info['model']})"
+        )
+
+    parts_dicts = [p.model_dump() for p in saga.parts[:num_parts]]
+    return {
+        "series_title": saga.series_title,
+        "topic": saga.topic,
+        "genre": chosen_angle,
+        "character_sheet": saga.character_sheet,
+        "total_parts": len(parts_dicts),
+        "completed_parts": 0,
+        "parts": parts_dicts,
+        "part_outlines": [p.get("cliffhanger_or_payoff", "") for p in parts_dicts],
+        "last_cliffhanger": "",
+        "uploads": [],
+        "saga_tokens": token_info,
+    }
+
+
+def get_pregenerated_part(series_state: dict, part_num: int) -> Optional[VideoScript]:
+    """Returns a VideoScript for a pre-generated part stored in active_series.json."""
+    parts = series_state.get("parts") or []
+    idx = part_num - 1
+    if idx < 0 or idx >= len(parts):
+        return None
+    p = parts[idx]
+    total_parts = int(series_state.get("total_parts", len(parts)))
+
+    title = p["title"]
+    part_tag = f"(Part {part_num}/{total_parts})"
+    if f"part {part_num}" not in title.lower():
+        max_base = 90 - len(part_tag) - 1
+        title = f"{title[:max_base].rstrip()} {part_tag}"
+
+    desc = f"{series_state['series_title']} — Part {part_num} of {total_parts}\n\n{p['description']}"
+    prev_uploads = series_state.get("uploads", [])
+    if prev_uploads:
+        links = "\n".join(f"Part {u['part']}: {u['url']}" for u in prev_uploads)
+        desc += f"\n\nPrevious parts:\n{links}"
+
+    beats = [StoryBeat(**b) for b in p["beats"]]
+    script = VideoScript(
+        topic=f"{series_state['topic']}_part_{part_num}",
+        hook=beats[0].text if beats else "",
+        beats=beats,
+        title=title,
+        description=desc,
+        tags=p.get("tags", []),
+        hashtags=p.get("hashtags", []),
+        scene_prompts=p.get("scene_prompts", []),
+        cliffhanger_or_payoff=p.get("cliffhanger_or_payoff", ""),
+    )
+    object.__setattr__(script, "_series_part", part_num)
+    object.__setattr__(script, "_token_info", series_state.get("saga_tokens", {}))
     return script
 
 
