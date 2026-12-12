@@ -1,40 +1,267 @@
 {
-  "series_title": "Echoes of the Mirror Self",
-  "topic": "doppelganger_psychological_thriller",
-  "genre": "a psychological thriller about a time loop or doppelganger dilemma",
-  "character_sheet": "Kaelen: messy ash-grey hair, dark worn trench coat, jagged scar across his left knuckle",
-  "total_parts": 3,
-  "completed_parts": 3,
-  "part_outlines": [
-    "Part 1: Kaelen discovers a second set of muddy footprints inside his locked apartment.",
-    "Part 2: The doppelganger leaves a threatening note demanding Kaelen surrender his identity before midnight.",
-    "Part 3: Kaelen confronts the intruder only to realize the mirror has already shattered and he is the reflection."
+  "series_title": "Gale Strike Arena",
+  "topic": "coastal_gale_street_fighter",
+  "genre": "a post-apocalyptic survival story about a lone courier and a relic",
+  "character_sheet": "Manga art style, a lean street fighter with short messy dark hair, intense focus in amber eyes, wearing a tattered sleeveless fighting gi and wrapped cloth hand tape, highly detailed ink linework and dynamic screentone shading",
+  "total_parts": 4,
+  "completed_parts": 1,
+  "parts": [
+    {
+      "part_number": 1,
+      "title": "Unbreakable Champion vs The Underdog Street Fighter",
+      "description": "The underground arena fears the undefeated giant, but a scarred challenger steps up with a dangerous technique.",
+      "tags": [
+        "manga",
+        "street fighter",
+        "action",
+        "martial arts",
+        "underdog",
+        "arena",
+        "tournament",
+        "anime"
+      ],
+      "hashtags": [
+        "#manga",
+        "#streetfighter",
+        "#martialarts"
+      ],
+      "beats": [
+        {
+          "text": "They call him the mountain of iron because no one has ever left his ring standing.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Every challenger has broken their bones against his absolute defense.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "I am not here to win a match.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "I am here to test my breath against the gale.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The referee drops his hand, and the giant lunges with a blow that could shatter steel.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "Wide shot of a dark underground fighting arena filled with screaming shadows",
+        "Close up of the massive undefeated champion flexing iron muscled arms",
+        "Medium shot of the slender protagonist standing unfazed in a torn fighting gi",
+        "Close up of wrapped cloth hand tape tightening over scarred knuckles",
+        "The protagonist closing amber eyes in deep concentration",
+        "The towering champion charging forward like a freight train",
+        "The arena crowd gasping as the massive fist hurtles forward",
+        "The protagonist breathing in deeply as winds swirl around his stance",
+        "A sudden flash of motion cutting across the dark panel"
+      ],
+      "cliffhanger_or_payoff": "The colossal fist strikes dead center, but the impact creates a sound like howling wind."
+    },
+    {
+      "part_number": 2,
+      "title": "Channeling the Hundred Gales",
+      "description": "The underdog unleashes a suffocating pressure inside the ring, shocking the undefeated giant.",
+      "tags": [
+        "manga",
+        "action",
+        "fight",
+        "power",
+        "underdog",
+        "tournament",
+        "webtoon",
+        "animation"
+      ],
+      "hashtags": [
+        "#manga",
+        "#action",
+        "#fight"
+      ],
+      "beats": [
+        {
+          "text": "The blow lands, but instead of crushing bone, it meets a wall of compressed air.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "The air inside the arena begins to spin, heavy and violent like a coastal storm.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "You thought my body was weak.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Let me show you the weight of a hundred gales.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "A pressure wave erupts from his palms, sending shockwaves across the concrete floor.",
+          "emotion": "intense",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "The massive fist hitting a shimmering barrier of compressed wind",
+        "Wide shot of the champion staggering backward in sudden confusion",
+        "Close up of the protagonist opening amber eyes filled with swirling air currents",
+        "Dynamic action lines showing high velocity wind pressure building up",
+        "The arena walls cracking under the sudden atmospheric pressure",
+        "Medium shot of the protagonist holding out both palms",
+        "A fierce vortex swirling tightly around the protagonist's fists",
+        "The undefeated champion gripping his chest in sudden breathlessness",
+        "A massive shockwave rippling outward across the canvas"
+      ],
+      "cliffhanger_or_payoff": "The giant stumbles back, tasting blood as the air itself turns against him."
+    },
+    {
+      "part_number": 3,
+      "title": "Breaking the Iron Defense",
+      "description": "The unstoppable champion unleashes his ultimate form, but the gale pressure proves insurmountable.",
+      "tags": [
+        "manga",
+        "battle",
+        "epic",
+        "powerup",
+        "martialarts",
+        "mangaart",
+        "story",
+        "comics"
+      ],
+      "hashtags": [
+        "#manga",
+        "#battle",
+        "#epic"
+      ],
+      "beats": [
+        {
+          "text": "Roaring in rage, the champion breaks his own limits and unleashes his ultimate technique.",
+          "emotion": "intense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "A tidal wave of brute force crashes directly toward the center of the ring.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Your strength is absolute.",
+          "emotion": "whisper",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "But absolute pressure destroys absolute mass.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The protagonist steps directly into the center of the devastation.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "The champion roaring with veins bulging across his entire body",
+        "A destructive aura of dark energy enveloping the giant",
+        "A massive punch hurtling forward with devastating force",
+        "Close up of the protagonist's calm amber eyes reflecting the oncoming attack",
+        "The protagonist stepping forward instead of dodging",
+        "Hands pressing together to form a tight atmospheric seal",
+        "Wind pressure swirling into a piercing single point",
+        "The collision of brute force and high velocity air",
+        "A blinding flash of white light consuming the center of the ring"
+      ],
+      "cliffhanger_or_payoff": "The silence in the arena is absolute before the final catastrophic impact echoes out."
+    },
+    {
+      "part_number": 4,
+      "title": "The Final Gale Strike",
+      "description": "The underdog delivers the ultimate atmospheric strike, changing the underground arena forever.",
+      "tags": [
+        "manga",
+        "climax",
+        "finale",
+        "twist",
+        "action",
+        "epic",
+        "webtoon",
+        "mangaedit"
+      ],
+      "hashtags": [
+        "#manga",
+        "#climax",
+        "#finale"
+      ],
+      "beats": [
+        {
+          "text": "The smoke clears, and the unyielding mountain finally drops to his knees.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Not a single drop of blood marks the victor, only the whisper of retreating wind.",
+          "emotion": "calm",
+          "speaker": "narrator"
+        },
+        {
+          "text": "You fought well.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Now listen to the storm you ignored.",
+          "emotion": "whisper",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "As the champion falls, the stadium roof shatters, welcoming the real sky above.",
+          "emotion": "intense",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "Clearing smoke revealing the massive champion collapsing onto the canvas",
+        "Close up of the champion's shocked face staring at his trembling hands",
+        "Medium shot of the protagonist lowering his arms with a steady breath",
+        "Close up of amber eyes looking upward toward the arena ceiling",
+        "A crack forming across the heavy concrete dome of the underground arena",
+        "Sunlight piercing through the shattered roof for the first time in years",
+        "The crowd standing up in stunned silence watching the light pour in",
+        "The protagonist walking calmly toward the newly opened exit",
+        "Wide shot of the lone fighter stepping out into the open world"
+      ],
+      "cliffhanger_or_payoff": "The underground fights are over, because the outside world has finally broken in."
+    }
   ],
-  "last_cliffhanger": "Kaelen realizes he was never the real person, but the reflection that finally broke free into reality.",
+  "part_outlines": [
+    "The colossal fist strikes dead center, but the impact creates a sound like howling wind.",
+    "The giant stumbles back, tasting blood as the air itself turns against him.",
+    "The silence in the arena is absolute before the final catastrophic impact echoes out.",
+    "The underground fights are over, because the outside world has finally broken in."
+  ],
+  "last_cliffhanger": "The colossal fist strikes dead center, but the impact creates a sound like howling wind.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "_QmFE1RWXQs",
-      "url": "https://youtube.com/watch?v=_QmFE1RWXQs",
-      "title": "The Dead Bolt Was Still Thrown When I Found Muddy Footprints Inside My Locked R (Part 1/3)"
-    },
-    {
-      "part": 2,
-      "video_id": "uuc-w4D71_c",
-      "url": "https://youtube.com/watch?v=uuc-w4D71_c",
-      "title": "Never let your reflection speak first #Shorts (Part 2/3)"
-    },
-    {
-      "part": 3,
-      "video_id": "ASXykplytZw",
-      "url": "https://youtube.com/watch?v=ASXykplytZw",
-      "title": "The Reflection Bleeds First | Echoes of the Mirror Self Ep 3 (Part 3/3)"
+      "video_id": "x2C3uV1a2Lk",
+      "url": "https://youtube.com/watch?v=x2C3uV1a2Lk",
+      "title": "Unbreakable Champion vs The Underdog Street Fighter (Part 1/4)"
     }
   ],
-  "bible_tokens": {
+  "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 637,
-    "output_tokens": 152,
-    "total_tokens": 789
+    "prompt_tokens": 788,
+    "output_tokens": 2074,
+    "total_tokens": 2862
   }
 }
