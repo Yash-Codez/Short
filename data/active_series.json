@@ -4,13 +4,13 @@
   "genre": "a psychological thriller about a time loop or doppelganger dilemma",
   "character_sheet": "Kaelen: messy ash-grey hair, dark worn trench coat, jagged scar across his left knuckle",
   "total_parts": 3,
-  "completed_parts": 2,
+  "completed_parts": 3,
   "part_outlines": [
     "Part 1: Kaelen discovers a second set of muddy footprints inside his locked apartment.",
     "Part 2: The doppelganger leaves a threatening note demanding Kaelen surrender his identity before midnight.",
     "Part 3: Kaelen confronts the intruder only to realize the mirror has already shattered and he is the reflection."
   ],
-  "last_cliffhanger": "The mirror breaks into shards, but every single piece now reflects the doppelganger stepping out into the real world as midnight strikes.",
+  "last_cliffhanger": "Kaelen realizes he was never the real person, but the reflection that finally broke free into reality.",
   "uploads": [
     {
       "part": 1,
@@ -23,6 +23,12 @@
       "video_id": "uuc-w4D71_c",
       "url": "https://youtube.com/watch?v=uuc-w4D71_c",
       "title": "Never let your reflection speak first #Shorts (Part 2/3)"
+    },
+    {
+      "part": 3,
+      "video_id": "ASXykplytZw",
+      "url": "https://youtube.com/watch?v=ASXykplytZw",
+      "title": "The Reflection Bleeds First | Echoes of the Mirror Self Ep 3 (Part 3/3)"
     }
   ],
   "bible_tokens": {
