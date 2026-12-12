@@ -4,7 +4,7 @@
   "genre": "a post-apocalyptic survival story about a lone courier and a relic",
   "character_sheet": "Manga art style, a lean street fighter with short messy dark hair, intense focus in amber eyes, wearing a tattered sleeveless fighting gi and wrapped cloth hand tape, highly detailed ink linework and dynamic screentone shading",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -249,13 +249,19 @@
     "The silence in the arena is absolute before the final catastrophic impact echoes out.",
     "The underground fights are over, because the outside world has finally broken in."
   ],
-  "last_cliffhanger": "The colossal fist strikes dead center, but the impact creates a sound like howling wind.",
+  "last_cliffhanger": "The giant stumbles back, tasting blood as the air itself turns against him.",
   "uploads": [
     {
       "part": 1,
       "video_id": "x2C3uV1a2Lk",
       "url": "https://youtube.com/watch?v=x2C3uV1a2Lk",
       "title": "Unbreakable Champion vs The Underdog Street Fighter (Part 1/4)"
+    },
+    {
+      "part": 2,
+      "video_id": "gkk2bLIapn8",
+      "url": "https://youtube.com/watch?v=gkk2bLIapn8",
+      "title": "Channeling the Hundred Gales (Part 2/4)"
     }
   ],
   "saga_tokens": {
