@@ -1,285 +1,287 @@
 {
-  "series_title": "Gale Strike Arena",
-  "topic": "coastal_gale_street_fighter",
-  "genre": "a post-apocalyptic survival story about a lone courier and a relic",
-  "character_sheet": "Manga art style, a lean street fighter with short messy dark hair, intense focus in amber eyes, wearing a tattered sleeveless fighting gi and wrapped cloth hand tape, highly detailed ink linework and dynamic screentone shading",
+  "series_title": "The Wind Mimic Mystery",
+  "topic": "wind_mimic_supernatural_mystery",
+  "genre": "a supernatural mystery set in a quiet town with a strict hidden rule",
+  "character_sheet": "A young man named Kaito with messy dark hair, wide expressive anime eyes, wearing a simple blue hoodie and dark trousers.",
   "total_parts": 4,
-  "completed_parts": 4,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "Unbreakable Champion vs The Underdog Street Fighter",
-      "description": "The underground arena fears the undefeated giant, but a scarred challenger steps up with a dangerous technique.",
+      "title": "The Broadcast Warning of the Wind Mimic",
+      "description": "A devastating cyclone forces everyone indoors, but the emergency broadcast reveals a terrifying hidden rule about whatever hunts in the gales.",
       "tags": [
-        "manga",
-        "street fighter",
-        "action",
-        "martial arts",
-        "underdog",
-        "arena",
-        "tournament",
-        "anime"
+        "manga shorts",
+        "supernatural mystery",
+        "horror anime",
+        "cyclone horror",
+        "creepy anime",
+        "suspense story",
+        "survival thriller"
       ],
       "hashtags": [
-        "#manga",
-        "#streetfighter",
-        "#martialarts"
+        "#mangastory",
+        "#supernatural",
+        "#horroranime",
+        "#thriller"
       ],
       "beats": [
         {
-          "text": "They call him the mountain of iron because no one has ever left his ring standing.",
+          "text": "The television screen flickered red as the emergency broadcast interrupted the storm warning.",
           "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "Every challenger has broken their bones against his absolute defense.",
+          "text": "Lock your doors and seal your windows immediately. Do not trust any voice you hear outside.",
           "emotion": "tense",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "They said the howling winds can copy human speech, calling out for loved ones trapped inside.",
+          "emotion": "intense",
           "speaker": "narrator"
         },
         {
-          "text": "I am not here to win a match.",
+          "text": "I laughed it off, thinking it was just a cruel prank by the local radio station.",
           "emotion": "calm",
           "speaker": "protagonist"
         },
         {
-          "text": "I am here to test my breath against the gale.",
-          "emotion": "intense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The referee drops his hand, and the giant lunges with a blow that could shatter steel.",
+          "text": "That was before the heavy wooden hatch to my sealed attic began to slowly shake.",
           "emotion": "shock",
           "speaker": "narrator"
+        },
+        {
+          "text": "Who left the attic door unlocked?",
+          "emotion": "tense",
+          "speaker": "protagonist"
         }
       ],
       "scene_prompts": [
-        "Wide shot of a dark underground fighting arena filled with screaming shadows",
-        "Close up of the massive undefeated champion flexing iron muscled arms",
-        "Medium shot of the slender protagonist standing unfazed in a torn fighting gi",
-        "Close up of wrapped cloth hand tape tightening over scarred knuckles",
-        "The protagonist closing amber eyes in deep concentration",
-        "The towering champion charging forward like a freight train",
-        "The arena crowd gasping as the massive fist hurtles forward",
-        "The protagonist breathing in deeply as winds swirl around his stance",
-        "A sudden flash of motion cutting across the dark panel"
+        "A dark living room illuminated only by the red emergency flash of a television screen.",
+        "Close up of an old television monitor showing a severe weather alert map.",
+        "Kaito sitting on his living room sofa, watching the screen with a tense expression.",
+        "A tall glass window battered by heavy rain and roaring dark winds outside.",
+        "Kaito standing up in the dim room, looking up toward the ceiling with wide eyes.",
+        "A dusty wooden ceiling hatch with a heavy metal latch vibrating violently.",
+        "Close up of the rusty metal latch shaking as if someone is pushing from above.",
+        "Kaito gripping a flashlight tightly, staring up at the trembling hatch.",
+        "An eerie shadow stretching across the floorboards beneath the ceiling hatch."
       ],
-      "cliffhanger_or_payoff": "The colossal fist strikes dead center, but the impact creates a sound like howling wind."
+      "cliffhanger_or_payoff": "The heavy attic hatch starts lifting on its own while the storm rages outside."
     },
     {
       "part_number": 2,
-      "title": "Channeling the Hundred Gales",
-      "description": "The underdog unleashes a suffocating pressure inside the ring, shocking the undefeated giant.",
+      "title": "The Voice From Above the Ceiling",
+      "description": "Kaito confronts the trembling attic hatch as a familiar voice calls out his name from the pitch darkness.",
       "tags": [
-        "manga",
-        "action",
-        "fight",
-        "power",
-        "underdog",
-        "tournament",
-        "webtoon",
-        "animation"
+        "anime mystery",
+        "attic horror",
+        "supernatural thriller",
+        "creepy stories",
+        "manga shorts",
+        "suspense",
+        "dark storm"
       ],
       "hashtags": [
+        "#animestory",
+        "#horrorstories",
         "#manga",
-        "#action",
-        "#fight"
+        "#mystery"
       ],
       "beats": [
         {
-          "text": "The blow lands, but instead of crushing bone, it meets a wall of compressed air.",
-          "emotion": "shock",
-          "speaker": "narrator"
-        },
-        {
-          "text": "The air inside the arena begins to spin, heavy and violent like a coastal storm.",
+          "text": "The wooden hatch banged upward, and absolute silence fell over the howling storm.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "You thought my body was weak.",
-          "emotion": "calm",
+          "text": "Kaito, why didn't you set the table for dinner yet?",
+          "emotion": "whisper",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "That voice echoed down from the dark empty rafters, exactly like my mother.",
+          "emotion": "shock",
           "speaker": "protagonist"
         },
         {
-          "text": "Let me show you the weight of a hundred gales.",
+          "text": "My mother passed away five years ago in this very house.",
           "emotion": "intense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Step away from the stairs right now.",
+          "emotion": "tense",
           "speaker": "protagonist"
         },
         {
-          "text": "A pressure wave erupts from his palms, sending shockwaves across the concrete floor.",
-          "emotion": "intense",
+          "text": "Then a pair of pale bare feet slowly dangled over the edge of the dark opening.",
+          "emotion": "shock",
           "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "The massive fist hitting a shimmering barrier of compressed wind",
-        "Wide shot of the champion staggering backward in sudden confusion",
-        "Close up of the protagonist opening amber eyes filled with swirling air currents",
-        "Dynamic action lines showing high velocity wind pressure building up",
-        "The arena walls cracking under the sudden atmospheric pressure",
-        "Medium shot of the protagonist holding out both palms",
-        "A fierce vortex swirling tightly around the protagonist's fists",
-        "The undefeated champion gripping his chest in sudden breathlessness",
-        "A massive shockwave rippling outward across the canvas"
+        "The ceiling hatch swinging wide open, revealing pitch black darkness inside.",
+        "Kaito raising his flashlight, pointing the beam straight up into the attic opening.",
+        "Dust particles floating nervously in the sharp beam of flashlight light.",
+        "Kaito stepping back in horror, his hands trembling as he grips his hoodie.",
+        "A pair of pale feet appearing from the shadows of the attic rim.",
+        "Close up of Kaito's terrified face illuminated by the harsh white light.",
+        "The wooden ladder slowly sliding down from the ceiling hatch.",
+        "Rain violently lashing against the exterior walls of the old house.",
+        "Kaito backing away toward the front door as the footsteps begin descending."
       ],
-      "cliffhanger_or_payoff": "The giant stumbles back, tasting blood as the air itself turns against him."
+      "cliffhanger_or_payoff": "A figure resembling his late mother steps down onto the second-floor landing."
     },
     {
       "part_number": 3,
-      "title": "Breaking the Iron Defense",
-      "description": "The unstoppable champion unleashes his ultimate form, but the gale pressure proves insurmountable.",
+      "title": "The Face Behind the Mother's Mask",
+      "description": "Cornered in the hallway, Kaito watches the figure descend and discovers the horrific truth of the wind mimic.",
       "tags": [
-        "manga",
-        "battle",
-        "epic",
-        "powerup",
-        "martialarts",
-        "mangaart",
-        "story",
-        "comics"
+        "horror manga",
+        "scary stories",
+        "monster reveal",
+        "supernatural anime",
+        "suspense shorts",
+        "thriller",
+        "dark mystery"
       ],
       "hashtags": [
-        "#manga",
-        "#battle",
-        "#epic"
+        "#scarystories",
+        "#mangaart",
+        "#darkfantasy",
+        "#suspense"
       ],
       "beats": [
         {
-          "text": "Roaring in rage, the champion breaks his own limits and unleashes his ultimate technique.",
-          "emotion": "intense",
+          "text": "The silhouette walked forward, wearing a gentle smile that didn't reach its dead eyes.",
+          "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "A tidal wave of brute force crashes directly toward the center of the ring.",
+          "text": "Aren't you happy to see me, my sweet boy?",
+          "emotion": "calm",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "You are not her. The storm carried you inside, didn't it?",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The entity tilted its head at an impossible angle, letting out a sound like grinding glass.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "The skin on its face began to peel away like wet paper in the wind.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "Your strength is absolute.",
-          "emotion": "whisper",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "But absolute pressure destroys absolute mass.",
-          "emotion": "intense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The protagonist steps directly into the center of the devastation.",
+          "text": "Behind the familiar face was a swirling vortex of dark gray mist.",
           "emotion": "shock",
-          "speaker": "narrator"
+          "speaker": "protagonist"
         }
       ],
       "scene_prompts": [
-        "The champion roaring with veins bulging across his entire body",
-        "A destructive aura of dark energy enveloping the giant",
-        "A massive punch hurtling forward with devastating force",
-        "Close up of the protagonist's calm amber eyes reflecting the oncoming attack",
-        "The protagonist stepping forward instead of dodging",
-        "Hands pressing together to form a tight atmospheric seal",
-        "Wind pressure swirling into a piercing single point",
-        "The collision of brute force and high velocity air",
-        "A blinding flash of white light consuming the center of the ring"
+        "A shadowy figure stepping out from the hallway darkness into the dim light.",
+        "Close up of the figure's smiling face with unnaturally wide, blank eyes.",
+        "Kaito holding out his hands defensively, sweat dripping down his cheek.",
+        "The figure tilting its head at an extreme 90-degree angle.",
+        "Close up of fingers clawing at the cheeks, peeling skin away to reveal mist.",
+        "Swirling grey gale-force winds spinning inside the hollow head of the entity.",
+        "Kaito stumbling backward over a rug, gasping for breath in sheer terror.",
+        "The entity stepping closer as furniture around them begins to rattle.",
+        "A fierce gust of wind blowing open the front door behind Kaito."
       ],
-      "cliffhanger_or_payoff": "The silence in the arena is absolute before the final catastrophic impact echoes out."
+      "cliffhanger_or_payoff": "The front door flies open to reveal the entire neighborhood is completely empty."
     },
     {
       "part_number": 4,
-      "title": "The Final Gale Strike",
-      "description": "The underdog delivers the ultimate atmospheric strike, changing the underground arena forever.",
+      "title": "The Empty Town Beyond the Door",
+      "description": "Kaito escapes into the cyclonic night only to find a terrifying realization awaiting him outside.",
       "tags": [
-        "manga",
-        "climax",
-        "finale",
-        "twist",
-        "action",
-        "epic",
-        "webtoon",
-        "mangaedit"
+        "anime twist",
+        "horror climax",
+        "supernatural ending",
+        "manga shorts",
+        "survival horror",
+        "creepy anime",
+        "mystery solved"
       ],
       "hashtags": [
-        "#manga",
-        "#climax",
-        "#finale"
+        "#mangaedit",
+        "#animehorror",
+        "#plottwist",
+        "#survival"
       ],
       "beats": [
         {
-          "text": "The smoke clears, and the unyielding mountain finally drops to his knees.",
+          "text": "I bolted through the front door into the howling fury of the blinding cyclone.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Every house on the street stood with their front doors wide open to the gale.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Where is everyone? Where did the townspeople go?",
+          "emotion": "tense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Then a thousand human voices whispered my name simultaneously from inside the spinning wind.",
           "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "Not a single drop of blood marks the victor, only the whisper of retreating wind.",
-          "emotion": "calm",
-          "speaker": "narrator"
-        },
-        {
-          "text": "You fought well.",
-          "emotion": "calm",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "Now listen to the storm you ignored.",
-          "emotion": "whisper",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "As the champion falls, the stadium roof shatters, welcoming the real sky above.",
+          "text": "The wind doesn't just mimic us to get inside.",
           "emotion": "intense",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "It collects every soul it catches, and now it wants to wear mine.",
+          "emotion": "whisper",
           "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Clearing smoke revealing the massive champion collapsing onto the canvas",
-        "Close up of the champion's shocked face staring at his trembling hands",
-        "Medium shot of the protagonist lowering his arms with a steady breath",
-        "Close up of amber eyes looking upward toward the arena ceiling",
-        "A crack forming across the heavy concrete dome of the underground arena",
-        "Sunlight piercing through the shattered roof for the first time in years",
-        "The crowd standing up in stunned silence watching the light pour in",
-        "The protagonist walking calmly toward the newly opened exit",
-        "Wide shot of the lone fighter stepping out into the open world"
+        "Kaito running out the front door into a violent, raging cyclone storm.",
+        "Wide shot of a suburban street with every front door blown wide open.",
+        "Dark, ominous clouds swirling in the night sky above the empty houses.",
+        "Kaito standing in the middle of the street, looking around in utter despair.",
+        "Close up of Kaito's eyes reflecting dozens of glowing figures in the wind.",
+        "Swirling tornadoes carrying faint, glowing human silhouettes inside the funnel.",
+        "The wind forming spectral mouths whispering all around Kaito.",
+        "Kaito dropping to his knees as the roaring wind closes in on him from all sides.",
+        "A final black screen with a single wailing voice echoing into silence."
       ],
-      "cliffhanger_or_payoff": "The underground fights are over, because the outside world has finally broken in."
+      "cliffhanger_or_payoff": "The wind consumes the street, leaving only a locked house and an empty attic behind."
     }
   ],
   "part_outlines": [
-    "The colossal fist strikes dead center, but the impact creates a sound like howling wind.",
-    "The giant stumbles back, tasting blood as the air itself turns against him.",
-    "The silence in the arena is absolute before the final catastrophic impact echoes out.",
-    "The underground fights are over, because the outside world has finally broken in."
+    "The heavy attic hatch starts lifting on its own while the storm rages outside.",
+    "A figure resembling his late mother steps down onto the second-floor landing.",
+    "The front door flies open to reveal the entire neighborhood is completely empty.",
+    "The wind consumes the street, leaving only a locked house and an empty attic behind."
   ],
-  "last_cliffhanger": "The underground fights are over, because the outside world has finally broken in.",
+  "last_cliffhanger": "The heavy attic hatch starts lifting on its own while the storm rages outside.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "x2C3uV1a2Lk",
-      "url": "https://youtube.com/watch?v=x2C3uV1a2Lk",
-      "title": "Unbreakable Champion vs The Underdog Street Fighter (Part 1/4)"
-    },
-    {
-      "part": 2,
-      "video_id": "gkk2bLIapn8",
-      "url": "https://youtube.com/watch?v=gkk2bLIapn8",
-      "title": "Channeling the Hundred Gales (Part 2/4)"
-    },
-    {
-      "part": 3,
-      "video_id": "0n-h5pHQp04",
-      "url": "https://youtube.com/watch?v=0n-h5pHQp04",
-      "title": "Breaking the Iron Defense (Part 3/4)"
-    },
-    {
-      "part": 4,
-      "video_id": "ZMEH5AeXr-Y",
-      "url": "https://youtube.com/watch?v=ZMEH5AeXr-Y",
-      "title": "The Final Gale Strike (Part 4/4)"
+      "video_id": "u0qfXK00Ezo",
+      "url": "https://youtube.com/watch?v=u0qfXK00Ezo",
+      "title": "The Broadcast Warning of the Wind Mimic (Part 1/4)"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 788,
-    "output_tokens": 2074,
-    "total_tokens": 2862
+    "prompt_tokens": 817,
+    "output_tokens": 2551,
+    "total_tokens": 3368
   }
 }
