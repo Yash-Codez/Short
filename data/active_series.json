@@ -4,7 +4,7 @@
   "genre": "a supernatural mystery set in a quiet town with a strict hidden rule",
   "character_sheet": "A young man named Kaito with messy dark hair, wide expressive anime eyes, wearing a simple blue hoodie and dark trousers.",
   "total_parts": 4,
-  "completed_parts": 2,
+  "completed_parts": 3,
   "parts": [
     {
       "part_number": 1,
@@ -269,7 +269,7 @@
     "The front door flies open to reveal the entire neighborhood is completely empty.",
     "The wind consumes the street, leaving only a locked house and an empty attic behind."
   ],
-  "last_cliffhanger": "A figure resembling his late mother steps down onto the second-floor landing.",
+  "last_cliffhanger": "The front door flies open to reveal the entire neighborhood is completely empty.",
   "uploads": [
     {
       "part": 1,
@@ -282,6 +282,12 @@
       "video_id": "5WGpSZ9c4tM",
       "url": "https://youtube.com/watch?v=5WGpSZ9c4tM",
       "title": "The Voice From Above the Ceiling (Part 2/4)"
+    },
+    {
+      "part": 3,
+      "video_id": "bs4KUeFIVyA",
+      "url": "https://youtube.com/watch?v=bs4KUeFIVyA",
+      "title": "The Face Behind the Mother's Mask (Part 3/4)"
     }
   ],
   "saga_tokens": {
