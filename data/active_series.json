@@ -4,7 +4,7 @@
   "genre": "a psychological thriller about a time loop or doppelganger dilemma",
   "character_sheet": "Kenji, a lean street fighter in ragged blue street wraps and a dark trench coat, with intense amber eyes and short raven hair. The antagonist, Jax, is a towering immortal arena champion with silver armor and a cold, glowing visor. Visual style is high-contrast manga, dramatic ink lines, dynamic framing.",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -257,13 +257,19 @@
     "Kenji steps straight into the roaring core of the enemy hurricane, locking his hands onto the storm's heart.",
     "The undefeated champion dissolves into a harmless morning breeze, leaving Kenji standing alone as the new legend of the arena."
   ],
-  "last_cliffhanger": "As Kenji unleashes his first gale strike, the indestructible visor on the champion begins to crack.",
+  "last_cliffhanger": "With a deafening shriek of metal, the champion's chest plate shatters entirely, revealing a terrifying truth.",
   "uploads": [
     {
       "part": 1,
       "video_id": "6oQXZhK8w4Q",
       "url": "https://youtube.com/watch?v=6oQXZhK8w4Q",
       "title": "The Immortal Arena Champion Stands Untouched (Part 1/4)"
+    },
+    {
+      "part": 2,
+      "video_id": "Fza3-tZO5bE",
+      "url": "https://youtube.com/watch?v=Fza3-tZO5bE",
+      "title": "Cracking the Immortal Armor (Part 2/4)"
     }
   ],
   "saga_tokens": {
