@@ -124,7 +124,7 @@ def main() -> None:
     u = sub.add_parser("upload")
     u.add_argument("--build-dir", required=True)
     u.add_argument("--script-json", default="work/hermes/latest_script.json")
-    u.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
+    u.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
 
     args = parser.parse_args()
     if args.cmd == "stats":

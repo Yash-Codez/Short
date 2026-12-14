@@ -169,4 +169,4 @@ CAPTION_WORDS_PER_CHUNK = 1       # word-by-word captions
 
 # --- YouTube -------------------------------------------------------------
 YT_CATEGORY_ID = "24"     # "Entertainment" — see videoCategories.list for others
-YT_PRIVACY_STATUS = "private"
+YT_PRIVACY_STATUS = "public"
