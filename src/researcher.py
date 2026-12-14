@@ -43,11 +43,12 @@ YT_SHORTS_QUERIES = [
 NOISE_KEYWORDS = ("tv serial", "full episode", "episode ", "live stream", "reaction mashup", "trailer")
 
 
-def _extract_yt_short_ids(query: str, sp: str, limit: int = 5) -> List[str]:
-    """Extracts video IDs from YouTube search results, prioritizing shortsLockupViewModel."""
+def _extract_yt_short_cards(query: str, sp: str, limit: int = 5) -> List[dict]:
+    """Extracts Short IDs + fallback card metadata from YouTube search results."""
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9",
+        "Cookie": "CONSENT=YES+cb; SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiA_LyaBg",
     }
     url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp={sp}"
     r = requests.get(url, headers=headers, timeout=15)
@@ -58,26 +59,29 @@ def _extract_yt_short_ids(query: str, sp: str, limit: int = 5) -> List[str]:
         return []
     data = json.loads(m.group(1))
 
-    ids: List[str] = []
+    cards: List[dict] = []
     seen = set()
 
     def walk(obj):
-        if len(ids) >= limit:
+        if len(cards) >= limit:
             return
         if isinstance(obj, dict):
             if "shortsLockupViewModel" in obj:
                 s = obj["shortsLockupViewModel"]
                 vid = s.get("onTap", {}).get("innertubeCommand", {}).get("reelWatchEndpoint", {}).get("videoId", "")
+                acc = s.get("accessibilityText", "")
                 if vid and vid not in seen:
                     seen.add(vid)
-                    ids.append(vid)
+                    cards.append({"video_id": vid, "title": acc.split(",")[0][:110], "views_text": acc})
             elif "videoRenderer" in obj:
                 v = obj["videoRenderer"]
                 vid = v.get("videoId", "")
-                title = "".join(x.get("text", "") for x in v.get("title", {}).get("runs", [])).lower()
-                if vid and vid not in seen and not any(k in title for k in NOISE_KEYWORDS):
+                title = "".join(x.get("text", "") for x in v.get("title", {}).get("runs", []))
+                ch = "".join(x.get("text", "") for x in v.get("ownerText", {}).get("runs", []))
+                vw = v.get("viewCountText", {}).get("simpleText", "") or v.get("shortViewCountText", {}).get("simpleText", "")
+                if vid and vid not in seen and not any(k in title.lower() for k in NOISE_KEYWORDS):
                     seen.add(vid)
-                    ids.append(vid)
+                    cards.append({"video_id": vid, "title": title[:110], "channel": ch, "views_text": vw})
             for val in obj.values():
                 walk(val)
         elif isinstance(obj, list):
@@ -85,7 +89,7 @@ def _extract_yt_short_ids(query: str, sp: str, limit: int = 5) -> List[str]:
                 walk(val)
 
     walk(data)
-    return ids[:limit]
+    return cards[:limit]
 
 
 def _fetch_short_details_and_transcript(vid: str) -> Optional[dict]:
@@ -156,12 +160,26 @@ def scrape_yt_benchmarks() -> List[dict]:
 
     for niche, query, sp in YT_SHORTS_QUERIES:
         try:
-            vids = _extract_yt_short_ids(query, sp, limit=4)
-            for vid in vids:
+            cards = _extract_yt_short_cards(query, sp, limit=4)
+            for card in cards:
+                vid = card["video_id"]
                 if vid in seen_vids:
                     continue
                 seen_vids.add(vid)
                 info = _fetch_short_details_and_transcript(vid)
+                if not info and card.get("title"):
+                    # Fallback for datacenter IPs where player API returns LOGIN_REQUIRED
+                    info = {
+                        "video_id": vid,
+                        "channel": card.get("channel") or f"YouTube Shorts ({niche})",
+                        "title": card["title"],
+                        "views": 0,
+                        "views_formatted": card.get("views_text", "")[:40],
+                        "duration_sec": 60,
+                        "url": f"https://youtube.com/shorts/{vid}",
+                        "opening_hook": "",
+                        "transcript_excerpt": "",
+                    }
                 if info:
                     info["niche"] = niche
                     info["niche_query"] = query

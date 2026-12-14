@@ -14,7 +14,7 @@ from typing import List, Optional
 
 from PIL import Image, ImageDraw
 
-from . import config
+from . import config, music
 
 XFADE_DUR = 0.35
 XFADE_TYPES = ["smoothleft", "wipeleft", "slideup", "fade", "smoothright"]
@@ -236,9 +236,14 @@ def _build_sound_design_audio(
     enable_mastering: bool,
     enable_sfx: bool,
 ) -> Path:
-    """Applies broadcast voice mastering and mixes dark ambient drone,
-    beat-synced transition whooshes, and sub-bass impact hits."""
-    if not enable_mastering and not enable_sfx:
+    """Applies broadcast voice mastering and mixes storyline-synced weekly music
+    (with automatic voice sidechain ducking), dark ambient bed, beat-synced
+    transition whooshes, and sub-bass impact hits."""
+    bgm = music.get_storyline_music(beat_meta) if config.ENABLE_STORYLINE_MUSIC else None
+    if bgm:
+        print(f"[music] Synced '{bgm['title']}' ({bgm['mood']}, {bgm['week']})")
+
+    if not enable_mastering and not enable_sfx and not bgm:
         return voice_path
 
     voice_chain = (
@@ -249,7 +254,7 @@ def _build_sound_design_audio(
         else "[0:a]anull[voice]"
     )
 
-    if not enable_sfx:
+    if not enable_sfx and not bgm:
         _run([
             "ffmpeg", "-y", "-i", str(voice_path),
             "-filter_complex", voice_chain,
@@ -260,53 +265,73 @@ def _build_sound_design_audio(
         return out_audio_path
 
     dur_str = f"{duration + 0.6:.2f}"
-    filters = [
-        voice_chain,
-        f"anoisesrc=color=brown:duration={dur_str}:amplitude=0.06,lowpass=f=240,volume=0.35[drone_n]",
-        f"sine=frequency=55:duration={dur_str},volume=0.035[drone_s]",
-        "[drone_n][drone_s]amix=inputs=2:normalize=0,afade=t=in:d=0.6,afade=t=out:st="
-        f"{max(0.1, duration - 0.5):.2f}:d=0.6[bed]",
-    ]
+    fade_out_st = max(0.1, duration - 0.6)
+    filters = [voice_chain]
+    mix_labels = []
 
-    mix_labels = ["[voice]", "[bed]"]
-    for k, cut_sec in enumerate(cut_timestamps, start=1):
-        cut_ms = max(0, int((cut_sec - 0.12) * 1000))
-        lbl = f"sfx{k}"
+    if bgm:
+        filters.append("[voice]asplit=2[v_mix][v_sc]")
         filters.append(
-            f"anoisesrc=color=pink:duration=0.32:amplitude=0.18,"
-            f"bandpass=f=750:width_type=h:w=550,"
-            f"afade=t=in:d=0.10,afade=t=out:st=0.12:d=0.20,"
-            f"adelay={cut_ms}|{cut_ms}[{lbl}]"
+            f"[1:a]atrim=duration={dur_str},asetpts=PTS-STARTPTS,"
+            f"volume=0.22,afade=t=in:d=0.5,afade=t=out:st={fade_out_st:.2f}:d=0.7[bgm_raw]"
         )
-        mix_labels.append(f"[{lbl}]")
+        filters.append(
+            "[bgm_raw][v_sc]sidechaincompress=threshold=0.025:ratio=6:attack=40:release=280[bgm_ducked]"
+        )
+        mix_labels.extend(["[v_mix]", "[bgm_ducked]"])
+    else:
+        mix_labels.append("[voice]")
 
-    # Add sub-bass impact hits on shock or Sheru boss drop beats
-    if beat_meta:
-        hit_idx = 0
-        for b in beat_meta:
-            b_start = float(b.get("start", 0.0))
-            if b_start > 0.25 and (b.get("emotion") == "shock" or b.get("speaker") == "sheru"):
-                hit_idx += 1
-                hit_ms = int(b_start * 1000)
-                hlbl = f"hit{hit_idx}"
-                filters.append(
-                    f"sine=frequency=58:duration=0.45,"
-                    f"afade=t=out:st=0.05:d=0.40,volume=0.35,"
-                    f"adelay={hit_ms}|{hit_ms}[{hlbl}]"
-                )
-                mix_labels.append(f"[{hlbl}]")
+    if enable_sfx:
+        bed_vol = "0.14" if bgm else "0.35"
+        filters.extend([
+            f"anoisesrc=color=brown:duration={dur_str}:amplitude=0.06,lowpass=f=240,volume={bed_vol}[drone_n]",
+            f"sine=frequency=55:duration={dur_str},volume=0.03[drone_s]",
+            f"[drone_n][drone_s]amix=inputs=2:normalize=0,afade=t=in:d=0.6,afade=t=out:st={max(0.1, duration - 0.5):.2f}:d=0.6[bed]",
+        ])
+        mix_labels.append("[bed]")
+
+        for k, cut_sec in enumerate(cut_timestamps, start=1):
+            cut_ms = max(0, int((cut_sec - 0.12) * 1000))
+            lbl = f"sfx{k}"
+            filters.append(
+                f"anoisesrc=color=pink:duration=0.32:amplitude=0.18,"
+                f"bandpass=f=750:width_type=h:w=550,"
+                f"afade=t=in:d=0.10,afade=t=out:st=0.12:d=0.20,"
+                f"adelay={cut_ms}|{cut_ms}[{lbl}]"
+            )
+            mix_labels.append(f"[{lbl}]")
+
+        # Add sub-bass impact hits on shock or Sheru boss drop beats
+        if beat_meta:
+            hit_idx = 0
+            for b in beat_meta:
+                b_start = float(b.get("start", 0.0))
+                if b_start > 0.25 and (b.get("emotion") == "shock" or b.get("speaker") == "sheru"):
+                    hit_idx += 1
+                    hit_ms = int(b_start * 1000)
+                    hlbl = f"hit{hit_idx}"
+                    filters.append(
+                        f"sine=frequency=58:duration=0.45,"
+                        f"afade=t=out:st=0.05:d=0.40,volume=0.35,"
+                        f"adelay={hit_ms}|{hit_ms}[{hlbl}]"
+                    )
+                    mix_labels.append(f"[{hlbl}]")
 
     filters.append(
         f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[mix]"
     )
 
-    _run([
-        "ffmpeg", "-y", "-i", str(voice_path),
+    cmd = ["ffmpeg", "-y", "-i", str(voice_path)]
+    if bgm:
+        cmd.extend(["-stream_loop", "-1", "-i", str(bgm["path"])])
+    cmd.extend([
         "-filter_complex", ";".join(filters),
         "-map", "[mix]",
         "-c:a", "aac", "-b:a", "192k",
         str(out_audio_path),
     ])
+    _run(cmd)
     return out_audio_path
 
 

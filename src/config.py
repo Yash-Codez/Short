@@ -145,6 +145,7 @@ TTS_RATE = "+8%"                        # slightly faster reads better on Shorts
 ENABLE_VOICE_EMOTIONS = True
 ENABLE_DIALOGUE_VOICES = True
 ENABLE_SFX_AMBIENCE = True
+ENABLE_STORYLINE_MUSIC = True
 ENABLE_VOICE_MASTERING = True
 
 DIALOGUE_VOICE_MAP = {
