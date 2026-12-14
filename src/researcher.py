@@ -1,11 +1,12 @@
 """
-Scrapes trending topics & viral storytelling hooks from free public feeds
-(Google Trends RSS + Reddit top story/anime feeds) and distills them via
-Gemini into original, high-retention Shorts premises stored in
-data/researched_topics.json so every video has fresh, non-repetitive context.
+Scrapes REAL viral YouTube Shorts (titles, view counts, durations, and spoken
+transcripts/opening hooks) + YouTube Autocomplete + niche Reddit story feeds,
+and distills them via Gemini into original, high-retention Shorts premises in
+data/researched_topics.json + data/competitor_benchmarks.json.
 
 Run: python -m src.researcher
 """
+import html
 import json
 import random
 import re
@@ -24,85 +25,175 @@ from . import config
 REDDIT_FEEDS = [
     "https://www.reddit.com/r/WritingPrompts/top.json?t=day&limit=8",
     "https://www.reddit.com/r/nosleep/top.json?t=week&limit=6",
-    "https://www.reddit.com/r/anime/top.json?t=day&limit=6",
-    "https://www.reddit.com/r/manga/top.json?t=day&limit=6",
+    "https://www.reddit.com/r/manga/top.json?t=week&limit=6",
 ]
 
-TRENDS_RSS_FEEDS = [
-    "https://trends.google.com/trending/rss?geo=IN",
-    "https://trends.google.com/trending/rss?geo=US",
+# (niche_bucket, search_query, sp_filter)
+# EgIYAQ%3D%3D = Short (<4 min), EgQIAxgB = This week, EgQIBBgB = This month
+YT_SHORTS_QUERIES = [
+    ("Dark Manga", "manga recap #shorts", "EgIYAQ%3D%3D"),
+    ("Dark Manga", "dark manga story #shorts", "EgIYAQ%3D%3D"),
+    ("Dark Manga", "manhwa story explained #shorts", "EgQIAxgB"),
+    ("Sheru Bhai", "sheru bhai #shorts", "EgIYAQ%3D%3D"),
+    ("Sheru Bhai", "ai animal story hindi #shorts", "EgIYAQ%3D%3D"),
+    ("Untold Warrior", "anime what if #shorts", "EgIYAQ%3D%3D"),
+    ("Untold Warrior", "untold warrior story #shorts", "EgIYAQ%3D%3D"),
 ]
 
-YT_BENCHMARK_QUERIES = [
-    "manga story shorts",
-    "sheru bhai shorts",
-    "dark fantasy anime story explained",
-]
+NOISE_KEYWORDS = ("tv serial", "full episode", "episode ", "live stream", "reaction mashup", "trailer")
+
+
+def _extract_yt_short_ids(query: str, sp: str, limit: int = 5) -> List[str]:
+    """Extracts video IDs from YouTube search results, prioritizing shortsLockupViewModel."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp={sp}"
+    r = requests.get(url, headers=headers, timeout=15)
+    if r.status_code != 200:
+        return []
+    m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
+    if not m:
+        return []
+    data = json.loads(m.group(1))
+
+    ids: List[str] = []
+    seen = set()
+
+    def walk(obj):
+        if len(ids) >= limit:
+            return
+        if isinstance(obj, dict):
+            if "shortsLockupViewModel" in obj:
+                s = obj["shortsLockupViewModel"]
+                vid = s.get("onTap", {}).get("innertubeCommand", {}).get("reelWatchEndpoint", {}).get("videoId", "")
+                if vid and vid not in seen:
+                    seen.add(vid)
+                    ids.append(vid)
+            elif "videoRenderer" in obj:
+                v = obj["videoRenderer"]
+                vid = v.get("videoId", "")
+                title = "".join(x.get("text", "") for x in v.get("title", {}).get("runs", [])).lower()
+                if vid and vid not in seen and not any(k in title for k in NOISE_KEYWORDS):
+                    seen.add(vid)
+                    ids.append(vid)
+            for val in obj.values():
+                walk(val)
+        elif isinstance(obj, list):
+            for val in obj:
+                walk(val)
+
+    walk(data)
+    return ids[:limit]
+
+
+def _fetch_short_details_and_transcript(vid: str) -> Optional[dict]:
+    """Uses YouTube innertube ANDROID player API to fetch exact views, duration,
+    channel, and spoken transcript/opening hook for a Short (zero API key)."""
+    try:
+        r = requests.post(
+            "https://www.youtube.com/youtubei/v1/player",
+            json={
+                "context": {"client": {"clientName": "ANDROID", "clientVersion": "20.10.38"}},
+                "videoId": vid,
+            },
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return None
+        d = r.json()
+        vd = d.get("videoDetails", {})
+        title = vd.get("title", "").strip()
+        channel = vd.get("author", "").strip()
+        views = int(vd.get("viewCount", 0) or 0)
+        duration = int(vd.get("lengthSeconds", 0) or 0)
+
+        if not title or not channel:
+            return None
+        if duration > 150 or any(k in title.lower() for k in NOISE_KEYWORDS):
+            return None
+
+        transcript = ""
+        opening_hook = ""
+        caps = d.get("captions", {}).get("playerCaptionsTracklistRenderer", {}).get("captionTracks", [])
+        if caps:
+            track = next((c for c in caps if c.get("languageCode") in ("en", "hi")), caps[0])
+            cr = requests.get(track["baseUrl"], timeout=10)
+            if cr.status_code == 200 and cr.text.strip():
+                try:
+                    root = ET.fromstring(cr.text)
+                    lines = [
+                        html.unescape("".join(el.itertext())).strip()
+                        for el in (root.findall(".//text") + root.findall(".//p"))
+                    ]
+                    transcript = re.sub(r"\s+", " ", " ".join(x for x in lines if x)).strip()
+                    words = transcript.split()
+                    opening_hook = " ".join(words[:22])
+                except ET.ParseError:
+                    pass
+
+        return {
+            "video_id": vid,
+            "channel": channel,
+            "title": title[:110],
+            "views": views,
+            "views_formatted": f"{views:,} views",
+            "duration_sec": duration,
+            "url": f"https://youtube.com/shorts/{vid}",
+            "opening_hook": opening_hook,
+            "transcript_excerpt": transcript[:550],
+        }
+    except Exception:
+        return None
 
 
 def scrape_yt_benchmarks() -> List[dict]:
-    """Scrapes real YouTube search results (channel, title, view count) for our
-    niches from public ytInitialData so Hermes cites real data & channels."""
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    """Scrapes real YouTube Shorts (channel, views, duration, opening hook & transcript)
+    for our 3 niches so Hermes learns from actual viral Shorts scripts."""
     results: List[dict] = []
+    seen_vids = set()
 
-    for query in YT_BENCHMARK_QUERIES:
+    for niche, query, sp in YT_SHORTS_QUERIES:
         try:
-            url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp=CAMSAhAB"
-            r = requests.get(url, headers=headers, timeout=15)
-            if r.status_code != 200:
-                continue
-            m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
-            if not m:
-                continue
-            data = json.loads(m.group(1))
-            contents = (
-                data.get("contents", {})
-                .get("twoColumnSearchResultsRenderer", {})
-                .get("primaryContents", {})
-                .get("sectionListRenderer", {})
-                .get("contents", [{}])[0]
-                .get("itemSectionRenderer", {})
-                .get("contents", [])
-            )
-            count = 0
-            for item in contents:
-                v = item.get("videoRenderer")
-                if not v:
+            vids = _extract_yt_short_ids(query, sp, limit=4)
+            for vid in vids:
+                if vid in seen_vids:
                     continue
-                title = "".join(r.get("text", "") for r in v.get("title", {}).get("runs", []))
-                channel = "".join(r.get("text", "") for r in v.get("ownerText", {}).get("runs", []))
-                views = v.get("viewCountText", {}).get("simpleText", "") or v.get("shortViewCountText", {}).get("simpleText", "")
-                vid = v.get("videoId", "")
-                if title and channel:
-                    results.append({
-                        "niche_query": query,
-                        "channel": channel,
-                        "title": title[:110],
-                        "views": views,
-                        "url": f"https://youtube.com/watch?v={vid}" if vid else "",
-                    })
-                    count += 1
-                if count >= 4:
-                    break
+                seen_vids.add(vid)
+                info = _fetch_short_details_and_transcript(vid)
+                if info:
+                    info["niche"] = niche
+                    info["niche_query"] = query
+                    results.append(info)
         except Exception:
             continue
+
+    # Rank highest-view real Shorts first, keeping entries with transcripts visible
+    results.sort(key=lambda x: (1 if x.get("transcript_excerpt") else 0, x.get("views", 0)), reverse=True)
 
     if results:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         config.COMPETITOR_BENCHMARKS_FILE.write_text(
-            json.dumps({"scraped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "benchmarks": results}, indent=2),
+            json.dumps(
+                {
+                    "scraped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "benchmarks": results[:18],
+                },
+                indent=2,
+            ),
             encoding="utf-8",
         )
-    return results
+    return results[:18]
 
 
 class ResearchedIdea(BaseModel):
     label: str = Field(description="2-4 word catchy topic label for the Knowledge Graph")
     niche: str = Field(description="One of: Dark Manga, Sheru Bhai, Untold Warrior")
-    premise: str = Field(description="1-2 sentence original Shorts story premise inspired by crawled trends & competitor data")
+    premise: str = Field(description="1-2 sentence original Shorts story premise inspired by real viral Shorts hooks & story signals")
+    opening_line: str = Field(description="Punchy <15 word cold-open hook line modeled on top scraped Shorts transcripts")
     hook_style: str = Field(description="One of: forbidden_rule, paradox, countdown, betrayal, cold_open")
-    trend_source: str = Field(description="Real reference channel/view fact or crawled trend signal supporting this idea")
+    trend_source: str = Field(description="Exact real competitor Short channel + view count or Reddit/YT signal supporting this idea")
     score: int = Field(description="Viral potential score 1-100 based on competitor views & hook strength")
 
 
@@ -114,17 +205,6 @@ def _fetch_raw_trends() -> List[str]:
     headers = {"User-Agent": "ShortResearcher/1.0 (educational automation)"}
     headlines: List[str] = []
 
-    for url in TRENDS_RSS_FEEDS:
-        try:
-            r = requests.get(url, headers=headers, timeout=10)
-            if r.status_code == 200:
-                root = ET.fromstring(r.text)
-                for item in root.findall(".//item/title")[:8]:
-                    if item.text:
-                        headlines.append(f"[Trend] {item.text.strip()}")
-        except Exception:
-            pass
-
     for url in REDDIT_FEEDS:
         try:
             r = requests.get(url, headers=headers, timeout=10)
@@ -133,7 +213,7 @@ def _fetch_raw_trends() -> List[str]:
                 for c in children[:6]:
                     title = c.get("data", {}).get("title", "").strip()
                     if title:
-                        headlines.append(f"[StoryTrend] {title[:140]}")
+                        headlines.append(f"[Reddit StoryTrend] {title[:150]}")
         except Exception:
             pass
 
@@ -175,7 +255,7 @@ def pick_random_topic(mark_used: bool = True) -> Optional[dict]:
 
 def _fetch_autocomplete_clusters() -> List[str]:
     """Queries Google/YouTube suggest API for real viewer search sub-questions."""
-    seeds = ["manga story", "sheru bhai", "anime what if", "scary short story"]
+    seeds = ["manga story", "sheru bhai", "anime what if", "manhwa recap"]
     clusters: List[str] = []
     for q in seeds:
         try:
@@ -208,7 +288,6 @@ def build_knowledge_graph(ideas: List[dict], benchmarks: List[dict]) -> dict:
         nodes.append({"id": meta["id"], "label": name, "kind": "hub", "x": meta["x"], "y": meta["y"]})
         edges.append({"from": "root", "to": meta["id"]})
 
-    # Add top competitor channel nodes
     seen_ch = set()
     ch_coords = [(10, 14), (34, 12), (66, 12), (90, 14)]
     ch_idx = 0
@@ -219,12 +298,13 @@ def build_knowledge_graph(ideas: List[dict], benchmarks: List[dict]) -> dict:
         seen_ch.add(ch)
         cx, cy = ch_coords[ch_idx]
         nid = f"ch_{ch_idx}"
-        nodes.append({"id": nid, "label": f"{ch[:18]} ({b.get('views','')})", "kind": "channel", "x": cx, "y": cy})
-        hub_id = "hub_sheru" if "sheru" in b.get("niche_query", "").lower() else "hub_manga"
+        vw = b.get("views_formatted") or str(b.get("views", ""))
+        nodes.append({"id": nid, "label": f"{ch[:18]} ({vw})", "kind": "channel", "x": cx, "y": cy})
+        niche = b.get("niche", "Dark Manga")
+        hub_id = niche_hubs.get(niche, niche_hubs["Dark Manga"])["id"]
         edges.append({"from": hub_id, "to": nid})
         ch_idx += 1
 
-    # Add researched topic idea nodes clustered around their niche hub
     offsets = [(-12, 16), (12, 16), (-14, -14), (14, -14), (0, 22)]
     hub_counts = {"hub_manga": 0, "hub_sheru": 0, "hub_warrior": 0}
     for i, it in enumerate(ideas[:10]):
@@ -258,30 +338,40 @@ def run_research() -> List[dict]:
     benchmarks = scrape_yt_benchmarks()
     raw = _fetch_raw_trends()
     yt_queries = _fetch_autocomplete_clusters()
-    bench_lines = [f"[YT Benchmark] {b['channel']} ({b['views']}): {b['title']}" for b in benchmarks[:8]]
-    raw_text = "\n".join((bench_lines + yt_queries + raw)[:32]) if (bench_lines or yt_queries or raw) else "General viral dark fantasy, betrayal, and survival twists."
+
+    bench_lines = []
+    for b in benchmarks[:10]:
+        line = f"[Real YT Short | {b['niche']}] {b['channel']} ({b['views_formatted']}, {b['duration_sec']}s): {b['title']}"
+        if b.get("opening_hook"):
+            line += f"\n  Opening Hook: \"{b['opening_hook']}\""
+        if b.get("transcript_excerpt"):
+            line += f"\n  Script Excerpt: \"{b['transcript_excerpt'][:260]}\""
+        bench_lines.append(line)
+
+    raw_text = "\n".join((bench_lines + yt_queries + raw)[:36]) if (bench_lines or yt_queries or raw) else "General viral dark fantasy, betrayal, and survival twists."
 
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set")
 
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     prompt = (
-        "You are the lead viral researcher for a YouTube Shorts channel targeting "
-        "India + Global Gen-Z / young-adult anime & storytelling audiences.\n"
+        "You are the lead viral YouTube Shorts researcher & script strategist.\n"
         "CHANNEL NICHES (strictly align every idea to one of these 3 niches):\n"
-        "1. Original Dark-Fantasy / Psychological-Thriller Manga Stories (high-stakes twists, curses, time loops).\n"
-        "2. 'Sheru Bhai' Hinglish Alpha-Boss Reels (anthropomorphic lion mafia boss, street-cinema respect/payback).\n"
-        "3. Untold Warrior / Mythic Anime Action Duels (underdog training, god-slaying clashes).\n\n"
-        "Using these live scraped trends and story signals as inspiration, invent 10-12 "
-        "100% ORIGINAL high-retention Shorts premises tailored to our channel's audience. "
-        "NEVER use copyrighted character names or copy Reddit stories verbatim.\n\n"
-        f"Live scraped signals:\n{raw_text}\n\n"
+        "1. Dark Manga (Original dark-fantasy / psychological-thriller manga stories, curses, betrayals, twists).\n"
+        "2. Sheru Bhai (Hinglish anthropomorphic lion mafia/street-comedy boss reels like ToonVerse AI).\n"
+        "3. Untold Warrior (Mythic anime action duels, underdog training, god-slaying clashes).\n\n"
+        "Study the REAL viral YouTube Shorts transcripts & opening hooks below. Notice how winning Shorts:\n"
+        "- Open in-media-res with immediate conflict, dialogue, or a shocking reversal in <12 words.\n"
+        "- Never start with slow exposition ('In a world where...' or 'Once upon a time...').\n"
+        "Invent 10-12 100% ORIGINAL high-retention Shorts premises + cold-open hook lines inspired by these live signals.\n"
+        "NEVER use copyrighted character names or copy stories verbatim.\n\n"
+        f"Live scraped Shorts transcripts & niche signals:\n{raw_text}\n\n"
         "Return JSON matching ResearchBatch."
     )
     gen_config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=ResearchBatch,
-        temperature=1.1,
+        temperature=1.0,
     )
 
     resp = None
@@ -305,11 +395,11 @@ def run_research() -> List[dict]:
             added += 1
     save_researched_topics(existing[:60])
     build_knowledge_graph(existing[:60], benchmarks)
-    print(f"[researcher] Added {added} new ideas (total {len(existing[:60])}) + Knowledge Graph in {config.DATA_DIR}")
+    print(f"[researcher] Scraped {len(benchmarks)} real Shorts, added {added} new ideas (total {len(existing[:60])}) + Knowledge Graph")
     return existing[:60]
 
 
 if __name__ == "__main__":
     ideas = run_research()
     for it in ideas[:5]:
-        print("-", it["label"], "->", it["premise"])
+        print("-", it["label"], "|", it.get("opening_line", ""), "->", it["premise"])
