@@ -1,14 +1,16 @@
 """
-Weekly-rotating 12-track royalty-free (CC-BY 4.0) background music engine
-that selects and caches music synced to the storyline's dominant emotion/niche.
+Weekly-rotating 12-track royalty-free (CC-BY 4.0) anime & Japanese-inspired
+background music engine synced to the storyline's dominant emotion/niche.
 
-- Pool of 12 verified Incompetech tracks across 3 storyline moods (4 per mood).
-- Rotates weekly by ISO calendar week so the channel's sound stays fresh.
-- Rotates within the week across consecutive Shorts to avoid back-to-back repeats.
+- 12 verified Incompetech tracks across 4 anime moods (3 per mood):
+  1. anime_lore: Japanese shakuhachi, koto & East Asian cinematic (Dark Manga / Mystery)
+  2. anime_battle: High-energy shonen boss & action (Untold Warrior / Intense Clash)
+  3. anime_dark_thriller: Psychological suspense, cyberpunk & tragic flashback
+  4. anime_swagger_trap: Modern guzheng trap, street bass & fast boss drops (Sheru Bhai)
+- Rotates weekly by ISO calendar week and avoids back-to-back repeats.
 """
 import datetime
 import json
-import re
 from pathlib import Path
 from typing import List, Optional
 
@@ -17,80 +19,81 @@ import requests
 from . import config
 
 MUSIC_POOL = [
-    # --- Dark Mystery / Psychological Thriller (Dark Manga) ---
+    # --- Anime Lore / Japanese Shakuhachi & Koto (Mystery / Whisper) ---
     {
-        "slug": "oppressive_gloom",
-        "title": "Oppressive Gloom",
-        "mood": "dark_mystery",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Oppressive%20Gloom.mp3",
+        "slug": "ishikari_lore",
+        "title": "Ishikari Lore",
+        "mood": "anime_lore",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ishikari%20Lore.mp3",
     },
     {
-        "slug": "unseen_horrors",
-        "title": "Unseen Horrors",
-        "mood": "dark_mystery",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unseen%20Horrors.mp3",
+        "slug": "senbazuru",
+        "title": "Senbazuru",
+        "mood": "anime_lore",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Senbazuru.mp3",
     },
     {
-        "slug": "ghost_story",
-        "title": "Ghost Story",
-        "mood": "dark_mystery",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ghost%20Story.mp3",
+        "slug": "eastern_thought",
+        "title": "Eastern Thought",
+        "mood": "anime_lore",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eastern%20Thought.mp3",
+    },
+    # --- Anime Boss Battle / Shonen Climax (Intense / Shock) ---
+    {
+        "slug": "black_vortex",
+        "title": "Black Vortex",
+        "mood": "anime_battle",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black%20Vortex.mp3",
     },
     {
-        "slug": "the_descent",
-        "title": "The Descent",
-        "mood": "dark_mystery",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Descent.mp3",
+        "slug": "controlled_chaos",
+        "title": "Controlled Chaos",
+        "mood": "anime_battle",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Controlled%20Chaos.mp3",
     },
-    # --- Epic Action / Mythic Clash (Untold Warrior) ---
+    {
+        "slug": "heroic_age",
+        "title": "Heroic Age",
+        "mood": "anime_battle",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3",
+    },
+    # --- Anime Dark Thriller / Cyberpunk / Emotional Flashback (Tense) ---
+    {
+        "slug": "the_escalation",
+        "title": "The Escalation",
+        "mood": "anime_dark_thriller",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Escalation.mp3",
+    },
+    {
+        "slug": "crypto",
+        "title": "Crypto",
+        "mood": "anime_dark_thriller",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3",
+    },
+    {
+        "slug": "mourning_song",
+        "title": "Mourning Song",
+        "mood": "anime_dark_thriller",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mourning%20Song.mp3",
+    },
+    # --- Trendy Anime Edit Trap / Guzheng Bass / Street Boss (Sheru Bhai) ---
+    {
+        "slug": "guzheng_city",
+        "title": "Guzheng City",
+        "mood": "anime_swagger_trap",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Guzheng%20City.mp3",
+    },
+    {
+        "slug": "district_four",
+        "title": "District Four",
+        "mood": "anime_swagger_trap",
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/District%20Four.mp3",
+    },
     {
         "slug": "volatile_reaction",
         "title": "Volatile Reaction",
-        "mood": "epic_action",
+        "mood": "anime_swagger_trap",
         "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
-    },
-    {
-        "slug": "clash_defiant",
-        "title": "Clash Defiant",
-        "mood": "epic_action",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clash%20Defiant.mp3",
-    },
-    {
-        "slug": "steel_and_seething",
-        "title": "Steel and Seething",
-        "mood": "epic_action",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Steel%20and%20Seething.mp3",
-    },
-    {
-        "slug": "crusade",
-        "title": "Crusade",
-        "mood": "epic_action",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crusade.mp3",
-    },
-    # --- Swagger / Boss Tension / Noir (Sheru Bhai & Crime) ---
-    {
-        "slug": "hitman",
-        "title": "Hitman",
-        "mood": "swagger_noir",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hitman.mp3",
-    },
-    {
-        "slug": "bent_and_broken",
-        "title": "Bent and Broken",
-        "mood": "swagger_noir",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bent%20and%20Broken.mp3",
-    },
-    {
-        "slug": "hiding_your_reality",
-        "title": "Hiding Your Reality",
-        "mood": "swagger_noir",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hiding%20Your%20Reality.mp3",
-    },
-    {
-        "slug": "investigations",
-        "title": "Investigations",
-        "mood": "swagger_noir",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3",
     },
 ]
 
@@ -101,22 +104,25 @@ def _iso_week_key() -> tuple[int, int]:
 
 
 def _detect_story_mood(beat_meta: Optional[List[dict]]) -> str:
-    """Infers the storyline's dominant musical mood from beat emotions & speakers."""
+    """Infers the storyline's dominant anime musical mood from beat emotions & speakers."""
     if not beat_meta:
-        return "dark_mystery"
+        return "anime_lore"
 
     speakers = [str(b.get("speaker", "")).lower() for b in beat_meta]
     emotions = [str(b.get("emotion", "")).lower() for b in beat_meta]
 
     if any(s in ("sheru", "opponent") for s in speakers):
-        return "swagger_noir"
+        return "anime_swagger_trap"
 
     intense_count = sum(1 for e in emotions if e in ("intense", "shock"))
-    mystery_count = sum(1 for e in emotions if e in ("whisper", "tense", "calm"))
+    tense_count = sum(1 for e in emotions if e == "tense")
+    lore_count = sum(1 for e in emotions if e in ("whisper", "calm"))
 
-    if intense_count >= max(2, mystery_count):
-        return "epic_action"
-    return "dark_mystery"
+    if intense_count >= max(2, tense_count, lore_count):
+        return "anime_battle"
+    if tense_count > lore_count:
+        return "anime_dark_thriller"
+    return "anime_lore"
 
 
 def _load_music_state() -> dict:
@@ -165,8 +171,7 @@ def _download_track(track: dict) -> Optional[Path]:
 
 
 def get_storyline_music(beat_meta: Optional[List[dict]] = None) -> Optional[dict]:
-    """Selects and caches a weekly-rotated track matching the storyline mood.
-    Returns dict with {path, title, mood, attribution, week} or None on failure."""
+    """Selects and caches a weekly-rotated anime track matching the storyline mood."""
     mood = _detect_story_mood(beat_meta)
     candidates = [t for t in MUSIC_POOL if t["mood"] == mood]
     if not candidates:
@@ -176,7 +181,6 @@ def get_storyline_music(beat_meta: Optional[List[dict]] = None) -> Optional[dict
     week_id = f"{year}-W{week:02d}"
     state = _load_music_state()
 
-    # Weekly rotation: shift base index every ISO week, and advance on each Short in the week
     if state.get("week") != week_id:
         uses_this_week = 0
     else:
