@@ -318,6 +318,27 @@
         <option value="3">3-word bursts</option>
       </select>
 
+      <label for="musicTrack">Storyline Anime Music (Weekly Pool)</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="musicTrack" style="flex:1;"></select>
+        <button type="button" id="btnToggleAddMusic" class="secondary" style="padding:8px 10px;font-size:12px;white-space:nowrap;">+ Add Music</button>
+      </div>
+      <div id="addMusicBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.03);">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input id="customMusicTitle" placeholder="Track title (e.g. Naruto Phonk)" />
+          <select id="customMusicMood">
+            <option value="anime_lore">Anime Lore / Mystery</option>
+            <option value="anime_battle">Anime Boss Battle</option>
+            <option value="anime_dark_thriller">Dark Thriller</option>
+            <option value="anime_swagger_trap">Swagger / Sheru Trap</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="customMusicSource" placeholder="Direct .mp3 URL or local file path (C:\...\song.mp3)" style="flex:1;" />
+          <button type="button" id="btnAddMusic" style="padding:6px 12px;font-size:12px;">Save</button>
+        </div>
+      </div>
+
       <div class="toggles">
         <label class="toggle"><input type="checkbox" id="useEmotions" checked /> Emotion Pacing</label>
         <label class="toggle"><input type="checkbox" id="useDialogue" checked /> Dialogue Voices</label>
@@ -442,11 +463,52 @@
         .map(v => `<option value="${v.id}" ${v.id === cfg.default_voice ? "selected" : ""}>${v.label}</option>`)
         .join("");
 
+      renderMusicTracks(cfg.music_tracks || []);
       renderActiveSeries(cfg.active_series);
       if (cfg.custom_gpu_url) $("customGpuUrl").value = cfg.custom_gpu_url;
       if (cfg.custom_gpu_token) $("customGpuToken").value = cfg.custom_gpu_token;
       loadResearchTopics();
     }
+
+    function renderMusicTracks(tracks, selectSlug) {
+      const sel = $("musicTrack");
+      const prev = selectSlug || sel.value || "auto";
+      sel.innerHTML = `<option value="auto">Auto (Weekly Synced Anime Pool)</option><option value="off">Off (Voice + SFX Only)</option>` +
+        tracks.map(t => `<option value="${t.slug}">${t.custom ? "[Custom] " : ""}${t.title} (${(t.mood || "").replaceAll("_", " ")})</option>`).join("");
+      sel.value = prev;
+    }
+
+    $("btnToggleAddMusic").onclick = () => {
+      const box = $("addMusicBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    $("btnAddMusic").onclick = async () => {
+      const title = $("customMusicTitle").value.trim();
+      const mood = $("customMusicMood").value;
+      const source = $("customMusicSource").value.trim();
+      if (!source) { setStatus("Paste a direct .mp3 URL or local file path first.", "err"); return; }
+      $("btnAddMusic").disabled = true;
+      setStatus("Adding custom music track...");
+      try {
+        const res = await fetch("/api/music/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, mood, source }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to add music");
+        renderMusicTracks(data.music_tracks || [], data.track.slug);
+        $("customMusicTitle").value = "";
+        $("customMusicSource").value = "";
+        $("addMusicBox").style.display = "none";
+        setStatus(`Added & selected "${data.track.title}"!`, "ok");
+      } catch (err) {
+        setStatus("Add music error: " + err.message, "err");
+      } finally {
+        $("btnAddMusic").disabled = false;
+      }
+    };
 
     let researchedList = [];
     let researchedGraph = { nodes: [], edges: [] };
@@ -720,6 +782,7 @@
             enable_sfx: $("enableSfx").checked,
             enable_mastering: $("enableMastering").checked,
             enable_pan: $("enablePan").checked,
+            music_track: $("musicTrack").value,
           }),
         });
         const data = await res.json();

@@ -11,6 +11,8 @@ background music engine synced to the storyline's dominant emotion/niche.
 """
 import datetime
 import json
+import re
+import shutil
 from pathlib import Path
 from typing import List, Optional
 
@@ -142,16 +144,91 @@ def _save_music_state(state: dict) -> None:
     )
 
 
+def _load_custom_tracks() -> List[dict]:
+    custom_file = config.DATA_DIR / "custom_music.json"
+    if not custom_file.exists():
+        return []
+    try:
+        data = json.loads(custom_file.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def list_available_tracks() -> List[dict]:
+    """Returns custom tracks + built-in 12 anime tracks for the Studio UI."""
+    custom = _load_custom_tracks()
+    return custom + MUSIC_POOL
+
+
+def add_custom_track(title: str, mood: str, source: str) -> dict:
+    """Adds a user-provided MP3/WAV/M4A from a URL or local file path."""
+    title = (title or "").strip() or "Custom Anime Track"
+    source = (source or "").strip().strip('"')
+    if not source:
+        raise ValueError("Provide a direct audio URL or local file path")
+
+    slug_base = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or "custom"
+    slug = f"custom_{slug_base}"
+    cache_dir = config.DATA_DIR / "music_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    if source.startswith(("http://", "https://")):
+        ext = Path(source.split("?")[0]).suffix.lower() or ".mp3"
+        if ext not in (".mp3", ".wav", ".m4a", ".ogg"):
+            ext = ".mp3"
+        dest = cache_dir / f"{slug}{ext}"
+        r = requests.get(source, headers={"User-Agent": "Mozilla/5.0"}, timeout=30, stream=True)
+        if r.status_code != 200:
+            raise RuntimeError(f"Failed to download audio ({r.status_code})")
+        with open(dest, "wb") as f:
+            for chunk in r.iter_content(chunk_size=65536):
+                if chunk:
+                    f.write(chunk)
+    else:
+        src_path = Path(source)
+        if not src_path.is_file():
+            raise FileNotFoundError(f"Audio file not found: {source}")
+        ext = src_path.suffix.lower() or ".mp3"
+        dest = cache_dir / f"{slug}{ext}"
+        shutil.copy2(src_path, dest)
+
+    if dest.stat().st_size < 10_000:
+        dest.unlink(missing_ok=True)
+        raise RuntimeError("Audio file is too small or invalid")
+
+    entry = {
+        "slug": slug,
+        "title": title,
+        "mood": mood or "anime_lore",
+        "local_file": str(dest),
+        "custom": True,
+    }
+    custom = [t for t in _load_custom_tracks() if t.get("slug") != slug]
+    custom.insert(0, entry)
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (config.DATA_DIR / "custom_music.json").write_text(json.dumps(custom, indent=2), encoding="utf-8")
+    return entry
+
+
 def _download_track(track: dict) -> Optional[Path]:
+    if track.get("local_file"):
+        p = Path(track["local_file"])
+        if p.is_file() and p.stat().st_size > 10_000:
+            return p
+
     cache_dir = config.DATA_DIR / "music_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     dest = cache_dir / f"{track['slug']}.mp3"
     if dest.exists() and dest.stat().st_size > 50_000:
         return dest
 
+    url = track.get("url")
+    if not url:
+        return None
     try:
         r = requests.get(
-            track["url"],
+            url,
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=25,
             stream=True,
@@ -170,15 +247,37 @@ def _download_track(track: dict) -> Optional[Path]:
     return None
 
 
-def get_storyline_music(beat_meta: Optional[List[dict]] = None) -> Optional[dict]:
-    """Selects and caches a weekly-rotated anime track matching the storyline mood."""
-    mood = _detect_story_mood(beat_meta)
-    candidates = [t for t in MUSIC_POOL if t["mood"] == mood]
-    if not candidates:
-        candidates = MUSIC_POOL
+def get_storyline_music(
+    beat_meta: Optional[List[dict]] = None,
+    selected_slug: Optional[str] = None,
+) -> Optional[dict]:
+    """Selects and caches a weekly-rotated anime track matching the storyline mood,
+    or a specific track selected in the Control Studio."""
+    if selected_slug == "off":
+        return None
 
+    all_tracks = list_available_tracks()
     year, week = _iso_week_key()
     week_id = f"{year}-W{week:02d}"
+
+    if selected_slug and selected_slug != "auto":
+        chosen = next((t for t in all_tracks if t.get("slug") == selected_slug), None)
+        if chosen:
+            path = _download_track(chosen)
+            if path is not None:
+                return {
+                    "path": path,
+                    "title": chosen["title"],
+                    "mood": chosen.get("mood", "custom"),
+                    "week": week_id,
+                    "attribution": "" if chosen.get("custom") else f"Music: \"{chosen['title']}\" by Kevin MacLeod (incompetech.com) CC BY 4.0",
+                }
+
+    mood = _detect_story_mood(beat_meta)
+    candidates = [t for t in all_tracks if t.get("mood") == mood]
+    if not candidates:
+        candidates = all_tracks
+
     state = _load_music_state()
 
     if state.get("week") != week_id:
@@ -208,6 +307,6 @@ def get_storyline_music(beat_meta: Optional[List[dict]] = None) -> Optional[dict
                 "title": track["title"],
                 "mood": mood,
                 "week": week_id,
-                "attribution": f"Music: \"{track['title']}\" by Kevin MacLeod (incompetech.com) CC BY 4.0",
+                "attribution": "" if track.get("custom") else f"Music: \"{track['title']}\" by Kevin MacLeod (incompetech.com) CC BY 4.0",
             }
     return None

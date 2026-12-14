@@ -235,11 +235,12 @@ def _build_sound_design_audio(
     beat_meta: Optional[List[dict]],
     enable_mastering: bool,
     enable_sfx: bool,
+    music_track: Optional[str] = None,
 ) -> Path:
     """Applies broadcast voice mastering and mixes storyline-synced weekly music
     (with automatic voice sidechain ducking), dark ambient bed, beat-synced
     transition whooshes, and sub-bass impact hits."""
-    bgm = music.get_storyline_music(beat_meta) if config.ENABLE_STORYLINE_MUSIC else None
+    bgm = music.get_storyline_music(beat_meta, selected_slug=music_track) if config.ENABLE_STORYLINE_MUSIC else None
     if bgm:
         print(f"[music] Synced '{bgm['title']}' ({bgm['mood']}, {bgm['week']})")
 
@@ -400,6 +401,7 @@ def render_video(
     beat_meta: Optional[List[dict]] = None,
     width: Optional[int] = None,
     height: Optional[int] = None,
+    music_track: Optional[str] = None,
 ) -> Path:
     work_dir.mkdir(parents=True, exist_ok=True)
     audio_duration = _ffprobe_duration(audio_path)
@@ -422,6 +424,7 @@ def render_video(
         beat_meta,
         enable_mastering=master_on,
         enable_sfx=sfx_on,
+        music_track=music_track,
     )
 
     try:

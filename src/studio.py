@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, config, gpu_registry, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, config, gpu_registry, music, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -118,6 +118,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "active_series": series_manager.load_series(),
                 "custom_gpu_url": live_url,
                 "custom_gpu_token": live_tok,
+                "music_tracks": music.list_available_tracks(),
             })
             return
 
@@ -170,6 +171,15 @@ class StudioHandler(BaseHTTPRequestHandler):
             if path == "/api/series/reset":
                 series_manager.clear_series()
                 self._send_json(200, {"active_series": None})
+                return
+
+            if path == "/api/music/add":
+                entry = music.add_custom_track(
+                    title=payload.get("title", ""),
+                    mood=payload.get("mood", "anime_lore"),
+                    source=payload.get("source", ""),
+                )
+                self._send_json(200, {"track": entry, "music_tracks": music.list_available_tracks()})
                 return
 
             if path == "/api/research/run":
@@ -283,6 +293,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     enable_mastering=bool(payload.get("enable_mastering", True)),
                     enable_sfx=bool(payload.get("enable_sfx", True)),
                     beat_meta=beat_meta,
+                    music_track=payload.get("music_track") or "auto",
                 )
 
                 duration = word_timings[-1].start + word_timings[-1].duration
