@@ -4,7 +4,7 @@
   "genre": "a cyberpunk sci-fi story about a memory broker or rogue android twist",
   "character_sheet": "Manga art style with high contrast monochrome lines and neon accents. Sheru Bhai is a sharp-dressed cyberpunk syndicate boss in a heavy tailored trench coat with cybernetic gold accents woven into his collar, dark slicked-back hair, and an unnervingly calm demeanor. The opponent is a sweating informant in a cheap glowing neon hoodie with twitchy neural implants on his temple.",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -253,13 +253,19 @@
     "The heavy brass doors of the lounge locked shut from the outside, leaving no escape.",
     "The ultimate betrayal is never forgotten, and the bill is always paid in full."
   ],
-  "last_cliffhanger": "The toxin dissolved instantly into the dark liquid, but Sheru Bhai did not even flinch.",
+  "last_cliffhanger": "Instead of calling for executioners, Sheru Bhai calmly slid the porcelain cup back across the table.",
   "uploads": [
     {
       "part": 1,
       "video_id": "0seiVT9CVQk",
       "url": "https://youtube.com/watch?v=0seiVT9CVQk",
       "title": "Sheru Bhai's Midnight Espresso Part 1"
+    },
+    {
+      "part": 2,
+      "video_id": "gE3Ja814iwc",
+      "url": "https://youtube.com/watch?v=gE3Ja814iwc",
+      "title": "Sheru Bhai's Midnight Espresso Part 2"
     }
   ],
   "saga_tokens": {
