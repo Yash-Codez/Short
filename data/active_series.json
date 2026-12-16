@@ -1,289 +1,271 @@
 {
-  "series_title": "Sheru Bhai Midnight Espresso",
-  "topic": "midnight_espresso_broker_twist",
-  "genre": "a cyberpunk sci-fi story about a memory broker or rogue android twist",
-  "character_sheet": "Manga art style with high contrast monochrome lines and neon accents. Sheru Bhai is a sharp-dressed cyberpunk syndicate boss in a heavy tailored trench coat with cybernetic gold accents woven into his collar, dark slicked-back hair, and an unnervingly calm demeanor. The opponent is a sweating informant in a cheap glowing neon hoodie with twitchy neural implants on his temple.",
+  "series_title": "Midnight Toll Mafia",
+  "topic": "midnight_expressway_toll_mafia",
+  "genre": "a supernatural mystery set in a quiet town with a strict hidden rule",
+  "character_sheet": "Manga art style, Sheru Bhai is a tall South Asian man with sharp facial features, slicked-back black hair, wearing a tailored charcoal suit with a crisp white shirt and a gold signet ring on his right hand.",
   "total_parts": 4,
-  "completed_parts": 4,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "Sheru Bhai's Midnight Espresso Part 1",
-      "description": "A nervous informant slips a deadly neurotoxin into Sheru Bhai's midnight espresso at the corner cyberpunk lounge.",
+      "title": "Sheru Bhai Intercepts the Midnight Toll Syndicate",
+      "description": "Sheru Bhai pulls up in a modified black sedan to intercept a rival syndicate convoy trying to muscle in on the midnight expressway toll mafia.",
       "tags": [
-        "cyberpunk manga",
-        "anime shorts",
-        "manga story",
-        "syndicate boss",
-        "plot twist",
-        "cyberpunk noir",
-        "original manga",
-        "short story"
+        "manga shorts",
+        "anime story",
+        "action anime",
+        "crime syndicate",
+        "expressway mafia",
+        "suspense",
+        "sheru bhai"
       ],
       "hashtags": [
-        "#cyberpunk",
         "#manga",
-        "#plotwist"
+        "#animestory",
+        "#action",
+        "#webtoon"
       ],
       "beats": [
         {
-          "text": "The rain outside the Neon Lounge washed away the neon glare, leaving only pure silence inside.",
+          "text": "The clock strikes midnight on the deserted expressway, and no one passes without paying the toll.",
           "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "At the corner booth, Sheru Bhai stared into his fresh cup of steaming dark espresso.",
-          "emotion": "calm",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Opposite him, a sweating rat in a glowing hoodie slipped a glass vial from his sleeve.",
+          "text": "A rival syndicate thinks they can bypass our gates tonight with an armored convoy.",
           "emotion": "tense",
-          "speaker": "narrator"
+          "speaker": "protagonist"
         },
         {
-          "text": "A single drop of synthetic neurotoxin fell into the black coffee, hissing silently.",
+          "text": "They brought heavy weapons, thinking this territory belongs to the highest bidder.",
           "emotion": "intense",
           "speaker": "narrator"
         },
         {
-          "text": "Enjoy your final sip, boss.",
+          "text": "Let them try to cross. They do not know who owns the asphalt.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Headlights pierce the fog as a modified black sedan slides across all three lanes.",
           "emotion": "shock",
-          "speaker": "opponent"
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Close up of neon rain hitting a cyberpunk window reflection",
-        "Wide shot of a dark neon-lit lounge with empty booths",
-        "Medium shot of Sheru Bhai sitting calmly in his tailored trench coat",
-        "Close up of an espresso cup releasing delicate steam",
-        "Side profile of a sweating informant hiding a glass vial",
-        "Macro shot of a glowing blue drop falling from the vial",
-        "Extreme close up of the droplet breaking the coffee surface",
-        "Subtle chemical reaction hissing along the rim of the cup",
-        "Low angle shot of the informant smirking maliciously",
-        "Close up of Sheru Bhai blinking slowly in the dim light"
+        "Wide shot of an empty expressway under a dark night sky with a glowing neon toll booth.",
+        "Close up of digital clock glowing 00:00 on the dashboard of a vehicle.",
+        "Medium shot of a convoy of heavy armored black trucks driving fast down the highway.",
+        "Close up of a syndicates leader pointing forward with an aggressive expression.",
+        "Medium shot of Sheru Bhai sitting calmly inside a sleek modified black sedan.",
+        "Close up of Sheru Bhai adjusting his gold signet ring under dim dashboard lights.",
+        "Wide action shot of the modified black sedan drifting sideways to block the entire road.",
+        "Low angle shot of the armored convoy slamming on their brakes, kicking up sparks.",
+        "Close up of Sheru Bhai's cold, focused eyes reflecting red taillights.",
+        "Cinematic view of both factions facing off across the silent concrete highway."
       ],
-      "cliffhanger_or_payoff": "The toxin dissolved instantly into the dark liquid, but Sheru Bhai did not even flinch."
+      "cliffhanger_or_payoff": "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt."
     },
     {
       "part_number": 2,
-      "title": "Sheru Bhai's Midnight Espresso Part 2",
-      "description": "Sheru Bhai remains completely unperturbed as the poisoned cup sits directly in front of him.",
+      "title": "Blood on the Asphalt of the Midnight Toll",
+      "description": "Sheru Bhai faces the rival syndicate head-on as the confrontation on the expressway escalates into a brutal standoff.",
       "tags": [
-        "cyberpunk manga",
-        "anime shorts",
-        "manga story",
-        "syndicate boss",
-        "plot twist",
-        "cyberpunk noir",
-        "original manga",
-        "short story"
+        "manga shorts",
+        "anime action",
+        "crime syndicate",
+        "expressway battle",
+        "gang war",
+        "suspense",
+        "sheru bhai"
       ],
       "hashtags": [
-        "#cyberpunk",
         "#manga",
-        "#plotwist"
+        "#animestory",
+        "#action",
+        "#webtoon"
       ],
       "beats": [
         {
-          "text": "The tiny bubbles of synthetic poison vanished into the dark crema without a trace.",
+          "text": "The doors of the armored convoy fly open, spilling dozens of armed enforcers onto the pavement.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "Sheru Bhai did not touch his weapon, nor did he signal the armed guards at the door.",
-          "emotion": "calm",
-          "speaker": "narrator"
-        },
-        {
-          "text": "He simply leaned forward, resting his chin on his cybernetic knuckles.",
-          "emotion": "whisper",
-          "speaker": "narrator"
-        },
-        {
-          "text": "You really thought a street-tier neurotoxin would bypass my neural firewall?",
+          "text": "You stepped onto the wrong stretch of road tonight, outsider.",
           "emotion": "intense",
           "speaker": "protagonist"
         },
         {
-          "text": "The informant's glowing hoodie flickered as absolute terror seized his spine.",
+          "text": "The rival boss steps forward, laughing as he cocks his shotgun.",
           "emotion": "shock",
           "speaker": "narrator"
-        }
-      ],
-      "scene_prompts": [
-        "Extreme close up of the coffee surface settling into darkness",
-        "Medium shot of Sheru Bhai sitting completely relaxed with zero fear",
-        "Close up of cybernetic gold accents gleaming on Sheru Bhai's collar",
-        "Wide shot of the lounge showing distant silent guards by the door",
-        "Low angle shot emphasizing Sheru Bhai's imposing silhouette",
-        "Close up of Sheru Bhai resting his chin on glowing cybernetic fingers",
-        "Medium shot of the informant's eye widening in sudden panic",
-        "Close up of the neon hoodie circuitry shorting out from stress",
-        "Over the shoulder shot framing the steaming espresso between them",
-        "Close up of sweat beading on the informant's temple"
-      ],
-      "cliffhanger_or_payoff": "Instead of calling for executioners, Sheru Bhai calmly slid the porcelain cup back across the table."
-    },
-    {
-      "part_number": 3,
-      "title": "Sheru Bhai's Midnight Espresso Part 3",
-      "description": "Sheru Bhai calmly pushes the poisoned cup right back across the table to the terrified snitch.",
-      "tags": [
-        "cyberpunk manga",
-        "anime shorts",
-        "manga story",
-        "syndicate boss",
-        "plot twist",
-        "cyberpunk noir",
-        "original manga",
-        "short story"
-      ],
-      "hashtags": [
-        "#cyberpunk",
-        "#manga",
-        "#plotwist"
-      ],
-      "beats": [
-        {
-          "text": "The porcelain cup slid smoothly across the scarred wooden surface, stopping right at the snitch's fingertips.",
-          "emotion": "whisper",
-          "speaker": "narrator"
         },
         {
-          "text": "Drink up. Good coffee is hard to waste in this district.",
-          "emotion": "calm",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The informant stared at the handle, his cybernetic implant screaming warning alerts.",
-          "emotion": "tense",
-          "speaker": "narrator"
-        },
-        {
-          "text": "I can't drink that, you know what is inside!",
+          "text": "This toll route generates millions, and your little gang is finished.",
           "emotion": "intense",
           "speaker": "antagonist"
         },
         {
-          "text": "Precisely why it belongs to you.",
-          "emotion": "shock",
-          "speaker": "protagonist"
+          "text": "Sheru Bhai does not draw a weapon. He simply raises a single finger.",
+          "emotion": "calm",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Close up of the white porcelain cup gliding across the dark table",
-        "Macro shot of the cup stopping precisely against the informant's knuckles",
-        "Medium shot of Sheru Bhai gesturing toward the cup with a polite smile",
-        "Close up of the informant shaking violently as he stares at the coffee",
-        "Side profile of the glowing neon hoodie trembling in the shadows",
-        "Extreme close up of error codes reflecting in the informant's pupils",
-        "Medium shot of the informant pulling his hands back in horror",
-        "Low angle shot of Sheru Bhai leaning in with piercing authority",
-        "Close up of the steaming dark liquid swirling inside the cup",
-        "Wide shot of the entire booth frozen in suffocating tension"
+        "Medium shot of armored convoy doors opening with enforcers jumping out holding rifles.",
+        "Close up of boots hitting the wet asphalt in unison.",
+        "Medium shot of the rival boss stepping forward with a scarred face and a shotgun.",
+        "Close up of the rival boss laughing maniacally with gold teeth flashing.",
+        "Medium shot of Sheru Bhai stepping out of his sedan, adjusting his suit jacket.",
+        "Close up of Sheru Bhai raising his hand calmly with the gold ring gleaming.",
+        "Wide shot of the expressway surrounded by dense dark woods and flickering overhead lights.",
+        "Close up of enforcers gripping their weapons tightly, looking confused.",
+        "Medium shot of Sheru Bhai walking forward without a single trace of fear.",
+        "Close up of shadows stretching long across the highway as sirens wail in the distance."
       ],
-      "cliffhanger_or_payoff": "The heavy brass doors of the lounge locked shut from the outside, leaving no escape."
+      "cliffhanger_or_payoff": "Before the rival boss can pull the trigger, the highway lights abruptly go pitch black."
     },
     {
-      "part_number": 4,
-      "title": "Sheru Bhai's Midnight Espresso Part 4",
-      "description": "Trapped by locked doors, the snitch faces the ultimate consequence of his betrayal.",
+      "part_number": 3,
+      "title": "Darkness Falls on the Expressway Toll",
+      "description": "In total darkness, Sheru Bhai dismantles the rival syndicate one by one while the trap springs shut.",
       "tags": [
-        "cyberpunk manga",
-        "anime shorts",
-        "manga story",
-        "syndicate boss",
-        "plot twist",
-        "cyberpunk noir",
-        "original manga",
-        "short story"
+        "manga shorts",
+        "anime action",
+        "stealth fight",
+        "expressway mafia",
+        "crime thriller",
+        "suspense",
+        "sheru bhai"
       ],
       "hashtags": [
-        "#cyberpunk",
         "#manga",
-        "#plotwist"
+        "#animestory",
+        "#action",
+        "#webtoon"
       ],
       "beats": [
         {
-          "text": "Heavy steel deadbolts slammed home across every exit, echoing through the empty lounge.",
-          "emotion": "tense",
+          "text": "Total darkness swallows the highway as every overhead light shatters simultaneously.",
+          "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "The informant lunged for the latch, but his neural link shorted out completely.",
+          "text": "Spread out and sweep the area, find him now!",
+          "emotion": "tense",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "Enforcers fire blindly into the night, their muzzle flashes illuminating empty air.",
           "emotion": "intense",
           "speaker": "narrator"
         },
         {
-          "text": "Betrayal leaves a bitter aftertaste, doesn't it?",
+          "text": "You forgot the golden rule of this toll. Never play in the dark.",
           "emotion": "whisper",
           "speaker": "protagonist"
         },
         {
-          "text": "With trembling hands, the snitch reached for the cup as the shadows closed in.",
+          "text": "One by one, the rival guards collapse into silence without a sound.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "Wide shot of the entire expressway plunging into absolute blackness.",
+        "Close up of the rival boss looking around wildly in the dark.",
+        "Medium shot of enforcers firing assault rifles into the shadows with bright muzzle flashes.",
+        "Close up of flying bullets striking the concrete barrier and throwing sparks.",
+        "Silhouette shot of Sheru Bhai moving swiftly and silently through the fog.",
+        "Close up of an enforcer gasping as a hand grabs his shoulder from behind.",
+        "Wide shot showing shadows dropping to the ground amidst the chaotic gunfire.",
+        "Medium shot of the rival boss backing away slowly with a terrified expression.",
+        "Close up of sweat dripping down the rival boss's forehead in the moonlight.",
+        "Cinematic view of the remaining armored trucks sitting ominously in the dark."
+      ],
+      "cliffhanger_or_payoff": "The rival boss turns around, only to find the barrel of a pistol pressed against his forehead."
+    },
+    {
+      "part_number": 4,
+      "title": "The Final Toll Collector of the Expressway",
+      "description": "Sheru Bhai reveals the true master behind the midnight toll as the syndicate's invasion comes to a crashing end.",
+      "tags": [
+        "manga shorts",
+        "anime climax",
+        "plot twist",
+        "expressway mafia",
+        "crime boss",
+        "suspense",
+        "sheru bhai"
+      ],
+      "hashtags": [
+        "#manga",
+        "#animestory",
+        "#action",
+        "#webtoon"
+      ],
+      "beats": [
+        {
+          "text": "The moonlight cuts through the clouds, revealing the cold steel against the boss's temple.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Who sent you to muscle in on my collection route?",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The rival boss trembles, dropping his weapon onto the pavement with a heavy clatter.",
           "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "In Sheru Bhai's city, every cup you pour always finds its way back home.",
+          "text": "We only wanted a cut of the smuggling proceeds, please spare me.",
+          "emotion": "tense",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "There are no proceeds left. The toll was paid in blood, and business is closed.",
           "emotion": "calm",
           "speaker": "protagonist"
         }
       ],
       "scene_prompts": [
-        "Wide shot of heavy steel bolts sliding automatically into place",
-        "Close up of the informant's hands desperately clawing at the locked door",
-        "Macro shot of sparks flying from the informant's temple implant",
-        "Medium shot of Sheru Bhai watching calmly with arms crossed",
-        "Close up of the informant crying as he reaches for the espresso cup",
-        "Side profile of the ceramic handle resting right beneath his shaking fingers",
-        "Low angle hero shot of Sheru Bhai standing up slowly from the booth",
-        "Close up of the dark espresso surface reflecting the neon ceiling lights",
-        "Wide cinematic shot of the lounge swallowed by deep shadows",
-        "Final close up of Sheru Bhai's piercing eyes in the dark"
+        "Close up of a silver pistol barrel pressed against the rival boss's forehead.",
+        "Medium shot of Sheru Bhai holding the weapon with absolute composure.",
+        "Close up of the rival boss dropping his shotgun to the concrete ground.",
+        "Wide angle shot showing defeated enforcers tied up neatly near the toll gates.",
+        "Medium shot of Sheru Bhai stepping back, straightening his tie effortlessly.",
+        "Close up of the gold signet ring catching the glow of the dashboard lights.",
+        "Wide shot of the modified black sedan starting its engine and turning around.",
+        "Medium shot of the sedan driving off into the distance as the sun begins to rise.",
+        "Close up of the digital toll board resetting to a new balance at dawn.",
+        "Final epic cinematic shot of Sheru Bhai driving alone down the conquered expressway."
       ],
-      "cliffhanger_or_payoff": "The ultimate betrayal is never forgotten, and the bill is always paid in full."
+      "cliffhanger_or_payoff": "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control."
     }
   ],
   "part_outlines": [
-    "The toxin dissolved instantly into the dark liquid, but Sheru Bhai did not even flinch.",
-    "Instead of calling for executioners, Sheru Bhai calmly slid the porcelain cup back across the table.",
-    "The heavy brass doors of the lounge locked shut from the outside, leaving no escape.",
-    "The ultimate betrayal is never forgotten, and the bill is always paid in full."
+    "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt.",
+    "Before the rival boss can pull the trigger, the highway lights abruptly go pitch black.",
+    "The rival boss turns around, only to find the barrel of a pistol pressed against his forehead.",
+    "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control."
   ],
-  "last_cliffhanger": "The ultimate betrayal is never forgotten, and the bill is always paid in full.",
+  "last_cliffhanger": "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "0seiVT9CVQk",
-      "url": "https://youtube.com/watch?v=0seiVT9CVQk",
-      "title": "Sheru Bhai's Midnight Espresso Part 1"
-    },
-    {
-      "part": 2,
-      "video_id": "gE3Ja814iwc",
-      "url": "https://youtube.com/watch?v=gE3Ja814iwc",
-      "title": "Sheru Bhai's Midnight Espresso Part 2"
-    },
-    {
-      "part": 3,
-      "video_id": "1B52ubQ-aus",
-      "url": "https://youtube.com/watch?v=1B52ubQ-aus",
-      "title": "Sheru Bhai's Midnight Espresso Part 3"
-    },
-    {
-      "part": 4,
-      "video_id": "TZQ8Yk4nwMY",
-      "url": "https://youtube.com/watch?v=TZQ8Yk4nwMY",
-      "title": "Sheru Bhai's Midnight Espresso Part 4"
+      "video_id": "NwJTP0J2s8c",
+      "url": "https://youtube.com/watch?v=NwJTP0J2s8c",
+      "title": "Sheru Bhai Intercepts the Midnight Toll Syndicate (Part 1/4)"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 862,
-    "output_tokens": 2462,
-    "total_tokens": 3324
+    "prompt_tokens": 865,
+    "output_tokens": 2515,
+    "total_tokens": 3380
   }
 }
