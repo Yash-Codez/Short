@@ -4,7 +4,7 @@
   "genre": "a supernatural mystery set in a quiet town with a strict hidden rule",
   "character_sheet": "Manga art style, Sheru Bhai is a tall South Asian man with sharp facial features, slicked-back black hair, wearing a tailored charcoal suit with a crisp white shirt and a gold signet ring on his right hand.",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -253,13 +253,19 @@
     "The rival boss turns around, only to find the barrel of a pistol pressed against his forehead.",
     "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control."
   ],
-  "last_cliffhanger": "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt.",
+  "last_cliffhanger": "Before the rival boss can pull the trigger, the highway lights abruptly go pitch black.",
   "uploads": [
     {
       "part": 1,
       "video_id": "NwJTP0J2s8c",
       "url": "https://youtube.com/watch?v=NwJTP0J2s8c",
       "title": "Sheru Bhai Intercepts the Midnight Toll Syndicate (Part 1/4)"
+    },
+    {
+      "part": 2,
+      "video_id": "mEIKrdiKKls",
+      "url": "https://youtube.com/watch?v=mEIKrdiKKls",
+      "title": "Blood on the Asphalt of the Midnight Toll (Part 2/4)"
     }
   ],
   "saga_tokens": {
