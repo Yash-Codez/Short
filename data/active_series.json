@@ -1,289 +1,271 @@
 {
-  "series_title": "Midnight Toll Mafia",
-  "topic": "midnight_expressway_toll_mafia",
-  "genre": "a supernatural mystery set in a quiet town with a strict hidden rule",
-  "character_sheet": "Manga art style, Sheru Bhai is a tall South Asian man with sharp facial features, slicked-back black hair, wearing a tailored charcoal suit with a crisp white shirt and a gold signet ring on his right hand.",
+  "series_title": "Chronicle of the Sinking Log",
+  "topic": "future_logbook_maritime_mystery",
+  "genre": "a samurai or wandering blade duel of wits with a moral twist",
+  "character_sheet": "A weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, holding a glowing leather-bound logbook, manga art style, dramatic cel-shading.",
   "total_parts": 4,
-  "completed_parts": 4,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "Sheru Bhai Intercepts the Midnight Toll Syndicate",
-      "description": "Sheru Bhai pulls up in a modified black sedan to intercept a rival syndicate convoy trying to muscle in on the midnight expressway toll mafia.",
+      "title": "The Captain Who Ordered Abandonment Before Impact",
+      "description": "A survivor emerges from a sunken vessel that abandoned ship before hitting ice, holding a logbook from three years in the future.",
       "tags": [
-        "manga shorts",
-        "anime story",
-        "action anime",
-        "crime syndicate",
-        "expressway mafia",
-        "suspense",
-        "sheru bhai"
+        "manga",
+        "anime",
+        "mystery",
+        "samurai",
+        "time",
+        "survival",
+        "sea",
+        "shorts"
       ],
       "hashtags": [
         "#manga",
-        "#animestory",
-        "#action",
-        "#webtoon"
+        "#mystery",
+        "#anime",
+        "#story"
       ],
       "beats": [
         {
-          "text": "The clock strikes midnight on the deserted expressway, and no one passes without paying the toll.",
+          "text": "The ocean swallows the hull, yet the crew had already vanished into the fog hours before the iceberg struck.",
           "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "A rival syndicate thinks they can bypass our gates tonight with an armored convoy.",
-          "emotion": "tense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "They brought heavy weapons, thinking this territory belongs to the highest bidder.",
-          "emotion": "intense",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Let them try to cross. They do not know who owns the asphalt.",
+          "text": "I was the only one dragged from the freezing depths, clutching a logbook that should not exist.",
           "emotion": "calm",
           "speaker": "protagonist"
         },
         {
-          "text": "Headlights pierce the fog as a modified black sedan slides across all three lanes.",
-          "emotion": "shock",
+          "text": "Every page is filled with handwriting that matches my own, detailing disasters that have yet to happen.",
+          "emotion": "tense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The ink on the final entry is still wet, dated precisely three years from today.",
+          "emotion": "intense",
           "speaker": "narrator"
+        },
+        {
+          "text": "You survived because you were never meant to drown with us.",
+          "emotion": "shock",
+          "speaker": "mysterious"
         }
       ],
       "scene_prompts": [
-        "Wide shot of an empty expressway under a dark night sky with a glowing neon toll booth.",
-        "Close up of digital clock glowing 00:00 on the dashboard of a vehicle.",
-        "Medium shot of a convoy of heavy armored black trucks driving fast down the highway.",
-        "Close up of a syndicates leader pointing forward with an aggressive expression.",
-        "Medium shot of Sheru Bhai sitting calmly inside a sleek modified black sedan.",
-        "Close up of Sheru Bhai adjusting his gold signet ring under dim dashboard lights.",
-        "Wide action shot of the modified black sedan drifting sideways to block the entire road.",
-        "Low angle shot of the armored convoy slamming on their brakes, kicking up sparks.",
-        "Close up of Sheru Bhai's cold, focused eyes reflecting red taillights.",
-        "Cinematic view of both factions facing off across the silent concrete highway."
+        "A vast dark ocean surface under a heavy fog with a distant iceberg peak.",
+        "A weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, gasping for air as he breaches the water.",
+        "Close up of the navigator's hands opening a water-stained leather-bound logbook.",
+        "Pages covered in dense handwritten text glowing faintly under moonlight.",
+        "A split panel showing the navigator looking bewildered on a wooden dock.",
+        "Manga speed lines focusing on a drop of fresh ink falling onto a dry page.",
+        "Low angle shot of the navigator narrowing his eyes in deep concentration.",
+        "A shadowy figure standing at the edge of the dock blending into the mist.",
+        "The navigator gripping the logbook tightly as cold wind whips his jacket."
       ],
-      "cliffhanger_or_payoff": "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt."
+      "cliffhanger_or_payoff": "The voice speaking from the fog belonged to the captain who supposedly died years ago."
     },
     {
       "part_number": 2,
-      "title": "Blood on the Asphalt of the Midnight Toll",
-      "description": "Sheru Bhai faces the rival syndicate head-on as the confrontation on the expressway escalates into a brutal standoff.",
+      "title": "Ink From Three Years Ahead",
+      "description": "The lone survivor confronts the implications of the future logbook while a mysterious shadow stalks his every step.",
       "tags": [
-        "manga shorts",
-        "anime action",
-        "crime syndicate",
-        "expressway battle",
-        "gang war",
-        "suspense",
-        "sheru bhai"
+        "manga",
+        "anime",
+        "mystery",
+        "samurai",
+        "time",
+        "survival",
+        "sea",
+        "shorts"
       ],
       "hashtags": [
         "#manga",
-        "#animestory",
-        "#action",
-        "#webtoon"
+        "#mystery",
+        "#anime",
+        "#story"
       ],
       "beats": [
         {
-          "text": "The doors of the armored convoy fly open, spilling dozens of armed enforcers onto the pavement.",
+          "text": "I spun around on the wooden dock, but the fog had already swallowed the speaker whole.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "You stepped onto the wrong stretch of road tonight, outsider.",
+          "text": "I flipped back to the very first page to see when this madness supposedly began.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "The voyage logs detail every single choice I would make over the next thirty-six months.",
           "emotion": "intense",
           "speaker": "protagonist"
         },
         {
-          "text": "The rival boss steps forward, laughing as he cocks his shotgun.",
+          "text": "Including the exact second I decide to pull my blade against my own commander.",
           "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "This toll route generates millions, and your little gang is finished.",
-          "emotion": "intense",
-          "speaker": "antagonist"
-        },
-        {
-          "text": "Sheru Bhai does not draw a weapon. He simply raises a single finger.",
-          "emotion": "calm",
-          "speaker": "narrator"
+          "text": "The future is not a path you walk, traveler, it is a cage you built.",
+          "emotion": "whisper",
+          "speaker": "mysterious"
         }
       ],
       "scene_prompts": [
-        "Medium shot of armored convoy doors opening with enforcers jumping out holding rifles.",
-        "Close up of boots hitting the wet asphalt in unison.",
-        "Medium shot of the rival boss stepping forward with a scarred face and a shotgun.",
-        "Close up of the rival boss laughing maniacally with gold teeth flashing.",
-        "Medium shot of Sheru Bhai stepping out of his sedan, adjusting his suit jacket.",
-        "Close up of Sheru Bhai raising his hand calmly with the gold ring gleaming.",
-        "Wide shot of the expressway surrounded by dense dark woods and flickering overhead lights.",
-        "Close up of enforcers gripping their weapons tightly, looking confused.",
-        "Medium shot of Sheru Bhai walking forward without a single trace of fear.",
-        "Close up of shadows stretching long across the highway as sirens wail in the distance."
+        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, looking frantically across an empty wooden dock.",
+        "Close up of the logbook pages flipping rapidly in the dim light.",
+        "A dramatic manga panel highlighting handwritten dates from three years in the future.",
+        "The navigator touching his hand to the hilt of a katana at his side.",
+        "A flashback silhouette of a captain pointing toward the ocean horizon.",
+        "Intense close up of the navigator's eye reflecting ink writing.",
+        "The harbor water rippling strangely beneath the wooden pylons.",
+        "The mysterious figure stepping out of the shadows just far enough to reveal a captain's badge.",
+        "The navigator drawing his blade half an inch with a sharp metallic scrape."
       ],
-      "cliffhanger_or_payoff": "Before the rival boss can pull the trigger, the highway lights abruptly go pitch black."
+      "cliffhanger_or_payoff": "The blade in his hand began to rust away into dust matching the age of the sunken ship."
     },
     {
       "part_number": 3,
-      "title": "Darkness Falls on the Expressway Toll",
-      "description": "In total darkness, Sheru Bhai dismantles the rival syndicate one by one while the trap springs shut.",
+      "title": "The Blade That Rusted in Advance",
+      "description": "Confronting the rotting steel of his weapon, the survivor realizes time is unraveling around his every movement.",
       "tags": [
-        "manga shorts",
-        "anime action",
-        "stealth fight",
-        "expressway mafia",
-        "crime thriller",
-        "suspense",
-        "sheru bhai"
+        "manga",
+        "anime",
+        "mystery",
+        "samurai",
+        "time",
+        "survival",
+        "sea",
+        "shorts"
       ],
       "hashtags": [
         "#manga",
-        "#animestory",
-        "#action",
-        "#webtoon"
+        "#mystery",
+        "#anime",
+        "#story"
       ],
       "beats": [
         {
-          "text": "Total darkness swallows the highway as every overhead light shatters simultaneously.",
-          "emotion": "shock",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Spread out and sweep the area, find him now!",
-          "emotion": "tense",
-          "speaker": "antagonist"
-        },
-        {
-          "text": "Enforcers fire blindly into the night, their muzzle flashes illuminating empty air.",
+          "text": "Steel does not turn to red powder in seconds unless the timeline itself has fractured.",
           "emotion": "intense",
           "speaker": "narrator"
         },
         {
-          "text": "You forgot the golden rule of this toll. Never play in the dark.",
-          "emotion": "whisper",
+          "text": "Why did you order the abandonment before the ice even touched our keel?",
+          "emotion": "tense",
           "speaker": "protagonist"
         },
         {
-          "text": "One by one, the rival guards collapse into silence without a sound.",
-          "emotion": "tense",
+          "text": "Because ice can be avoided, young swordsman, but destiny requires a sacrifice at sea.",
+          "emotion": "calm",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "The captain stepped forward into the lantern light, untouched by the freezing spray.",
+          "emotion": "shock",
           "speaker": "narrator"
+        },
+        {
+          "text": "You are reading your own execution, and the pen is already out of ink.",
+          "emotion": "whisper",
+          "speaker": "antagonist"
         }
       ],
       "scene_prompts": [
-        "Wide shot of the entire expressway plunging into absolute blackness.",
-        "Close up of the rival boss looking around wildly in the dark.",
-        "Medium shot of enforcers firing assault rifles into the shadows with bright muzzle flashes.",
-        "Close up of flying bullets striking the concrete barrier and throwing sparks.",
-        "Silhouette shot of Sheru Bhai moving swiftly and silently through the fog.",
-        "Close up of an enforcer gasping as a hand grabs his shoulder from behind.",
-        "Wide shot showing shadows dropping to the ground amidst the chaotic gunfire.",
-        "Medium shot of the rival boss backing away slowly with a terrified expression.",
-        "Close up of sweat dripping down the rival boss's forehead in the moonlight.",
-        "Cinematic view of the remaining armored trucks sitting ominously in the dark."
+        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, staring at his crumbling iron sword blade.",
+        "Red rust particles floating in the air like glowing embers.",
+        "The captain emerging fully from the fog wearing a pristine formal naval uniform.",
+        "Close up of the captain's calm, knowing smile under the harbor lamp.",
+        "Manga impact lines radiating behind the two men facing off on the pier.",
+        "The logbook slipping from the navigator's trembling fingers toward the wooden planks.",
+        "Slow motion shot of the book opening to a page covered in blank white space.",
+        "The captain resting his hand casually on an undamaged saber.",
+        "The navigator lowering his broken weapon as realization hits his face."
       ],
-      "cliffhanger_or_payoff": "The rival boss turns around, only to find the barrel of a pistol pressed against his forehead."
+      "cliffhanger_or_payoff": "The blank page in the logbook began to fill itself with the final heartbeat of the world."
     },
     {
       "part_number": 4,
-      "title": "The Final Toll Collector of the Expressway",
-      "description": "Sheru Bhai reveals the true master behind the midnight toll as the syndicate's invasion comes to a crashing end.",
+      "title": "The Final Blank Page",
+      "description": "The ultimate truth behind the futuristic logbook is revealed as the loop of time closes on the icy shore.",
       "tags": [
-        "manga shorts",
-        "anime climax",
-        "plot twist",
-        "expressway mafia",
-        "crime boss",
-        "suspense",
-        "sheru bhai"
+        "manga",
+        "anime",
+        "mystery",
+        "samurai",
+        "time",
+        "survival",
+        "sea",
+        "shorts"
       ],
       "hashtags": [
         "#manga",
-        "#animestory",
-        "#action",
-        "#webtoon"
+        "#mystery",
+        "#anime",
+        "#story"
       ],
       "beats": [
         {
-          "text": "The moonlight cuts through the clouds, revealing the cold steel against the boss's temple.",
-          "emotion": "tense",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Who sent you to muscle in on my collection route?",
-          "emotion": "intense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The rival boss trembles, dropping his weapon onto the pavement with a heavy clatter.",
+          "text": "The ink poured itself onto the paper without a hand to guide the pen.",
           "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "We only wanted a cut of the smuggling proceeds, please spare me.",
+          "text": "If the future is already written, then every choice I made tonight was an illusion.",
           "emotion": "tense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Not an illusion, traveler, simply a story waiting for its reader to finish drowning.",
+          "emotion": "calm",
           "speaker": "antagonist"
         },
         {
-          "text": "There are no proceeds left. The toll was paid in blood, and business is closed.",
-          "emotion": "calm",
+          "text": "I dropped the logbook into the dark water, refusing to turn another predetermined page.",
+          "emotion": "intense",
           "speaker": "protagonist"
+        },
+        {
+          "text": "The book sank, yet the words remained glowing in the air, waiting for tomorrow.",
+          "emotion": "whisper",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Close up of a silver pistol barrel pressed against the rival boss's forehead.",
-        "Medium shot of Sheru Bhai holding the weapon with absolute composure.",
-        "Close up of the rival boss dropping his shotgun to the concrete ground.",
-        "Wide angle shot showing defeated enforcers tied up neatly near the toll gates.",
-        "Medium shot of Sheru Bhai stepping back, straightening his tie effortlessly.",
-        "Close up of the gold signet ring catching the glow of the dashboard lights.",
-        "Wide shot of the modified black sedan starting its engine and turning around.",
-        "Medium shot of the sedan driving off into the distance as the sun begins to rise.",
-        "Close up of the digital toll board resetting to a new balance at dawn.",
-        "Final epic cinematic shot of Sheru Bhai driving alone down the conquered expressway."
+        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, watching black ink bleed across empty paper.",
+        "Close up of glowing letters hovering in mid-air above the wooden planks.",
+        "The navigator's face illuminated by the eerie blue light of the floating text.",
+        "The captain standing silently with his eyes closed in quiet acceptance.",
+        "The logbook falling in slow motion toward the dark harbor water below.",
+        "A massive splash as the book hits the surface without making a ripple.",
+        "The text in the air hardening into solid steel lines of script.",
+        "Wide shot of the harbor fading away into absolute white light.",
+        "The navigator smiling as he walks forward into the endless horizon."
       ],
-      "cliffhanger_or_payoff": "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control."
+      "cliffhanger_or_payoff": "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun."
     }
   ],
   "part_outlines": [
-    "The driver door of the black sedan swings open, revealing Sheru Bhai ready to settle the debt.",
-    "Before the rival boss can pull the trigger, the highway lights abruptly go pitch black.",
-    "The rival boss turns around, only to find the barrel of a pistol pressed against his forehead.",
-    "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control."
+    "The voice speaking from the fog belonged to the captain who supposedly died years ago.",
+    "The blade in his hand began to rust away into dust matching the age of the sunken ship.",
+    "The blank page in the logbook began to fill itself with the final heartbeat of the world.",
+    "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun."
   ],
-  "last_cliffhanger": "Sheru Bhai drives off into the sunrise, leaving the midnight toll securely under his absolute control.",
+  "last_cliffhanger": "The voice speaking from the fog belonged to the captain who supposedly died years ago.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "NwJTP0J2s8c",
-      "url": "https://youtube.com/watch?v=NwJTP0J2s8c",
-      "title": "Sheru Bhai Intercepts the Midnight Toll Syndicate (Part 1/4)"
-    },
-    {
-      "part": 2,
-      "video_id": "mEIKrdiKKls",
-      "url": "https://youtube.com/watch?v=mEIKrdiKKls",
-      "title": "Blood on the Asphalt of the Midnight Toll (Part 2/4)"
-    },
-    {
-      "part": 3,
-      "video_id": "So9j3RBJc9c",
-      "url": "https://youtube.com/watch?v=So9j3RBJc9c",
-      "title": "Darkness Falls on the Expressway Toll (Part 3/4)"
-    },
-    {
-      "part": 4,
-      "video_id": "royjI1CGb4o",
-      "url": "https://youtube.com/watch?v=royjI1CGb4o",
-      "title": "The Final Toll Collector of the Expressway (Part 4/4)"
+      "video_id": "KAtvga4Ryuw",
+      "url": "https://youtube.com/watch?v=KAtvga4Ryuw",
+      "title": "The Captain Who Ordered Abandonment Before Impact (Part 1/4)"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 865,
-    "output_tokens": 2515,
-    "total_tokens": 3380
+    "prompt_tokens": 898,
+    "output_tokens": 2332,
+    "total_tokens": 3230
   }
 }
