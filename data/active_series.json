@@ -1,289 +1,271 @@
 {
-  "series_title": "Chronicle of the Sinking Log",
-  "topic": "future_logbook_maritime_mystery",
-  "genre": "a samurai or wandering blade duel of wits with a moral twist",
-  "character_sheet": "A weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, holding a glowing leather-bound logbook, manga art style, dramatic cel-shading.",
+  "series_title": "The 2027 Brew",
+  "topic": "temporal_coffee_curse_twist",
+  "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
+  "character_sheet": "Kaelen, a young 22-year-old barista with tousled dark blue hair, wearing a sleek black futuristic apron over a high-collared grey uniform shirt, expressive amber eyes.",
   "total_parts": 4,
-  "completed_parts": 4,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "The Captain Who Ordered Abandonment Before Impact",
-      "description": "A survivor emerges from a sunken vessel that abandoned ship before hitting ice, holding a logbook from three years in the future.",
+      "title": "The Coffee Cup From Two Years In The Future",
+      "description": "A futuristic barista serves a strange drink labeled for 2027, only for the customer to evaporate into thin air.",
       "tags": [
-        "manga",
-        "anime",
+        "dark fantasy",
+        "manga story",
+        "futuristic coffee",
+        "time travel",
         "mystery",
-        "samurai",
-        "time",
-        "survival",
-        "sea",
-        "shorts"
+        "webtoon",
+        "anime short"
       ],
       "hashtags": [
         "#manga",
-        "#mystery",
-        "#anime",
-        "#story"
+        "#darkfantasy",
+        "#timetravel",
+        "#webtoon"
       ],
       "beats": [
         {
-          "text": "The ocean swallows the hull, yet the crew had already vanished into the fog hours before the iceberg struck.",
+          "text": "Never print a receipt for a time you cannot see.",
           "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "I was the only one dragged from the freezing depths, clutching a logbook that should not exist.",
+          "text": "The machine whirred, stamping two thousand twenty seven onto the paper cup.",
           "emotion": "calm",
-          "speaker": "protagonist"
+          "speaker": "narrator"
         },
         {
-          "text": "Every page is filled with handwriting that matches my own, detailing disasters that have yet to happen.",
+          "text": "I handed the steaming ceramic to the quiet man in the heavy trench coat.",
           "emotion": "tense",
           "speaker": "protagonist"
         },
         {
-          "text": "The ink on the final entry is still wet, dated precisely three years from today.",
-          "emotion": "intense",
+          "text": "He took one sip, and his entire physical form dissolved into floating grey ash.",
+          "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "You survived because you were never meant to drown with us.",
-          "emotion": "shock",
-          "speaker": "mysterious"
+          "text": "Only the cup remained, burning hot against the stainless steel counter.",
+          "emotion": "intense",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "A vast dark ocean surface under a heavy fog with a distant iceberg peak.",
-        "A weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, gasping for air as he breaches the water.",
-        "Close up of the navigator's hands opening a water-stained leather-bound logbook.",
-        "Pages covered in dense handwritten text glowing faintly under moonlight.",
-        "A split panel showing the navigator looking bewildered on a wooden dock.",
-        "Manga speed lines focusing on a drop of fresh ink falling onto a dry page.",
-        "Low angle shot of the navigator narrowing his eyes in deep concentration.",
-        "A shadowy figure standing at the edge of the dock blending into the mist.",
-        "The navigator gripping the logbook tightly as cold wind whips his jacket."
+        "Close up of Kaelen with blue hair in front of a neon coffee machine",
+        "Digital receipt printing a glowing future year label",
+        "Kaelen handing a black coffee cup to a shadowy figure",
+        "The customer taking a sip of the steaming beverage",
+        "The customer starting to dissolve into glowing grey particles",
+        "Empty space where the customer stood just a second ago",
+        "The ceramic cup sitting alone on the metallic counter",
+        "Kaelen staring at his hands in absolute disbelief",
+        "Wide shot of the empty neon cafe at midnight",
+        "Close up of the future date stamp burning out"
       ],
-      "cliffhanger_or_payoff": "The voice speaking from the fog belonged to the captain who supposedly died years ago."
+      "cliffhanger_or_payoff": "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours."
     },
     {
       "part_number": 2,
-      "title": "Ink From Three Years Ahead",
-      "description": "The lone survivor confronts the implications of the future logbook while a mysterious shadow stalks his every step.",
+      "title": "The Reversing Clock Inside The Cup",
+      "description": "Kaelen discovers his reflection is aging backward as the temporal anomaly spreads across the cafe.",
       "tags": [
         "manga",
-        "anime",
+        "temporal anomaly",
+        "dark fantasy",
+        "anime short",
         "mystery",
-        "samurai",
-        "time",
-        "survival",
-        "sea",
-        "shorts"
+        "webtoon",
+        "scifi"
       ],
       "hashtags": [
         "#manga",
-        "#mystery",
-        "#anime",
-        "#story"
+        "#scifi",
+        "#webtoon",
+        "#animation"
       ],
       "beats": [
         {
-          "text": "I spun around on the wooden dock, but the fog had already swallowed the speaker whole.",
-          "emotion": "tense",
+          "text": "Time does not just vanish. It consumes whatever pours it.",
+          "emotion": "whisper",
           "speaker": "narrator"
         },
         {
-          "text": "I flipped back to the very first page to see when this madness supposedly began.",
-          "emotion": "calm",
+          "text": "My reflection in the espresso glass was missing two years of my life.",
+          "emotion": "tense",
           "speaker": "protagonist"
         },
         {
-          "text": "The voyage logs detail every single choice I would make over the next thirty-six months.",
+          "text": "The cafe clocks spun backward, ticking in reverse against all physics.",
           "emotion": "intense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Step away from the counter, kid, before your entire existence is erased.",
+          "emotion": "tense",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "A second customer stepped out of the shadows, holding a matching cup.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        }
+      ],
+      "scene_prompts": [
+        "Kaelen staring into a reflective espresso machine glass",
+        "Digital wall clock spinning its hands furiously backward",
+        "Blue energy tendrils creeping across the cafe floor tiles",
+        "Kaelen backing away in fear with wide amber eyes",
+        "A mysterious cloaked figure emerging from the dark corner",
+        "Close up of the second black cup with a different futuristic label",
+        "Sparks flying from the broken cafe terminal screen",
+        "Kaelen gripping his futuristic apron in sheer panic",
+        "The mysterious figure pointing toward the front glass doors",
+        "Outside the window, the city street lights flickering into nothingness"
+      ],
+      "cliffhanger_or_payoff": "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow."
+    },
+    {
+      "part_number": 3,
+      "title": "Serving Your Own Future Self",
+      "description": "The terrifying truth behind the coffee chain's temporal menu is finally revealed.",
+      "tags": [
+        "dark fantasy",
+        "manga",
+        "temporal twist",
+        "anime",
+        "webtoon",
+        "mystery",
+        "scifi"
+      ],
+      "hashtags": [
+        "#manga",
+        "#darkfantasy",
+        "#webtoon",
+        "#mystery"
+      ],
+      "beats": [
+        {
+          "text": "Every cup served is a life borrowed from a version of you that never was.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "How can I serve myself a drink from a year I have not reached yet?",
+          "emotion": "tense",
           "speaker": "protagonist"
         },
         {
-          "text": "Including the exact second I decide to pull my blade against my own commander.",
+          "text": "Because you already drank it, Kaelen, three years ago in another timeline.",
+          "emotion": "intense",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "The cup shattered, releasing a blinding torrent of liquid memories.",
           "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "The future is not a path you walk, traveler, it is a cage you built.",
+          "text": "I saw my own hands pulling the lever, dooming myself to the loop.",
+          "emotion": "tense",
+          "speaker": "protagonist"
+        }
+      ],
+      "scene_prompts": [
+        "Kaelen confronting the mysterious figure across the counter",
+        "Close up of the second receipt showing Kaelen's exact employee ID",
+        "Shattering ceramic cup exploding into shards of blue light",
+        "Torrent of glowing memories swirling around the cafe room",
+        "Visions of past and future timelines flashing in the air",
+        "Kaelen holding his head in pain as memories flood his mind",
+        "The futuristic coffee machine glowing with blinding temporal energy",
+        "Reflections of multiple Kaelens appearing in the broken glass",
+        "Dark shadows closing in around the service counter",
+        "Kaelen reaching out his hand toward the central brewing lever"
+      ],
+      "cliffhanger_or_payoff": "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe."
+    },
+    {
+      "part_number": 4,
+      "title": "The Final Pour Of Eternity",
+      "description": "Kaelen faces the ultimate choice at the edge of time, sealing the fate of the cosmic cafe.",
+      "tags": [
+        "dark fantasy",
+        "manga",
+        "finale",
+        "anime short",
+        "webtoon",
+        "scifi twist",
+        "masterpiece"
+      ],
+      "hashtags": [
+        "#manga",
+        "#anime",
+        "#webtoon",
+        "#darkfantasy"
+      ],
+      "beats": [
+        {
+          "text": "Pour the final cup, and time itself will finally stand still.",
           "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "I brewed the dark liquid, watching the temporal scales balance out.",
+          "emotion": "calm",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Drink it, and the infinite loop breaks forever at last.",
+          "emotion": "intense",
+          "speaker": "mysterious"
+        },
+        {
+          "text": "I took the single sip, and the entire universe went completely silent.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Welcome to your first day on the job.",
+          "emotion": "calm",
           "speaker": "mysterious"
         }
       ],
       "scene_prompts": [
-        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, looking frantically across an empty wooden dock.",
-        "Close up of the logbook pages flipping rapidly in the dim light.",
-        "A dramatic manga panel highlighting handwritten dates from three years in the future.",
-        "The navigator touching his hand to the hilt of a katana at his side.",
-        "A flashback silhouette of a captain pointing toward the ocean horizon.",
-        "Intense close up of the navigator's eye reflecting ink writing.",
-        "The harbor water rippling strangely beneath the wooden pylons.",
-        "The mysterious figure stepping out of the shadows just far enough to reveal a captain's badge.",
-        "The navigator drawing his blade half an inch with a sharp metallic scrape."
+        "Kaelen holding the ultimate glowing cup with steady hands",
+        "Pouring dark espresso that shines with galactic star patterns",
+        "The mysterious figure smiling softly as the clock hands stop",
+        "Kaelen raising the cup to his lips with amber eyes glowing",
+        "Drinking the final beverage as blinding white light fills the scene",
+        "The entire futuristic city freezing in absolute standstill",
+        "Shattering glass reforming into a pristine, peaceful cafe counter",
+        "Kaelen standing alone behind the sparkling clean espresso bar",
+        "A new customer walking through the front door from the void",
+        "Final close up of a fresh receipt printing the current exact second"
       ],
-      "cliffhanger_or_payoff": "The blade in his hand began to rust away into dust matching the age of the sunken ship."
-    },
-    {
-      "part_number": 3,
-      "title": "The Blade That Rusted in Advance",
-      "description": "Confronting the rotting steel of his weapon, the survivor realizes time is unraveling around his every movement.",
-      "tags": [
-        "manga",
-        "anime",
-        "mystery",
-        "samurai",
-        "time",
-        "survival",
-        "sea",
-        "shorts"
-      ],
-      "hashtags": [
-        "#manga",
-        "#mystery",
-        "#anime",
-        "#story"
-      ],
-      "beats": [
-        {
-          "text": "Steel does not turn to red powder in seconds unless the timeline itself has fractured.",
-          "emotion": "intense",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Why did you order the abandonment before the ice even touched our keel?",
-          "emotion": "tense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "Because ice can be avoided, young swordsman, but destiny requires a sacrifice at sea.",
-          "emotion": "calm",
-          "speaker": "antagonist"
-        },
-        {
-          "text": "The captain stepped forward into the lantern light, untouched by the freezing spray.",
-          "emotion": "shock",
-          "speaker": "narrator"
-        },
-        {
-          "text": "You are reading your own execution, and the pen is already out of ink.",
-          "emotion": "whisper",
-          "speaker": "antagonist"
-        }
-      ],
-      "scene_prompts": [
-        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, staring at his crumbling iron sword blade.",
-        "Red rust particles floating in the air like glowing embers.",
-        "The captain emerging fully from the fog wearing a pristine formal naval uniform.",
-        "Close up of the captain's calm, knowing smile under the harbor lamp.",
-        "Manga impact lines radiating behind the two men facing off on the pier.",
-        "The logbook slipping from the navigator's trembling fingers toward the wooden planks.",
-        "Slow motion shot of the book opening to a page covered in blank white space.",
-        "The captain resting his hand casually on an undamaged saber.",
-        "The navigator lowering his broken weapon as realization hits his face."
-      ],
-      "cliffhanger_or_payoff": "The blank page in the logbook began to fill itself with the final heartbeat of the world."
-    },
-    {
-      "part_number": 4,
-      "title": "The Final Blank Page",
-      "description": "The ultimate truth behind the futuristic logbook is revealed as the loop of time closes on the icy shore.",
-      "tags": [
-        "manga",
-        "anime",
-        "mystery",
-        "samurai",
-        "time",
-        "survival",
-        "sea",
-        "shorts"
-      ],
-      "hashtags": [
-        "#manga",
-        "#mystery",
-        "#anime",
-        "#story"
-      ],
-      "beats": [
-        {
-          "text": "The ink poured itself onto the paper without a hand to guide the pen.",
-          "emotion": "shock",
-          "speaker": "narrator"
-        },
-        {
-          "text": "If the future is already written, then every choice I made tonight was an illusion.",
-          "emotion": "tense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "Not an illusion, traveler, simply a story waiting for its reader to finish drowning.",
-          "emotion": "calm",
-          "speaker": "antagonist"
-        },
-        {
-          "text": "I dropped the logbook into the dark water, refusing to turn another predetermined page.",
-          "emotion": "intense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The book sank, yet the words remained glowing in the air, waiting for tomorrow.",
-          "emotion": "whisper",
-          "speaker": "narrator"
-        }
-      ],
-      "scene_prompts": [
-        "The weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, watching black ink bleed across empty paper.",
-        "Close up of glowing letters hovering in mid-air above the wooden planks.",
-        "The navigator's face illuminated by the eerie blue light of the floating text.",
-        "The captain standing silently with his eyes closed in quiet acceptance.",
-        "The logbook falling in slow motion toward the dark harbor water below.",
-        "A massive splash as the book hits the surface without making a ripple.",
-        "The text in the air hardening into solid steel lines of script.",
-        "Wide shot of the harbor fading away into absolute white light.",
-        "The navigator smiling as he walks forward into the endless horizon."
-      ],
-      "cliffhanger_or_payoff": "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun."
+      "cliffhanger_or_payoff": "And so the eternal shift began anew, one cup at a time."
     }
   ],
   "part_outlines": [
-    "The voice speaking from the fog belonged to the captain who supposedly died years ago.",
-    "The blade in his hand began to rust away into dust matching the age of the sunken ship.",
-    "The blank page in the logbook began to fill itself with the final heartbeat of the world.",
-    "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun."
+    "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours.",
+    "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow.",
+    "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe.",
+    "And so the eternal shift began anew, one cup at a time."
   ],
-  "last_cliffhanger": "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun.",
+  "last_cliffhanger": "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "KAtvga4Ryuw",
-      "url": "https://youtube.com/watch?v=KAtvga4Ryuw",
-      "title": "The Captain Who Ordered Abandonment Before Impact (Part 1/4)"
-    },
-    {
-      "part": 2,
-      "video_id": "sQNTzqeX4sU",
-      "url": "https://youtube.com/watch?v=sQNTzqeX4sU",
-      "title": "Ink From Three Years Ahead (Part 2/4)"
-    },
-    {
-      "part": 3,
-      "video_id": "LgskySzjZFs",
-      "url": "https://youtube.com/watch?v=LgskySzjZFs",
-      "title": "The Blade That Rusted in Advance (Part 3/4)"
-    },
-    {
-      "part": 4,
-      "video_id": "ANY_weXEme4",
-      "url": "https://youtube.com/watch?v=ANY_weXEme4",
-      "title": "The Final Blank Page (Part 4/4)"
+      "video_id": "0_UK6nK8D4Y",
+      "url": "https://youtube.com/watch?v=0_UK6nK8D4Y",
+      "title": "The Coffee Cup From Two Years In The Future (Part 1/4)"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 898,
-    "output_tokens": 2332,
-    "total_tokens": 3230
+    "prompt_tokens": 904,
+    "output_tokens": 2311,
+    "total_tokens": 3215
   }
 }
