@@ -4,7 +4,7 @@
   "genre": "a samurai or wandering blade duel of wits with a moral twist",
   "character_sheet": "A weathered young maritime navigator with short dark hair, wearing a high-collared navy captain jacket, holding a glowing leather-bound logbook, manga art style, dramatic cel-shading.",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -253,13 +253,19 @@
     "The blank page in the logbook began to fill itself with the final heartbeat of the world.",
     "He walked into the fog unarmed, knowing he was the author of the storm that had not yet begun."
   ],
-  "last_cliffhanger": "The voice speaking from the fog belonged to the captain who supposedly died years ago.",
+  "last_cliffhanger": "The blade in his hand began to rust away into dust matching the age of the sunken ship.",
   "uploads": [
     {
       "part": 1,
       "video_id": "KAtvga4Ryuw",
       "url": "https://youtube.com/watch?v=KAtvga4Ryuw",
       "title": "The Captain Who Ordered Abandonment Before Impact (Part 1/4)"
+    },
+    {
+      "part": 2,
+      "video_id": "sQNTzqeX4sU",
+      "url": "https://youtube.com/watch?v=sQNTzqeX4sU",
+      "title": "Ink From Three Years Ahead (Part 2/4)"
     }
   ],
   "saga_tokens": {
