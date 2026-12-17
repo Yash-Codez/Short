@@ -4,7 +4,7 @@
   "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
   "character_sheet": "Kaelen, a young 22-year-old barista with tousled dark blue hair, wearing a sleek black futuristic apron over a high-collared grey uniform shirt, expressive amber eyes.",
   "total_parts": 4,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -253,13 +253,19 @@
     "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe.",
     "And so the eternal shift began anew, one cup at a time."
   ],
-  "last_cliffhanger": "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours.",
+  "last_cliffhanger": "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow.",
   "uploads": [
     {
       "part": 1,
       "video_id": "0_UK6nK8D4Y",
       "url": "https://youtube.com/watch?v=0_UK6nK8D4Y",
       "title": "The Coffee Cup From Two Years In The Future (Part 1/4)"
+    },
+    {
+      "part": 2,
+      "video_id": "OomjCu7fmGU",
+      "url": "https://youtube.com/watch?v=OomjCu7fmGU",
+      "title": "The Reversing Clock Inside The Cup (Part 2/4)"
     }
   ],
   "saga_tokens": {
