@@ -28,6 +28,11 @@ REDDIT_FEEDS = [
     "https://www.reddit.com/r/manga/top.json?t=week&limit=6",
 ]
 
+# Primary competitor channel(s) tracked directly on every research run
+COMPETITOR_CHANNELS = [
+    ("Primary Competitor (@s6ayxx9)", "https://www.youtube.com/@s6ayxx9/shorts"),
+]
+
 # (niche_bucket, search_query, sp_filter)
 # EgIYAQ%3D%3D = Short (<4 min), EgQIAxgB = This week, EgQIBBgB = This month
 YT_SHORTS_QUERIES = [
@@ -43,14 +48,17 @@ YT_SHORTS_QUERIES = [
 NOISE_KEYWORDS = ("tv serial", "full episode", "episode ", "live stream", "reaction mashup", "trailer")
 
 
-def _extract_yt_short_cards(query: str, sp: str, limit: int = 5) -> List[dict]:
-    """Extracts Short IDs + fallback card metadata from YouTube search results."""
+def _extract_yt_short_cards(query_or_url: str, sp: str = "", limit: int = 5) -> List[dict]:
+    """Extracts Short IDs + fallback card metadata from YouTube search or channel /shorts."""
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9",
         "Cookie": "CONSENT=YES+cb; SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiA_LyaBg",
     }
-    url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query)}&sp={sp}"
+    if query_or_url.startswith("http"):
+        url = query_or_url
+    else:
+        url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(query_or_url)}&sp={sp}"
     r = requests.get(url, headers=headers, timeout=15)
     if r.status_code != 200:
         return []
@@ -153,11 +161,42 @@ def _fetch_short_details_and_transcript(vid: str) -> Optional[dict]:
 
 
 def scrape_yt_benchmarks() -> List[dict]:
-    """Scrapes real YouTube Shorts (channel, views, duration, opening hook & transcript)
-    for our 3 niches so Hermes learns from actual viral Shorts scripts."""
-    results: List[dict] = []
+    """Scrapes primary competitor @s6ayxx9 Shorts + real niche YouTube Shorts
+    (channel, views, duration, opening hook & transcript)."""
+    competitor_results: List[dict] = []
+    niche_results: List[dict] = []
     seen_vids = set()
 
+    # 1. Primary competitor channel (@s6ayxx9)
+    for label, ch_url in COMPETITOR_CHANNELS:
+        try:
+            cards = _extract_yt_short_cards(ch_url, limit=10)
+            for card in cards:
+                vid = card["video_id"]
+                if vid in seen_vids:
+                    continue
+                seen_vids.add(vid)
+                info = _fetch_short_details_and_transcript(vid)
+                if not info and card.get("title"):
+                    info = {
+                        "video_id": vid,
+                        "channel": "@s6ayxx9",
+                        "title": card["title"],
+                        "views": 0,
+                        "views_formatted": card.get("views_text", "")[:40],
+                        "duration_sec": 20,
+                        "url": f"https://youtube.com/shorts/{vid}",
+                        "opening_hook": "",
+                        "transcript_excerpt": "",
+                    }
+                if info:
+                    info["niche"] = label
+                    info["niche_query"] = ch_url
+                    competitor_results.append(info)
+        except Exception:
+            continue
+
+    # 2. Broad niche Shorts queries
     for niche, query, sp in YT_SHORTS_QUERIES:
         try:
             cards = _extract_yt_short_cards(query, sp, limit=4)
@@ -183,12 +222,13 @@ def scrape_yt_benchmarks() -> List[dict]:
                 if info:
                     info["niche"] = niche
                     info["niche_query"] = query
-                    results.append(info)
+                    niche_results.append(info)
         except Exception:
             continue
 
-    # Rank highest-view real Shorts first, keeping entries with transcripts visible
-    results.sort(key=lambda x: (1 if x.get("transcript_excerpt") else 0, x.get("views", 0)), reverse=True)
+    competitor_results.sort(key=lambda x: x.get("views", 0), reverse=True)
+    niche_results.sort(key=lambda x: (1 if x.get("transcript_excerpt") else 0, x.get("views", 0)), reverse=True)
+    results = (competitor_results[:8] + niche_results[:12])[:20]
 
     if results:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -196,13 +236,14 @@ def scrape_yt_benchmarks() -> List[dict]:
             json.dumps(
                 {
                     "scraped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                    "benchmarks": results[:18],
+                    "primary_competitor": "https://www.youtube.com/@s6ayxx9",
+                    "benchmarks": results,
                 },
                 indent=2,
             ),
             encoding="utf-8",
         )
-    return results[:18]
+    return results
 
 
 class ResearchedIdea(BaseModel):
@@ -374,16 +415,18 @@ def run_research() -> List[dict]:
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     prompt = (
         "You are the lead viral YouTube Shorts researcher & script strategist.\n"
+        "OUR ONLY PRIMARY COMPETITOR: https://www.youtube.com/@s6ayxx9 (manhwa/anime edits, "
+        "15-31s punchy ego/mindset/matchup Shorts like 'Agree Or Not', 'It's Me Vs Me', 'Bro Thinking He Is Main Character').\n"
         "CHANNEL NICHES (strictly align every idea to one of these 3 niches):\n"
-        "1. Dark Manga (Original dark-fantasy / psychological-thriller manga stories, curses, betrayals, twists).\n"
-        "2. Sheru Bhai (Hinglish anthropomorphic lion mafia/street-comedy boss reels like ToonVerse AI).\n"
-        "3. Untold Warrior (Mythic anime action duels, underdog training, god-slaying clashes).\n\n"
-        "Study the REAL viral YouTube Shorts transcripts & opening hooks below. Notice how winning Shorts:\n"
-        "- Open in-media-res with immediate conflict, dialogue, or a shocking reversal in <12 words.\n"
-        "- Never start with slow exposition ('In a world where...' or 'Once upon a time...').\n"
-        "Invent 10-12 100% ORIGINAL high-retention Shorts premises + cold-open hook lines inspired by these live signals.\n"
+        "1. Dark Manga (Original dark-fantasy / manhwa-style thriller stories, curses, betrayals, 'Agree Or Not' twists).\n"
+        "2. Sheru Bhai (Hinglish anthropomorphic lion mafia/street-comedy boss reels).\n"
+        "3. Untold Warrior (Mythic anime action duels, main-character energy, underdog vs god clashes).\n\n"
+        "Study @s6ayxx9's top Shorts & transcripts below. Notice how winning Shorts:\n"
+        "- Open in-media-res with immediate conflict, ego/mindset clash, or a shocking reversal in <12 words.\n"
+        "- Use provocative, debate-sparking titles ('Agree Or Not', 'Wrong Question', 'Main Character').\n"
+        "Invent 10-12 100% ORIGINAL high-retention Shorts premises + cold-open hook lines to outperform @s6ayxx9.\n"
         "NEVER use copyrighted character names or copy stories verbatim.\n\n"
-        f"Live scraped Shorts transcripts & niche signals:\n{raw_text}\n\n"
+        f"Live scraped @s6ayxx9 + niche Shorts signals:\n{raw_text}\n\n"
         "Return JSON matching ResearchBatch."
     )
     gen_config = types.GenerateContentConfig(

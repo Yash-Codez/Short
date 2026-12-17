@@ -9,7 +9,7 @@ set +a
 
 PROMPT="Run your autonomous YouTube Self-Learning & Growth loop using the youtube-shorts-studio skill:
 1. Run .venv/bin/python -m src.hermes_cli stats to pull YouTube performance stats into data/yt_stats.json.
-2. Run .venv/bin/python -m src.hermes_cli research to scrape real viral YouTube Shorts (with opening_hook & transcript_excerpt in data/competitor_benchmarks.json) and refresh data/researched_topics.json.
+2. Run .venv/bin/python -m src.hermes_cli research to scrape our primary competitor https://www.youtube.com/@s6ayxx9 and niche Shorts (into data/competitor_benchmarks.json) and refresh data/researched_topics.json.
 3. Read data/competitor_benchmarks.json, data/yt_stats.json, data/used_topics.json (last 15 entries), and data/active_series.json. Update data/hermes_learnings.json with REAL winning_hooks (<15 words extracted from top scraped Shorts transcripts), concrete script prompt_rules (pacing, dialogue, cold-open structure), avoid_patterns, and updated_at.
 4. Write a concise, data-backed growth brief to data/growth_brief.md citing REAL Shorts from data/competitor_benchmarks.json (channel, exact views, duration, URL, and why their opening_hook works), plus your recommended next topic from data/researched_topics.json and its <15-word opening script hook."
 
