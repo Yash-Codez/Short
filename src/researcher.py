@@ -331,6 +331,38 @@ def save_researched_topics(items: List[dict]) -> None:
     )
 
 
+def load_curated_topics() -> List[dict]:
+    path = config.DATA_DIR / "curated_topics.json"
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def pick_curated_topic(category: Optional[str] = None, mark_used: bool = True) -> Optional[dict]:
+    items = load_curated_topics()
+    if not items:
+        return None
+    pool = [x for x in items if not x.get("used")]
+    if not pool:
+        pool = items
+    if category:
+        cat_pool = [x for x in pool if category.lower() in x.get("category", "").lower()]
+        if cat_pool:
+            pool = cat_pool
+    chosen = random.choice(pool)
+    if mark_used:
+        for x in items:
+            if x.get("title") == chosen.get("title"):
+                x["used"] = True
+                break
+        (config.DATA_DIR / "curated_topics.json").write_text(json.dumps(items, indent=2), encoding="utf-8")
+    return chosen
+
+
 def pick_random_topic(mark_used: bool = True) -> Optional[dict]:
     items = load_researched_topics()
     if not items:

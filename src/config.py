@@ -87,13 +87,13 @@ LOCAL_DEDUP_LIMIT = 200
 # AI-generated filler — see the note on YouTube's "inauthentic content"
 # policy in the README before you change this.
 CONTENT_ANGLES = [
+    "Emergency Broadcasts & Strange Signals — analog horror warning or eerie transmission",
+    "Forbidden Places & Unwritten Rules — chilling survival rule in a restricted location",
+    "Late-Night Warnings & Everyday Creepy Habits — uncanny rule about mirrors, doors, or 3 AM",
+    "Unexplained Folklore & Why Mysteries — eerie 'why' phenomenon with a dark twist",
+    "Glitches, Mimics & Uncanny Encounters — doppelganger, mimic, or reality glitch thriller",
     "a dark fantasy tale about a cursed artifact with an unexpected cost",
-    "a cyberpunk sci-fi story about a memory broker or rogue android twist",
-    "a supernatural mystery set in a quiet town with a strict hidden rule",
-    "a samurai or wandering blade duel of wits with a moral twist",
     "a psychological thriller about a time loop or doppelganger dilemma",
-    "a post-apocalyptic survival story about a lone courier and a relic",
-    "a fantasy academy or trial underdog who wins through a clever trick",
 ]
 
 TARGET_SCRIPT_WORDS = "110-150"   # ≈ 45-60 seconds spoken at the rate below

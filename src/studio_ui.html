@@ -381,8 +381,9 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <h2 style="margin:0;">Trending Research &amp; Spider Topic Selector</h2>
           <div style="display:flex;gap:8px;">
+            <button type="button" id="btnCuratedPick" style="padding:6px 12px;font-size:12px;">Pick Curated (100)</button>
             <button type="button" id="btnResearch" class="secondary" style="padding:6px 12px;font-size:12px;">Scrape Trending Now</button>
-            <button type="button" id="btnSpiderPick" style="padding:6px 12px;font-size:12px;">Spider Pick Topic</button>
+            <button type="button" id="btnSpiderPick" class="secondary" style="padding:6px 12px;font-size:12px;">Spider Pick Topic</button>
           </div>
         </div>
         <div class="spider-arena" id="spiderArena">
@@ -610,6 +611,21 @@
       $("spiderBot").style.left = pick.x + "%";
       $("spiderBot").style.top = pick.y + "%";
     }, 2800);
+
+    $("btnCuratedPick").onclick = async () => {
+      const res = await fetch("/api/topics/curated", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!res.ok) { setStatus(data.error || "No curated topics", "err"); return; }
+      const t = data.topic;
+      $("customPremise").value = `${t.title} (${t.category})`;
+      if (t.hook_style) $("hookStyle").value = t.hook_style;
+      $("spiderHint").textContent = `Curated [${t.category}]: ${t.title}`;
+      setStatus(`Picked curated topic: "${t.title}"`, "ok");
+    };
 
     $("btnSpiderPick").onclick = () => {
       if (!spiderNodes.length) return;

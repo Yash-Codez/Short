@@ -174,6 +174,17 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"active_series": None})
                 return
 
+            if path == "/api/topics/curated":
+                picked = researcher.pick_curated_topic(
+                    category=payload.get("category") or None,
+                    mark_used=False,
+                )
+                if not picked:
+                    self._send_json(404, {"error": "No curated topics found"})
+                    return
+                self._send_json(200, {"topic": picked})
+                return
+
             if path == "/api/channels/create":
                 ch = channels.create_channel(
                     name=payload.get("name", ""),
