@@ -3,11 +3,16 @@ Free Manga/Manhwa Scraper & Auto-Panel Clipper (MangaDex Public API, zero key).
 Downloads chapter pages and slices them along white/black panel gutters into
 clean individual panel clipouts for 30-35s Manhwa Force-style recap Shorts.
 """
+import sys
 from pathlib import Path
 from typing import List, Optional
 
 import requests
 from PIL import Image, ImageStat
+
+from . import config
+
+KUMIKO_DIR = config.ROOT_DIR / "third_party" / "kumiko_repo"
 
 MANGADEX_API = "https://api.mangadex.org"
 HEADERS = {"User-Agent": "ShortMangaRecap/1.0 (educational-recap-studio)"}
@@ -96,110 +101,59 @@ def fetch_chapter_pages(
     return saved
 
 
-def _split_1d_gutters(std_vals: List[float], min_span: int, var_thresh: float = 18.0) -> List[tuple[int, int]]:
-    """Finds contiguous content bands separated by uniform white/black gutters."""
-    bands: List[tuple[int, int]] = []
-    start: Optional[int] = None
-    gap = 0
-    max_gap = 10  # bridge tiny linework gaps inside a single panel
-
-    for i, val in enumerate(std_vals):
-        if val > var_thresh:
-            if start is None:
-                start = i
-            gap = 0
-        else:
-            if start is not None:
-                gap += 1
-                if gap > max_gap:
-                    end = i - gap
-                    if end - start >= min_span:
-                        bands.append((start, end))
-                    start = None
-                    gap = 0
-    if start is not None:
-        end = len(std_vals) - 1
-        if end - start >= min_span:
-            bands.append((start, end))
-    return bands
-
-
-def _row_col_std(gray: Image.Image, horizontal: bool = True) -> List[float]:
-    """Fast pure-Pillow row or column standard deviation on a downscaled grayscale image."""
-    w, h = gray.size
-    if horizontal:
-        small = gray.resize((min(120, w), h))
-        sw, sh = small.size
-        px = list(small.getdata())
-        out = []
-        for y in range(sh):
-            row = px[y * sw:(y + 1) * sw]
-            mean = sum(row) / sw
-            var = sum((v - mean) ** 2 for v in row) / sw
-            out.append(var ** 0.5)
-        return out
-    else:
-        small = gray.resize((w, min(120, h)))
-        sw, sh = small.size
-        px = list(small.getdata())
-        out = []
-        for x in range(sw):
-            col = px[x::sw]
-            mean = sum(col) / sh
-            var = sum((v - mean) ** 2 for v in col) / sh
-            out.append(var ** 0.5)
-        return out
-
-
 def slice_panels_from_pages(
     page_paths: List[Path],
     out_dir: Path,
     target_count: int = 14,
 ) -> List[Path]:
-    """Automatically slices manga/manhwa pages along panel gutters into
-    individual high-contrast panel clipouts."""
+    """Uses njean42/kumiko (OpenCV contour & LSD segment panel detection) to
+    extract clean, reading-order manga/manhwa panel cutouts."""
     out_dir.mkdir(parents=True, exist_ok=True)
     panels: List[Path] = []
+
+    if str(KUMIKO_DIR) not in sys.path:
+        sys.path.insert(0, str(KUMIKO_DIR))
+    from kumikolib import Kumiko
 
     for page_path in page_paths:
         if len(panels) >= target_count:
             break
         try:
+            kumiko = Kumiko({"min_panel_size_ratio": 0.12, "panel_expansion": False})
+            kumiko.parse_images([str(page_path)])
+            infos = kumiko.get_infos()
+            bboxes = infos[-1].get("panels", []) if infos else []
             with Image.open(page_path) as im:
                 rgb = im.convert("RGB")
-                gray = rgb.convert("L")
+                pw, ph = rgb.size
         except Exception:
             continue
 
-        w, h = rgb.size
-        if h < 200 or w < 200:
-            continue
+        if not bboxes:
+            bboxes = [[0, 0, pw, ph]]
 
-        row_std = _row_col_std(gray, horizontal=True)
-        y_bands = _split_1d_gutters(row_std, min_span=max(140, int(h * 0.12)))
-        if not y_bands:
-            y_bands = [(0, h)]
-
-        for y0, y1 in y_bands:
+        for x, y, w, h in bboxes:
             if len(panels) >= target_count:
                 break
-            strip_gray = gray.crop((0, y0, w, y1))
-            col_std = _row_col_std(strip_gray, horizontal=False)
-            x_bands = _split_1d_gutters(col_std, min_span=max(140, int(w * 0.25)))
-            if not x_bands:
-                x_bands = [(0, w)]
+            if w < 240 or h < 240:
+                continue
+            crop = rgb.crop((x, y, x + w, y + h))
+            if max(ImageStat.Stat(crop).stddev) < 16.0:
+                continue
 
-            for x0, x1 in x_bands:
-                if len(panels) >= target_count:
-                    break
-                panel = rgb.crop((x0, y0, x1, y1))
-                if max(ImageStat.Stat(panel).stddev) < 16.0:
-                    continue
+            # For very tall vertical webtoon panels, split into 2 overlapping 9:16-friendly cutouts
+            if h > w * 1.95 and len(panels) + 1 < target_count:
+                win_h = int(w * 1.45)
+                for y_off in (0, max(0, h - win_h)):
+                    sub = crop.crop((0, y_off, w, min(h, y_off + win_h)))
+                    dest = out_dir / f"panel_{len(panels):02d}.png"
+                    sub.save(dest, format="PNG")
+                    panels.append(dest)
+            else:
                 dest = out_dir / f"panel_{len(panels):02d}.png"
-                panel.save(dest, format="PNG")
+                crop.save(dest, format="PNG")
                 panels.append(dest)
 
-    # Fallback if a single page had no detectable gutters
     if not panels and page_paths:
         for idx, p in enumerate(page_paths[:target_count]):
             dest = out_dir / f"panel_{idx:02d}.png"
