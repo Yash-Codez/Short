@@ -264,14 +264,19 @@ class StudioHandler(BaseHTTPRequestHandler):
             if path == "/api/generate-script":
                 mode = payload.get("story_mode", "standalone")
                 if mode == "series_new":
-                    parts = max(2, min(5, int(payload.get("series_parts", 4))))
-                    s_state = script_gen.create_full_four_part_saga(
+                    parts = max(4, min(8, int(payload.get("series_parts", 6) or 6)))
+                    s_state = script_gen.create_series_bible(
                         angle=payload.get("angle") or None,
-                        num_parts=parts,
+                        total_parts=parts,
                         custom_premise=payload.get("custom_premise") or None,
                     )
                     series_manager.save_series(s_state)
-                    script = script_gen.get_pregenerated_part(s_state, 1)
+                    script = script_gen.generate_series_part(
+                        s_state,
+                        hook_style=payload.get("hook_style") or None,
+                        target_words=payload.get("target_words") or None,
+                    )
+                    series_manager.save_series(s_state)
                 elif mode == "series_next":
                     s_state = series_manager.load_series()
                     if not series_manager.has_pending_part(s_state):

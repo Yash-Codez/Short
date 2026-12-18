@@ -113,9 +113,15 @@
         <option value="standalone">Horror / Mystery (Dark-Red Frame 1)</option>
         <option value="manhwa_recap">Manhwa Recap (Kumiko Clipouts)</option>
         <option value="sheru">Sheru Bhai (Hinglish)</option>
-        <option value="series_new">Start 4-Part Series</option>
+        <option value="series_new">Start 6–8 Episode Series</option>
         <option value="series_next">Continue Active Series</option>
       </select>
+      <div id="seriesPartsWrap" style="display:none;margin-top:6px;">
+        <select id="seriesParts">
+          <option value="6" selected>6 Episodes (Story Bible + Rolling Summary)</option>
+          <option value="8">8 Episodes (Full Saga)</option>
+        </select>
+      </div>
       <div id="activeSeriesBox" class="status" style="display:none;"></div>
 
       <div id="manhwaBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(34,211,238,0.05);">
@@ -379,7 +385,9 @@
     };
 
     $("storyMode").onchange = () => {
-      $("manhwaBox").style.display = $("storyMode").value === "manhwa_recap" ? "block" : "none";
+      const m = $("storyMode").value;
+      $("manhwaBox").style.display = m === "manhwa_recap" ? "block" : "none";
+      $("seriesPartsWrap").style.display = m === "series_new" ? "block" : "none";
     };
 
     $("btnNewChannel").onclick = async () => {
@@ -522,7 +530,7 @@
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             story_mode: mode,
-            series_parts: 4,
+            series_parts: Number($("seriesParts").value || 6),
             target_words: "75-85",
             custom_premise: $("customPremise").value,
             manga_title: selectedManga.title || $("mangaSearchQuery").value.trim(),

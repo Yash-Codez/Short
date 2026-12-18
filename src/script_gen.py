@@ -41,7 +41,7 @@ class VideoScript(BaseModel):
         description="5-7 sequential story beats: hook, escalation, climax/twist, and brief outro"
     )
     title: str = Field(description="YouTube Shorts title under 90 chars including hook")
-    description: str = Field(description="2-3 sentence YouTube description plus #Shorts")
+    description: str = Field(description="Rich, detailed 4-5 sentence YouTube story lore & episode description (setting, stakes, mystery) + #Shorts")
     tags: List[str] = Field(description="8-10 relevant YouTube tags")
     hashtags: List[str] = Field(
         description="3-5 hashtags starting with '#' (e.g. '#MangaStory', '#OriginalManga')"
@@ -62,11 +62,12 @@ class VideoScript(BaseModel):
 class SeriesBible(BaseModel):
     series_title: str = Field(description="Short, memorable original manga saga title (2-5 words)")
     topic: str = Field(description="Short snake_case label for this series")
+    world_rules: str = Field(description="1-2 sentences defining the dark rule, curse, or setting governing all episodes")
     character_sheet: str = Field(
-        description="1 compact visual description of the main character(s) (hair, outfit, distinct mark) so every scene stays visually consistent"
+        description="1 compact visual description of the main character(s) (hair, outfit, distinct mark) for scenes 2+"
     )
     part_outlines: List[str] = Field(
-        description="Exactly N 1-sentence plot outlines, escalating from Part 1 hook/mystery to Part N twist/payoff"
+        description="Exactly N detailed 1-2 sentence plot outlines, escalating from Episode 1 hook/mystery to Episode N twist/payoff"
     )
 
 
@@ -391,10 +392,12 @@ def create_series_bible(
         "series_title": bible.series_title,
         "topic": bible.topic,
         "genre": chosen_angle,
+        "world_rules": bible.world_rules,
         "character_sheet": bible.character_sheet,
         "total_parts": total_parts,
         "completed_parts": 0,
         "part_outlines": outlines,
+        "rolling_summary": "",
         "last_cliffhanger": "",
         "uploads": [],
         "bible_tokens": token_info,
@@ -417,35 +420,52 @@ def generate_series_part(
     hook_rule = config.HOOK_STYLES.get(hook_key, next(iter(config.HOOK_STYLES.values())))
     words = target_words or config.TARGET_SCRIPT_WORDS
 
+    rolling_summary = series_state.get("rolling_summary", "")
+    world_rules = series_state.get("world_rules", "")
     if part_num == 1:
         arc_rule = (
-            f"This is Part 1 of {total_parts}. Open with a killer hook, establish the stakes, "
-            f"and END on an irresistible cliffhanger (e.g. teasing Part 2)."
+            f"Episode 1 of {total_parts}. Open with a visceral in-media-res hook, establish the dark rule, "
+            f"deliver a small micro-discovery, and END on an irresistible cliffhanger for Episode 2."
         )
     elif part_num < total_parts:
         arc_rule = (
-            f"This is Part {part_num} of {total_parts}. Open IMMEDIATELY off the previous cliffhanger "
-            f"('{last_cliffhanger}') with a 1-line hook, escalate the danger, and END on an even "
-            f"sharper cliffhanger for Part {part_num + 1}."
+            f"Episode {part_num} of {total_parts}. NEVER say 'welcome back'. Open IMMEDIATELY off the "
+            f"previous cliffhanger ('{last_cliffhanger}') with an in-media-res consequence hook, deliver a "
+            f"partial micro-payoff, then flip into a bigger threat/cliffhanger for Episode {part_num + 1}."
         )
     else:
         arc_rule = (
-            f"This is the FINAL Part ({part_num} of {total_parts}). Open immediately off the previous "
-            f"cliffhanger ('{last_cliffhanger}'), deliver the full shocking twist and payoff, and "
-            f"end on a resonant final line."
+            f"FINAL Episode ({part_num} of {total_parts}). Open immediately off '{last_cliffhanger}', "
+            f"deliver the full shocking twist and emotional payoff, and end on a chilling final line."
         )
 
+    summary_block = f"\nRolling summary so far: {rolling_summary}" if rolling_summary else ""
+    rules_block = f"\nWorld rule: {world_rules}" if world_rules else ""
     prompt = (
-        f"Series: {series_state['series_title']} (Genre: {series_state.get('genre', '')})\n"
-        f"Character visual consistency (use in scene_prompts): {series_state.get('character_sheet', '')}\n"
-        f"Plot for this part: {part_outline}\n"
-        f"Arc & cliffhanger rule: {arc_rule}\n"
+        f"Series: {series_state['series_title']} (Genre: {series_state.get('genre', '')}){rules_block}{summary_block}\n"
+        f"Character visual lock (use ONLY in scenes 2+, NEVER in scene 1): {series_state.get('character_sheet', '')}\n"
+        f"Detailed outline for Episode {part_num}: {part_outline}\n"
+        f"Arc & retention rule: {arc_rule}\n"
         f"Hook style: {hook_rule}\n"
-        f"Target total spoken words: {words}\n"
+        f"Target total spoken words: {words} (make every sentence rich, sensory, and detailed — NO thin 42-word summaries!).\n"
+        f"Write a rich 4-5 sentence YouTube description explaining the episode's lore and stakes.\n"
         f"Return JSON matching VideoScript."
     )
 
     script, token_info = _generate_once(prompt, schema=VideoScript)
+    critique = video_critic.critique_script(script)
+    if critique.verdict == "REWRITE" and critique.rewrite_directives:
+        print(f"      [critic] Ep {part_num} scored {critique.overall_score}/100 — rewriting...")
+        script, token_info = _generate_once(
+            f"{prompt}\n\nMANDATORY FIXES: {critique.rewrite_directives}",
+            schema=VideoScript,
+        )
+        critique = video_critic.critique_script(script)
+
+    # Update compact Rolling Summary (last ~420 chars) to keep token usage flat across 6-8 episodes
+    ep_note = f"Ep{part_num}: {script.cliffhanger_or_payoff or part_outline[:110]}"
+    updated_summary = f"{rolling_summary} | {ep_note}".strip(" |")[-420:]
+    series_state["rolling_summary"] = updated_summary
 
     part_tag = f"(Part {part_num}/{total_parts})"
     if f"part {part_num}" not in script.title.lower():
@@ -456,21 +476,22 @@ def generate_series_part(
     if prev_uploads:
         links = "\n".join(f"Part {u['part']}: {u['url']}" for u in prev_uploads)
         script.description = (
-            f"{series_state['series_title']} — Part {part_num} of {total_parts}\n\n"
-            f"{script.description}\n\nPrevious parts:\n{links}"
+            f"{series_state['series_title']} — Episode {part_num} of {total_parts}\n\n"
+            f"{script.description}\n\nPrevious episodes:\n{links}"
         )
     else:
         script.description = (
-            f"{series_state['series_title']} — Part 1 of {total_parts}\n\n{script.description}"
+            f"{series_state['series_title']} — Episode 1 of {total_parts}\n\n{script.description}"
         )
 
     if token_info.get("total_tokens"):
         print(
             f"      series part {part_num}/{total_parts} tokens: "
-            f"{token_info['prompt_tokens']} in / {token_info['output_tokens']} out ({token_info['model']})"
+            f"{token_info['prompt_tokens']} in / {token_info['output_tokens']} out ({token_info['model']}) | critic: {critique.overall_score}/100"
         )
 
     object.__setattr__(script, "_token_info", token_info)
+    object.__setattr__(script, "_critic_info", critique.model_dump())
     object.__setattr__(script, "_series_part", part_num)
     return script
 
