@@ -450,6 +450,81 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"items": list(reversed(feedback_store.load_feedback(15)))})
                 return
 
+            if path == "/api/regenerate-with-feedback":
+                prev_bid = (payload.get("build_id") or "").strip()
+                if not re.fullmatch(r"[A-Za-z0-9_-]+", prev_bid):
+                    self._send_json(400, {"error": "Build a video first"})
+                    return
+                prev_dir = STUDIO_WORK_DIR / prev_bid
+                existing_scenes = sorted(prev_dir.glob("scene_*.*")) or sorted((prev_dir / "manga_panels").glob("panel_*.*"))
+                if not existing_scenes:
+                    self._send_json(404, {"error": "No existing frames found to re-sync"})
+                    return
+
+                notes = (payload.get("notes") or "").strip()
+                rating = (payload.get("rating") or "").strip()
+                if notes or rating:
+                    feedback_store.record_human_feedback(
+                        build_id=prev_bid,
+                        title=payload.get("title", ""),
+                        rating=rating,
+                        notes=notes,
+                        topic=payload.get("topic", ""),
+                    )
+
+                fb_items = feedback_store.load_feedback(limit=60)
+                prev_fb = next((x for x in fb_items if x.get("build_id") == prev_bid), {})
+                new_script = script_gen.regenerate_with_feedback(
+                    title=payload.get("title", ""),
+                    beats=payload.get("beats", []),
+                    scene_prompts=payload.get("scene_prompts", []),
+                    human_notes=notes or prev_fb.get("human_feedback", {}).get("notes", ""),
+                    human_rating=rating or prev_fb.get("human_feedback", {}).get("rating", ""),
+                    ai_review=prev_fb.get("ai_review"),
+                )
+
+                new_bid = time.strftime("%Y%m%d-%H%M%S")
+                new_dir = STUDIO_WORK_DIR / new_bid
+                new_dir.mkdir(parents=True, exist_ok=True)
+
+                beats_dicts = [b.model_dump() for b in new_script.beats]
+                audio_path = new_dir / "voice.mp3"
+                word_timings, beat_meta = voice.synthesize_beats_detailed(
+                    beats_dicts,
+                    audio_path,
+                    narrator_voice=payload.get("narrator_voice") or config.TTS_VOICE,
+                    use_emotions=True,
+                    use_dialogue_voices=True,
+                )
+                ass_path = captions.build_ass(word_timings, new_dir / "captions.ass", words_per_chunk=1)
+                final_path = new_dir / "final.mp4"
+                render.render_video(
+                    audio_path, ass_path, existing_scenes, final_path, new_dir / "render_tmp",
+                    enable_pan=True, enable_mastering=True, enable_sfx=True,
+                    beat_meta=beat_meta, music_track=payload.get("music_track") or "auto",
+                )
+                duration = word_timings[-1].start + word_timings[-1].duration
+                size_mb = round(final_path.stat().st_size / (1024 * 1024), 2)
+                review_data = None
+                try:
+                    review_data = video_critic.review_rendered_video(
+                        final_path, title=new_script.title, beats=beats_dicts,
+                        build_id=new_bid, topic=new_script.topic,
+                    )
+                except Exception as exc:
+                    print(f"      (auto AI review skipped: {exc})")
+
+                self._send_json(200, {
+                    "build_id": new_bid,
+                    "video_url": f"/media/{new_bid}/final.mp4",
+                    "duration": round(duration, 1),
+                    "size_mb": size_mb,
+                    "script": new_script.model_dump(),
+                    "critic_info": getattr(new_script, "_critic_info", {}),
+                    "review": review_data,
+                })
+                return
+
             if path == "/api/upload":
                 build_id = payload.get("build_id", "")
                 if not re.fullmatch(r"[A-Za-z0-9_-]+", build_id):

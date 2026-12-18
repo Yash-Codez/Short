@@ -58,23 +58,26 @@ def compute_beat_synced_durations(
         durs[-1] += 0.5
         return durs
 
-    emotion_weight = {
-        "shock": 0.82,
-        "intense": 0.88,
-        "tense": 0.95,
-        "calm": 1.08,
-        "whisper": 1.12,
-    }
-    raw_weights: List[float] = []
+    # Subdivide each beat's exact duration across its assigned scenes so every
+    # narration beat boundary lands cleanly on a visual cut.
+    buckets: List[List[int]] = [[] for _ in range(len(beat_meta))]
     for i in range(num_scenes):
         b_idx = min(len(beat_meta) - 1, int(i * len(beat_meta) / num_scenes))
-        b = beat_meta[b_idx]
-        base = max(1.2, float(b.get("duration", 3.0)))
-        w = emotion_weight.get(b.get("emotion", "calm"), 1.0)
-        raw_weights.append(base * w)
+        buckets[b_idx].append(i)
 
-    total_w = sum(raw_weights) or 1.0
-    return [max(1.2, target_total * (w / total_w)) for w in raw_weights]
+    durs = [0.0] * num_scenes
+    for b_idx, scene_idxs in enumerate(buckets):
+        b_dur = max(1.0, float(beat_meta[b_idx].get("duration", 3.0)))
+        if not scene_idxs:
+            continue
+        per = b_dur / len(scene_idxs)
+        for s_idx in scene_idxs:
+            durs[s_idx] = per
+
+    scale = total_duration / (sum(durs) or 1.0)
+    durs = [d * scale for d in durs]
+    durs[-1] += 0.5
+    return durs
 
 
 def _scene_emotions(beat_meta: Optional[List[dict]], num_scenes: int) -> List[str]:

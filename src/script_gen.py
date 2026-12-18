@@ -658,6 +658,45 @@ def generate_manhwa_recap_script(
     return script
 
 
+def regenerate_with_feedback(
+    title: str,
+    beats: List[dict],
+    scene_prompts: List[str],
+    human_notes: str = "",
+    human_rating: str = "",
+    ai_review: Optional[dict] = None,
+) -> VideoScript:
+    """Rewrites beats & scene alignment using human + AI review feedback so
+    narration audio, emotion holds, and frame transitions sync tightly."""
+    fb_lines = []
+    if human_notes:
+        fb_lines.append(f"Human feedback ({human_rating or 'note'}): {human_notes}")
+    if ai_review:
+        if ai_review.get("drop_off_risk"):
+            fb_lines.append(f"AI drop-off risk: {ai_review['drop_off_risk']}")
+        if ai_review.get("fixes_needed"):
+            fb_lines.append("AI fixes needed: " + "; ".join(ai_review["fixes_needed"]))
+    fb_block = "\n".join(fb_lines) or "Make the opening hook sharper, emotion holds stronger, and frame sync tighter."
+
+    beats_txt = "\n".join(f"[{b.get('emotion','tense')}|{b.get('speaker','narrator')}] {b.get('text','')}" for b in beats)
+    scenes_txt = "\n".join(f"{i+1}. {p}" for i, p in enumerate(scene_prompts))
+    prompt = (
+        f"Rewrite and tighten this 30-second YouTube Short script so the narration audio has deeper emotional feel "
+        f"and every beat aligns 1-to-1 with the visual scenes.\n\n"
+        f"Current Title: {title}\n"
+        f"Current Beats:\n{beats_txt}\n\n"
+        f"Current Scene Prompts (keep Frame 1 as dark-red iconic object, NO faces in scene 1):\n{scenes_txt}\n\n"
+        f"MANDATORY FEEDBACK TO APPLY:\n{fb_block}\n\n"
+        f"Target spoken words: {config.TARGET_SCRIPT_WORDS} (fits 30s ± 1s).\n"
+        f"Return JSON matching VideoScript."
+    )
+    script, token_info = _generate_once(prompt, schema=VideoScript)
+    critique = video_critic.critique_script(script)
+    object.__setattr__(script, "_token_info", token_info)
+    object.__setattr__(script, "_critic_info", critique.model_dump())
+    return script
+
+
 if __name__ == "__main__":
     result = generate_script(save_history=False)
     print(json.dumps(result.model_dump(), indent=2))

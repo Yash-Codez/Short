@@ -226,6 +226,7 @@
               </div>
               <div class="btn-row" style="margin-top:6px;">
                 <button type="button" id="btnSaveFeedback" class="secondary" style="padding:6px 12px;font-size:12px;" disabled>Save Feedback for Hermes</button>
+                <button type="button" id="btnRegenFeedback" style="padding:6px 12px;font-size:12px;" disabled>Regenerate Audio &amp; Sync With Feedback</button>
               </div>
               <div id="feedbackHistory" style="margin-top:8px;font-size:11px;color:var(--muted);max-height:110px;overflow:auto;"></div>
             </div>
@@ -583,7 +584,7 @@
         $("videoPreview").src = data.video_url + "?t=" + Date.now();
         $("buildPills").innerHTML = `<span class="pill">${data.duration}s</span><span class="pill">${data.size_mb} MB</span>`;
         $("sceneGrid").innerHTML = (data.scene_urls || []).map(u => `<img src="${u}" loading="lazy" />`).join("");
-        $("btnUpload").disabled = false; $("btnReview").disabled = false; $("btnSaveFeedback").disabled = false;
+        $("btnUpload").disabled = false; $("btnReview").disabled = false; $("btnSaveFeedback").disabled = false; $("btnRegenFeedback").disabled = false;
         if (data.review) showReviewBox(data.review);
         loadFeedbackHistory();
         setStatus("Built & AI-reviewed! Add your feedback below or upload when ready.", "ok");
@@ -629,6 +630,48 @@
         $("humanFeedbackNotes").value = "";
         setStatus("Feedback saved for Hermes Agent!", "ok");
       } catch (e) { setStatus(e.message, "err"); } finally { $("btnSaveFeedback").disabled = false; }
+    };
+
+    $("btnRegenFeedback").onclick = async () => {
+      if (!state.buildId) return;
+      const edited = collectEditedScript();
+      $("btnRegenFeedback").disabled = true; $("btnBuild").disabled = true; $("btnUpload").disabled = true;
+      setStatus("Regenerating script, Kokoro audio & beat-synced frames using feedback...");
+      try {
+        const mode = $("storyMode").value;
+        const res = await fetch("/api/regenerate-with-feedback", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            build_id: state.buildId,
+            title: edited.title,
+            topic: edited.topic || "",
+            beats: edited.beats,
+            scene_prompts: edited.scene_prompts,
+            rating: $("humanRating").value,
+            notes: $("humanFeedbackNotes").value.trim(),
+            narrator_voice: mode === "sheru" ? "hi-IN-MadhurNeural" : "en-US-ChristopherNeural",
+            music_track: $("musicTrack").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Regeneration failed");
+        state.buildId = data.build_id;
+        if (data.script) {
+          state.script = data.script;
+          $("titleInput").value = data.script.title || "";
+          $("descInput").value = data.script.description || "";
+          renderBeats(data.script.beats || []);
+          $("scenesInput").value = (data.script.scene_prompts || []).join("\n");
+        }
+        $("videoPreview").src = data.video_url + "?t=" + Date.now();
+        $("buildPills").innerHTML = `<span class="pill">${data.duration}s</span><span class="pill">${data.size_mb} MB</span>`;
+        if (data.review) showReviewBox(data.review);
+        loadFeedbackHistory();
+        $("btnUpload").disabled = false;
+        setStatus("Regenerated audio & frame sync using feedback!", "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally {
+        $("btnRegenFeedback").disabled = false; $("btnBuild").disabled = false;
+      }
     };
 
     $("btnUpload").onclick = async () => {
