@@ -213,6 +213,23 @@
             </div>
             <div id="reviewResult" class="status" style="display:none;"></div>
             <div id="uploadResult" class="status" style="display:none;"></div>
+
+            <div style="margin-top:12px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(124,92,255,0.06);">
+              <label style="margin-top:0;">Reel Feedback (Saved for Hermes Agent)</label>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;">
+                <select id="humanRating">
+                  <option value="good">Good (Keep Style)</option>
+                  <option value="fix">Needs Fix</option>
+                  <option value="bad">Weak / Redo</option>
+                </select>
+                <input id="humanFeedbackNotes" placeholder="What worked or felt off? (e.g. hook slow, frame 1 great)" />
+              </div>
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" id="btnSaveFeedback" class="secondary" style="padding:6px 12px;font-size:12px;" disabled>Save Feedback for Hermes</button>
+              </div>
+              <div id="feedbackHistory" style="margin-top:8px;font-size:11px;color:var(--muted);max-height:110px;overflow:auto;"></div>
+            </div>
+
             <label style="margin-top:14px;">Frames / Panel Cutouts</label>
             <div class="scene-grid" id="sceneGrid"></div>
           </div>
@@ -280,6 +297,29 @@
       renderMusicTracks(cfg.music_tracks || []);
       renderActiveSeries(cfg.active_series);
       loadResearchTopics();
+      loadFeedbackHistory();
+    }
+
+    async function loadFeedbackHistory() {
+      const data = await (await fetch("/api/feedback")).json();
+      renderFeedbackList(data.items || []);
+    }
+
+    function renderFeedbackList(items) {
+      const box = $("feedbackHistory");
+      if (!items.length) { box.textContent = "No reel feedback yet."; return; }
+      box.innerHTML = items.slice(0, 6).map(it => {
+        const ai = it.ai_review ? `AI ${it.ai_review.overall_score}/100` : "no AI";
+        const hf = it.human_feedback ? ` • You[${it.human_feedback.rating}]: ${it.human_feedback.notes}` : "";
+        return `<div style="padding:3px 0;border-bottom:1px solid var(--border);"><b>${it.title || it.build_id}</b> — ${ai}${hf}</div>`;
+      }).join("");
+    }
+
+    function showReviewBox(r) {
+      if (!r) return;
+      const box = $("reviewResult"); box.style.display = "block";
+      box.className = r.publish_ready ? "status ok" : "status err";
+      box.innerHTML = `<b>AI Review: ${r.overall_score}/100 (${r.publish_ready ? "PUBLISH READY" : "NEEDS FIX"})</b><br/>Hook: ${r.hook_0_3s_score} • Feel: ${r.narration_feel_score} • Sync: ${r.visual_sync_score}<br/><b>Risk:</b> ${r.drop_off_risk}`;
     }
 
     async function loadResearchTopics() {
@@ -517,6 +557,8 @@
         const res = await fetch("/api/build-video", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            title: edited.title,
+            topic: edited.topic || "",
             beats: edited.beats,
             scene_prompts: edited.scene_prompts,
             narrator_voice: mode === "sheru" ? "hi-IN-MadhurNeural" : "en-US-ChristopherNeural",
@@ -541,8 +583,10 @@
         $("videoPreview").src = data.video_url + "?t=" + Date.now();
         $("buildPills").innerHTML = `<span class="pill">${data.duration}s</span><span class="pill">${data.size_mb} MB</span>`;
         $("sceneGrid").innerHTML = (data.scene_urls || []).map(u => `<img src="${u}" loading="lazy" />`).join("");
-        $("btnUpload").disabled = false; $("btnReview").disabled = false;
-        setStatus("Built! Run AI Human Review or preview before uploading.", "ok");
+        $("btnUpload").disabled = false; $("btnReview").disabled = false; $("btnSaveFeedback").disabled = false;
+        if (data.review) showReviewBox(data.review);
+        loadFeedbackHistory();
+        setStatus("Built & AI-reviewed! Add your feedback below or upload when ready.", "ok");
       } catch (e) { setStatus(e.message, "err"); } finally { $("btnBuild").disabled = false; }
     };
 
@@ -555,13 +599,36 @@
       try {
         const res = await fetch("/api/review-video", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ build_id: state.buildId, title: edited.title, beats: edited.beats }),
+          body: JSON.stringify({ build_id: state.buildId, title: edited.title, topic: edited.topic || "", beats: edited.beats }),
         });
         const r = await res.json();
         if (!res.ok) throw new Error(r.error || "Review failed");
-        box.className = r.publish_ready ? "status ok" : "status err";
-        box.innerHTML = `<b>${r.overall_score}/100 (${r.publish_ready ? "PUBLISH READY" : "NEEDS FIX"})</b><br/>Hook: ${r.hook_0_3s_score} • Feel: ${r.narration_feel_score} • Sync: ${r.visual_sync_score}<br/><b>Risk:</b> ${r.drop_off_risk}`;
+        showReviewBox(r);
+        loadFeedbackHistory();
       } catch (e) { box.className = "status err"; box.textContent = e.message; } finally { $("btnReview").disabled = false; }
+    };
+
+    $("btnSaveFeedback").onclick = async () => {
+      if (!state.buildId) return;
+      const edited = collectEditedScript();
+      $("btnSaveFeedback").disabled = true;
+      try {
+        const res = await fetch("/api/feedback", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            build_id: state.buildId,
+            title: edited.title,
+            topic: edited.topic || "",
+            rating: $("humanRating").value,
+            notes: $("humanFeedbackNotes").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Save failed");
+        renderFeedbackList(data.items || []);
+        $("humanFeedbackNotes").value = "";
+        setStatus("Feedback saved for Hermes Agent!", "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally { $("btnSaveFeedback").disabled = false; }
     };
 
     $("btnUpload").onclick = async () => {

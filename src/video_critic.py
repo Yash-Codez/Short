@@ -15,7 +15,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from . import config
+from . import config, feedback_store
 
 
 class ScriptCritique(BaseModel):
@@ -87,7 +87,13 @@ def _measure_video_signals(video_path: Path) -> dict:
         return {"duration_sec": 0.0, "size_mb": 0.0}
 
 
-def review_rendered_video(video_path: Path, title: str = "", beats: Optional[List[dict]] = None) -> dict:
+def review_rendered_video(
+    video_path: Path,
+    title: str = "",
+    beats: Optional[List[dict]] = None,
+    build_id: str = "",
+    topic: str = "",
+) -> dict:
     """Uploads the rendered MP4 to Gemini Multimodal so it watches & listens
     to the actual video + audio, returning a structured human-style review."""
     if not video_path.is_file():
@@ -147,4 +153,7 @@ def review_rendered_video(video_path: Path, title: str = "", beats: Optional[Lis
     if review_obj is None:
         raise RuntimeError("All Gemini models failed during multimodal video review")
 
-    return {**review_obj.model_dump(), "signals": signals}
+    result = {**review_obj.model_dump(), "signals": signals}
+    if build_id:
+        feedback_store.record_ai_review(build_id, title, result, topic=topic)
+    return result

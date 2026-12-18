@@ -13,7 +13,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from . import config, researcher, video_critic
+from . import config, feedback_store, researcher, video_critic
 
 RETRYABLE_CODES = {429, 500, 503}
 MAX_RETRIES_PER_MODEL = 3
@@ -167,6 +167,17 @@ def _load_hermes_learnings() -> str:
             parts.append("Rules: " + "; ".join(d["prompt_rules"][:3]))
         if d.get("avoid_patterns"):
             parts.append("Avoid: " + "; ".join(d["avoid_patterns"][:2]))
+        recent_fb = feedback_store.load_feedback(limit=3)
+        fb_notes = []
+        for fb in reversed(recent_fb):
+            hf = fb.get("human_feedback", {})
+            if hf.get("notes"):
+                fb_notes.append(f"Human({hf.get('rating','') or 'note'}): {hf['notes']}")
+            ar = fb.get("ai_review", {})
+            if ar.get("fixes_needed"):
+                fb_notes.append("AI Fix: " + ar["fixes_needed"][0])
+        if fb_notes:
+            parts.append("Recent reel feedback to apply: " + " | ".join(fb_notes[:4]))
         return "\n".join(parts)
     except Exception:
         return ""

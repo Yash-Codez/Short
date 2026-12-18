@@ -10,7 +10,7 @@ set +a
 PROMPT="Run your autonomous YouTube Self-Learning & Growth loop using the youtube-shorts-studio skill:
 1. Run .venv/bin/python -m src.hermes_cli stats to pull @healthy_haldi stats into data/yt_stats.json.
 2. Run .venv/bin/python -m src.hermes_cli research to scrape @s6ayxx9 + niche Shorts into data/competitor_benchmarks.json and compute data/gap_analysis.json.
-3. Read data/gap_analysis.json, data/competitor_benchmarks.json, data/used_topics.json (last 15 entries), and data/active_series.json. Update data/hermes_learnings.json with winning_hooks, title_formulas, winning_hashtags, prompt_rules, avoid_patterns, and updated_at.
+3. Read data/gap_analysis.json, data/competitor_benchmarks.json, data/reel_feedback.json (AI reviewer scores/fixes + human feedback notes), data/used_topics.json (last 15 entries), and data/active_series.json. Update data/hermes_learnings.json with winning_hooks, title_formulas, winning_hashtags, prompt_rules, avoid_patterns, and updated_at.
 4. Write a concise, strictly factual growth brief to data/growth_brief.md using ONLY exact view counts and URLs from data/gap_analysis.json and data/competitor_benchmarks.json, plus your recommended next topic from data/researched_topics.json and its <12-word opening hook."
 
 /home/ubuntu/hermes-agent/.venv/bin/hermes chat \

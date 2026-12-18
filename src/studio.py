@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, channels, config, gpu_registry, manga_scraper, music, render, researcher, script_gen, series_manager, video_critic, visuals, voice, youtube_upload
+from . import captions, channels, config, feedback_store, gpu_registry, manga_scraper, music, render, researcher, script_gen, series_manager, video_critic, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -101,6 +101,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not graph and topics:
                 graph = researcher.build_knowledge_graph(topics, [])
             self._send_json(200, {"topics": topics, "graph": graph})
+            return
+
+        if path == "/api/feedback":
+            self._send_json(200, {"items": list(reversed(feedback_store.load_feedback(15)))})
             return
 
         if path == "/api/config":
@@ -390,12 +394,25 @@ class StudioHandler(BaseHTTPRequestHandler):
 
                 duration = word_timings[-1].start + word_timings[-1].duration
                 size_mb = round(final_path.stat().st_size / (1024 * 1024), 2)
+                review_data = None
+                try:
+                    review_data = video_critic.review_rendered_video(
+                        final_path,
+                        title=payload.get("title", ""),
+                        beats=beats,
+                        build_id=build_id,
+                        topic=payload.get("topic", ""),
+                    )
+                except Exception as exc:
+                    print(f"      (auto AI review skipped: {exc})")
+
                 self._send_json(200, {
                     "build_id": build_id,
                     "video_url": f"/media/{build_id}/final.mp4",
                     "scene_urls": [f"/media/{build_id}/{p.name}" for p in scene_images],
                     "duration": round(duration, 1),
                     "size_mb": size_mb,
+                    "review": review_data,
                 })
                 return
 
@@ -412,8 +429,25 @@ class StudioHandler(BaseHTTPRequestHandler):
                     final_path,
                     title=payload.get("title", ""),
                     beats=payload.get("beats", []),
+                    build_id=build_id,
+                    topic=payload.get("topic", ""),
                 )
                 self._send_json(200, review)
+                return
+
+            if path == "/api/feedback":
+                bid = (payload.get("build_id") or "").strip()
+                if not bid:
+                    self._send_json(400, {"error": "build_id is required"})
+                    return
+                feedback_store.record_human_feedback(
+                    build_id=bid,
+                    title=payload.get("title", ""),
+                    rating=payload.get("rating", ""),
+                    notes=payload.get("notes", ""),
+                    topic=payload.get("topic", ""),
+                )
+                self._send_json(200, {"items": list(reversed(feedback_store.load_feedback(15)))})
                 return
 
             if path == "/api/upload":

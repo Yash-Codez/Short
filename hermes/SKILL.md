@@ -20,7 +20,7 @@ Target Audience: India + Global Gen-Z / young-adult anime, dark-manga, and Sheru
    - `data/gap_analysis.json` (side-by-side comparison of `@healthy_haldi` avg/top/lowest views vs `@s6ayxx9` avg/top views & winning hashtags)
    - `data/researched_topics.json` & `data/knowledge_graph.json`
 3. **Update Self-Learning Rules (`data/hermes_learnings.json`):**
-   Read `data/gap_analysis.json`, `data/competitor_benchmarks.json`, `data/used_topics.json`, and `data/active_series.json`.
+   Read `data/gap_analysis.json`, `data/competitor_benchmarks.json`, `data/reel_feedback.json` (last 15 entries — both AI Reviewer scores/drop-off risks AND user's manual feedback), `data/used_topics.json`, and `data/active_series.json`.
    Write valid JSON to `data/hermes_learnings.json` with keys:
    - `winning_hooks`: 3-5 real `<12`-word cold-open hooks observed in `competitor_benchmarks.json` or `researched_topics.json`
    - `title_formulas`: 3-4 concrete title templates modeled on `@s6ayxx9`'s top-viewed Shorts (e.g., `"<Name> Ask Wrong Question"`, `"Agree Or Not | <Twist>"`)
