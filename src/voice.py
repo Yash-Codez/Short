@@ -373,6 +373,44 @@ def synthesize_beats_detailed(
                 capture_output=True, text=True, check=True,
             )
 
+    # Lock Short narration duration cleanly inside 29.0s - 31.0s (30s ± 1s)
+    min_sec = getattr(config, "TARGET_SHORT_MIN_SEC", 29.0)
+    max_sec = getattr(config, "TARGET_SHORT_MAX_SEC", 31.0)
+    cur_dur = _probe_duration(audio_path)
+    if cur_dur > max_sec:
+        factor = min(1.35, cur_dur / 30.0)
+        tmp_fit = audio_path.with_suffix(".fit.mp3")
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(audio_path), "-af", f"atempo={factor:.4f}", "-c:a", "libmp3lame", "-q:a", "2", str(tmp_fit)],
+            capture_output=True, text=True, check=True,
+        )
+        tmp_fit.replace(audio_path)
+        for wt in all_timings:
+            wt.start /= factor
+            wt.duration /= factor
+        for bm in beat_meta:
+            bm["start"] /= factor
+            bm["duration"] /= factor
+    elif cur_dur < min_sec:
+        # Gently slow down up to 0.88x, then pad any remaining gap as cliffhanger hold
+        factor = max(0.88, cur_dur / 29.5)
+        tmp_fit = audio_path.with_suffix(".fit.mp3")
+        af = f"atempo={factor:.4f},apad=whole_dur=29.5"
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(audio_path), "-af", af, "-t", "29.5", "-c:a", "libmp3lame", "-q:a", "2", str(tmp_fit)],
+            capture_output=True, text=True, check=True,
+        )
+        tmp_fit.replace(audio_path)
+        for wt in all_timings:
+            wt.start /= factor
+            wt.duration /= factor
+        for bm in beat_meta:
+            bm["start"] /= factor
+            bm["duration"] /= factor
+        new_dur = _probe_duration(audio_path)
+        if beat_meta and new_dur > (beat_meta[-1]["start"] + beat_meta[-1]["duration"]):
+            beat_meta[-1]["duration"] = new_dur - beat_meta[-1]["start"]
+
     return all_timings, beat_meta
 
 

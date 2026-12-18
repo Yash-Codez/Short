@@ -96,7 +96,9 @@ CONTENT_ANGLES = [
     "a psychological thriller about a time loop or doppelganger dilemma",
 ]
 
-TARGET_SCRIPT_WORDS = "110-150"   # ≈ 45-60 seconds spoken at the rate below
+TARGET_SCRIPT_WORDS = "75-85"    # ≈ 29-31 seconds spoken with emotion holds
+TARGET_SHORT_MIN_SEC = 29.0
+TARGET_SHORT_MAX_SEC = 31.0
 
 HOOK_STYLES = {
     "forbidden_rule": "Open with a strict, unsettling rule in this world and someone breaking it.",
