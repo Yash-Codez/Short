@@ -109,6 +109,7 @@ STORY & VOICE DESIGN:
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
 - Write for the EAR: short sentences, zero emojis, zero asterisks or stage directions.
+- FIRST FRAME RULE (scene_prompts[0]): Must depict ONE iconic, centered, minimalist focal object that visually defines Beat 1's exact scenario (e.g. a glowing crimson TV screen in a pitch-dark living room, a red 3:14 AM clock on a dark desk, a glowing red '13' elevator button) in a stark deep-charcoal + crimson-red palette with clean negative space (no cluttered crowds or deformed faces).
 - scene_prompts: 9-10 chronological visual prompts matching the beats (no text/bubbles)."""
 
 

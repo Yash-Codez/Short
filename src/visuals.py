@@ -219,6 +219,13 @@ def generate_scene_images(
         active = "custom_gpu"
 
     for i, prompt in enumerate(scene_prompts):
+        if i == 0:
+            prompt = (
+                "centered symmetrical composition, stark minimalist iconic focal object, "
+                "deep charcoal shadows with glowing crimson-red accent lighting, "
+                "clean negative space, high-contrast analog horror graphic novel keyframe, "
+                + prompt
+            )
         ext = ".mp4" if (active == "custom_gpu" and animate_video) else ".jpg"
         existing = work_dir / f"scene_{i:02d}{ext}"
         if existing.is_file() and existing.stat().st_size > 2000:
