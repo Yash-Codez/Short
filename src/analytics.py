@@ -101,11 +101,16 @@ def _scrape_public_video_stats(video_id: str) -> dict:
 
 
 def _parse_views_text(text: str) -> int:
-    m = re.search(r"([\d,.]+)\s*([KMB])?\s*views?", text, re.IGNORECASE)
+    m = re.search(r"([\d,.]+)\s*(thousand|million|billion|[KMB])?\s*views?", text, re.IGNORECASE)
     if not m:
         return 0
     num = float(m.group(1).replace(",", ""))
-    mult = {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get((m.group(2) or "").upper(), 1)
+    unit = (m.group(2) or "").lower()
+    mult = {
+        "k": 1_000, "thousand": 1_000,
+        "m": 1_000_000, "million": 1_000_000,
+        "b": 1_000_000_000, "billion": 1_000_000_000,
+    }.get(unit, 1)
     return int(num * mult)
 
 

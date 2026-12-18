@@ -8,17 +8,17 @@ set -a
 set +a
 
 PROMPT="Run your autonomous YouTube Self-Learning & Growth loop using the youtube-shorts-studio skill:
-1. Run .venv/bin/python -m src.hermes_cli stats to pull YouTube performance stats into data/yt_stats.json.
-2. Run .venv/bin/python -m src.hermes_cli research to scrape our primary competitor https://www.youtube.com/@s6ayxx9 and niche Shorts (into data/competitor_benchmarks.json) and refresh data/researched_topics.json.
-3. Read data/competitor_benchmarks.json, data/yt_stats.json, data/used_topics.json (last 15 entries), and data/active_series.json. Update data/hermes_learnings.json with REAL winning_hooks (<15 words extracted from top scraped Shorts transcripts), concrete script prompt_rules (pacing, dialogue, cold-open structure), avoid_patterns, and updated_at.
-4. Write a concise, data-backed growth brief to data/growth_brief.md citing REAL Shorts from data/competitor_benchmarks.json (channel, exact views, duration, URL, and why their opening_hook works), plus your recommended next topic from data/researched_topics.json and its <15-word opening script hook."
+1. Run .venv/bin/python -m src.hermes_cli stats to pull @healthy_haldi stats into data/yt_stats.json.
+2. Run .venv/bin/python -m src.hermes_cli research to scrape @s6ayxx9 + niche Shorts into data/competitor_benchmarks.json and compute data/gap_analysis.json.
+3. Read data/gap_analysis.json, data/competitor_benchmarks.json, data/used_topics.json (last 15 entries), and data/active_series.json. Update data/hermes_learnings.json with winning_hooks, title_formulas, winning_hashtags, prompt_rules, avoid_patterns, and updated_at.
+4. Write a concise, strictly factual growth brief to data/growth_brief.md using ONLY exact view counts and URLs from data/gap_analysis.json and data/competitor_benchmarks.json, plus your recommended next topic from data/researched_topics.json and its <12-word opening hook."
 
 /home/ubuntu/hermes-agent/.venv/bin/hermes chat \
   --oneshot --yolo --max-turns 15 \
   --in /home/ubuntu/Short \
   -q "$PROMPT"
 
-# Also push the concise growth brief to Telegram if configured
+# Push concise growth brief to Telegram if configured
 if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] && [ -f data/growth_brief.md ]; then
   /home/ubuntu/Short/.venv/bin/python -c "
 import os, requests

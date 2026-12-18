@@ -157,6 +157,10 @@ def _load_hermes_learnings() -> str:
         parts = []
         if d.get("winning_hooks"):
             parts.append("Winning hooks: " + "; ".join(d["winning_hooks"][:3]))
+        if d.get("title_formulas"):
+            parts.append("Title formulas: " + "; ".join(d["title_formulas"][:3]))
+        if d.get("winning_hashtags"):
+            parts.append("Use hashtags: " + " ".join(d["winning_hashtags"][:5]))
         if d.get("prompt_rules"):
             parts.append("Rules: " + "; ".join(d["prompt_rules"][:3]))
         if d.get("avoid_patterns"):

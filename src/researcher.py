@@ -48,6 +48,26 @@ YT_SHORTS_QUERIES = [
 NOISE_KEYWORDS = ("tv serial", "full episode", "episode ", "live stream", "reaction mashup", "trailer")
 
 
+def _parse_card_views(text: str) -> int:
+    m = re.search(r"([\d,.]+)\s*(thousand|million|billion|[KMB])?\s*views?", text, re.IGNORECASE)
+    if not m:
+        return 0
+    num = float(m.group(1).replace(",", ""))
+    unit = (m.group(2) or "").lower()
+    mult = {
+        "k": 1_000, "thousand": 1_000,
+        "m": 1_000_000, "million": 1_000_000,
+        "b": 1_000_000_000, "billion": 1_000_000_000,
+    }.get(unit, 1)
+    return int(num * mult)
+
+
+def _clean_card_title(acc: str) -> str:
+    # Strip trailing ", 11 thousand views - play Short"
+    cleaned = re.sub(r",\s*(?:[\d,.]+\s*(?:thousand|million|billion|[KMB])?\s*views?|no views).*$", "", acc, flags=re.IGNORECASE)
+    return cleaned.strip()[:110]
+
+
 def _extract_yt_short_cards(query_or_url: str, sp: str = "", limit: int = 5) -> List[dict]:
     """Extracts Short IDs + fallback card metadata from YouTube search or channel /shorts."""
     headers = {
@@ -80,7 +100,12 @@ def _extract_yt_short_cards(query_or_url: str, sp: str = "", limit: int = 5) -> 
                 acc = s.get("accessibilityText", "")
                 if vid and vid not in seen:
                     seen.add(vid)
-                    cards.append({"video_id": vid, "title": acc.split(",")[0][:110], "views_text": acc})
+                    cards.append({
+                        "video_id": vid,
+                        "title": _clean_card_title(acc),
+                        "views": _parse_card_views(acc),
+                        "views_text": acc,
+                    })
             elif "videoRenderer" in obj:
                 v = obj["videoRenderer"]
                 vid = v.get("videoId", "")
@@ -89,7 +114,13 @@ def _extract_yt_short_cards(query_or_url: str, sp: str = "", limit: int = 5) -> 
                 vw = v.get("viewCountText", {}).get("simpleText", "") or v.get("shortViewCountText", {}).get("simpleText", "")
                 if vid and vid not in seen and not any(k in title.lower() for k in NOISE_KEYWORDS):
                     seen.add(vid)
-                    cards.append({"video_id": vid, "title": title[:110], "channel": ch, "views_text": vw})
+                    cards.append({
+                        "video_id": vid,
+                        "title": title[:110],
+                        "channel": ch,
+                        "views": _parse_card_views(vw),
+                        "views_text": vw,
+                    })
             for val in obj.values():
                 walk(val)
         elif isinstance(obj, list):
@@ -178,14 +209,16 @@ def scrape_yt_benchmarks() -> List[dict]:
                 seen_vids.add(vid)
                 info = _fetch_short_details_and_transcript(vid)
                 if not info and card.get("title"):
+                    views = int(card.get("views", 0) or 0)
                     info = {
                         "video_id": vid,
                         "channel": "@s6ayxx9",
                         "title": card["title"],
-                        "views": 0,
-                        "views_formatted": card.get("views_text", "")[:40],
+                        "views": views,
+                        "views_formatted": f"{views:,} views" if views else card.get("views_text", "")[:40],
                         "duration_sec": 20,
                         "url": f"https://youtube.com/shorts/{vid}",
+                        "hashtags": re.findall(r"#\w+", card["title"]),
                         "opening_hook": "",
                         "transcript_excerpt": "",
                     }
@@ -208,14 +241,16 @@ def scrape_yt_benchmarks() -> List[dict]:
                 info = _fetch_short_details_and_transcript(vid)
                 if not info and card.get("title"):
                     # Fallback for datacenter IPs where player API returns LOGIN_REQUIRED
+                    views = int(card.get("views", 0) or 0)
                     info = {
                         "video_id": vid,
                         "channel": card.get("channel") or f"YouTube Shorts ({niche})",
                         "title": card["title"],
-                        "views": 0,
-                        "views_formatted": card.get("views_text", "")[:40],
+                        "views": views,
+                        "views_formatted": f"{views:,} views" if views else card.get("views_text", "")[:40],
                         "duration_sec": 60,
                         "url": f"https://youtube.com/shorts/{vid}",
+                        "hashtags": re.findall(r"#\w+", card["title"]),
                         "opening_hook": "",
                         "transcript_excerpt": "",
                     }
@@ -456,8 +491,52 @@ def run_research() -> List[dict]:
             added += 1
     save_researched_topics(existing[:60])
     build_knowledge_graph(existing[:60], benchmarks)
-    print(f"[researcher] Scraped {len(benchmarks)} real Shorts, added {added} new ideas (total {len(existing[:60])}) + Knowledge Graph")
+    build_gap_analysis(benchmarks)
+    print(f"[researcher] Scraped {len(benchmarks)} real Shorts, added {added} new ideas (total {len(existing[:60])}) + Knowledge Graph + Gap Analysis")
     return existing[:60]
+
+
+def build_gap_analysis(benchmarks: List[dict]) -> dict:
+    """Computes a strictly factual comparison between @healthy_haldi and @s6ayxx9
+    so Hermes cites real numbers and extracts concrete title/hashtag/hook wins."""
+    ours: List[dict] = []
+    if config.YT_STATS_FILE.exists():
+        try:
+            ours = json.loads(config.YT_STATS_FILE.read_text(encoding="utf-8")).get("videos", [])
+        except Exception:
+            ours = []
+
+    comp = [b for b in benchmarks if "@s6ayxx9" in b.get("niche", "") or "@s6ayxx9" in b.get("channel", "")]
+    our_views = [int(v.get("views", 0) or 0) for v in ours]
+    comp_views = [int(b.get("views", 0) or 0) for b in comp]
+
+    tag_counts: dict = {}
+    for b in comp:
+        for tag in re.findall(r"#\w+", b.get("title", "")):
+            tl = tag.lower()
+            tag_counts[tl] = tag_counts.get(tl, 0) + 1
+    top_tags = [k for k, _ in sorted(tag_counts.items(), key=lambda kv: kv[1], reverse=True)[:8]]
+
+    gap = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "our_channel": {
+            "handle": "@healthy_haldi",
+            "videos_sampled": len(ours),
+            "avg_views": round(sum(our_views) / max(1, len(our_views)), 1),
+            "top_videos": sorted(ours, key=lambda x: int(x.get("views", 0) or 0), reverse=True)[:3],
+            "lowest_videos": sorted(ours, key=lambda x: int(x.get("views", 0) or 0))[:3],
+        },
+        "competitor": {
+            "handle": "@s6ayxx9",
+            "videos_sampled": len(comp),
+            "avg_views": round(sum(comp_views) / max(1, len(comp_views)), 1),
+            "top_videos": sorted(comp, key=lambda x: int(x.get("views", 0) or 0), reverse=True)[:5],
+            "winning_hashtags": top_tags,
+        },
+    }
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (config.DATA_DIR / "gap_analysis.json").write_text(json.dumps(gap, indent=2), encoding="utf-8")
+    return gap
 
 
 if __name__ == "__main__":
