@@ -3,282 +3,130 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Manga Shorts Control Studio</title>
+  <title>Shorts Control Studio</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --panel: #131722;
-      --panel-2: #191f2e;
-      --border: #262f45;
-      --text: #e7ecf7;
-      --muted: #8e9ab5;
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --bg: #0b0e14; --panel: #131823; --panel-2: #1a2130;
+      --border: #283247; --text: #e6ebf5; --muted: #8b98b1;
+      --accent: #7c5cff; --accent-2: #22d3ee; --ok: #22c55e; --err: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #171b2d, var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.45;
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
     }
     header {
-      padding: 18px 28px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: rgba(11, 13, 18, 0.85);
-      backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0e131d;
     }
-    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    header h1 { margin: 0; font-size: 17px; }
     .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--accent-2);
+      font-size: 12px; color: var(--accent-2); background: rgba(34,211,238,.1);
+      border: 1px solid rgba(34,211,238,.28); padding: 4px 10px; border-radius: 999px;
     }
     main {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 22px;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
+      display: grid; grid-template-columns: 380px 1fr; gap: 18px;
+      padding: 18px 24px; max-width: 1480px; margin: 0 auto;
     }
-    @media (max-width: 980px) {
-      main { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      margin: 0 0 12px; font-size: 14px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
     }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 10px 0 5px;
+    label { display: block; font-size: 12px; color: var(--muted); margin: 11px 0 5px; }
+    select, input, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font: inherit; font-size: 13px;
     }
-    select, input[type="text"], textarea {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    textarea { resize: vertical; min-height: 64px; }
-    .toggles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .toggle {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .toggle input { accent-color: var(--accent); }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    textarea { min-height: 68px; resize: vertical; }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     button {
-      border: 0;
-      border-radius: 9px;
-      padding: 10px 15px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: opacity 0.15s, transform 0.05s;
+      background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
     }
-    button:hover:not(:disabled) { opacity: 0.92; }
-    button:active:not(:disabled) { transform: translateY(1px); }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.success { background: var(--ok); color: #052e16; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.secondary { background: #26314a; }
-    button.success { background: #15803d; }
     .status {
-      margin-top: 12px;
-      font-size: 13px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: pre-wrap;
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px; font-size: 12px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
     }
-    .status.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-    .status.err { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .beat-row {
-      display: grid;
-      grid-template-columns: 1fr 115px 125px;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: start;
-    }
-    .scene-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .scene-grid img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .preview-wrap {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 18px;
-      align-items: start;
-      margin-top: 14px;
-    }
-    @media (max-width: 720px) {
-      .preview-wrap { grid-template-columns: 1fr; }
-    }
-    video {
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      background: #000;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status.ok { border-color: rgba(34,197,94,.45); color: #86efac; }
+    .status.err { border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    .pill-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .pill {
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--accent-2);
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
     }
+    .beat-row {
+      display: grid; grid-template-columns: 1fr 105px 115px; gap: 8px;
+      margin-bottom: 7px; align-items: start;
+    }
+    .beat-row textarea { min-height: 44px; }
+    .preview-wrap { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 820px) { .preview-wrap { grid-template-columns: 1fr; } }
+    video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 10px; border: 1px solid var(--border); }
+    .scene-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+    .scene-grid img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
     .spider-arena {
-      position: relative;
-      height: 280px;
-      background: radial-gradient(circle at center, #141c2f 0%, #090c14 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-top: 10px;
+      position: relative; height: 220px; border-radius: 10px; overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #1a2136 0%, #0b0e14 85%);
+      border: 1px solid var(--border); margin-top: 8px;
     }
-    .web-node.hub {
-      border-color: rgba(124, 92, 255, 0.7);
-      background: rgba(124, 92, 255, 0.18);
-      color: #ddd6fe;
-      font-weight: 600;
-    }
-    .web-node.channel {
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fde68a;
-      font-size: 10px;
-    }
+    .spider-arena svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .web-node {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(25, 31, 46, 0.92);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-      z-index: 2;
+      position: absolute; transform: translate(-50%, -50%); padding: 4px 8px;
+      border-radius: 999px; font-size: 11px; background: var(--panel-2);
+      border: 1px solid var(--border); color: var(--text); cursor: pointer; white-space: nowrap;
     }
-    .web-node.active {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
-      color: #67e8f9;
-      transform: translate(-50%, -50%) scale(1.08);
-    }
-    #spiderBot {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      transform: translate(-50%, -50%);
-      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 5;
-      pointer-events: none;
-      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6));
-    }
-    @keyframes legWiggle {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(6deg); }
-    }
-    #spiderBot svg { width: 100%; height: 100%; animation: legWiggle 0.45s infinite ease-in-out; }
+    .web-node.root { background: rgba(124,92,255,.25); border-color: var(--accent); font-weight: 700; }
+    .web-node.hub { background: rgba(34,211,238,.12); border-color: rgba(34,211,238,.4); color: #a5f3fc; }
+    .web-node.idea:hover, .web-node.idea.active { border-color: var(--accent-2); background: rgba(34,211,238,.25); }
+    .spider-bot { position: absolute; font-size: 20px; transform: translate(-50%, -50%); pointer-events: none; transition: left 0.7s ease, top 0.7s ease; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Manga Shorts Control Studio</h1>
-    <span class="badge" id="tokenBadge">Token-Optimized Pipeline • Free Tiers Only</span>
+    <h1>Shorts Control Studio</h1>
+    <span class="badge">30s ± 1s • Dark-Red Frame 1 • Kokoro Emotion Voice • Phonk Beat-Drop</span>
   </header>
 
   <main>
     <section class="card">
-      <h2>1. Story &amp; Production Controls</h2>
+      <h2>1. Create Short</h2>
 
-      <label>Channel Profile (Isolated Tokens &amp; History)</label>
+      <label>Channel</label>
       <div style="display:flex;gap:8px;align-items:center;">
         <select id="channelSelect" style="flex:1;"></select>
-        <button type="button" id="btnNewChannel" class="secondary" style="padding:8px 10px;font-size:12px;white-space:nowrap;">+ Channel</button>
+        <button type="button" id="btnNewChannel" class="secondary" style="padding:8px 10px;font-size:12px;">+ Channel</button>
       </div>
       <div id="channelTokenHint" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
 
-      <label>Story Mode</label>
+      <label>Mode</label>
       <select id="storyMode">
-        <option value="standalone">Standalone Manga Story (1 Part)</option>
-        <option value="manhwa_recap">Manhwa Recap (Real MangaDex Clipouts • 33s)</option>
-        <option value="sheru">Sheru Bhai (Lion Mafia Boss • Hinglish)</option>
-        <option value="series_new">Start New Multi-Part Manga Series</option>
-        <option value="series_next">Continue Active Series (Next Part)</option>
+        <option value="standalone">Horror / Mystery (Dark-Red Frame 1)</option>
+        <option value="manhwa_recap">Manhwa Recap (Kumiko Clipouts)</option>
+        <option value="sheru">Sheru Bhai (Hinglish)</option>
+        <option value="series_new">Start 4-Part Series</option>
+        <option value="series_next">Continue Active Series</option>
       </select>
+      <div id="activeSeriesBox" class="status" style="display:none;"></div>
 
       <div id="manhwaBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(34,211,238,0.05);">
-        <label style="margin-top:0;">Search Free MangaDex (Manhwa / Manga)</label>
+        <label style="margin-top:0;">Search MangaDex</label>
         <div style="display:flex;gap:6px;">
-          <input id="mangaSearchQuery" placeholder="e.g. Gosu, Solo Leveling, Nano Machine" style="flex:1;" />
+          <input id="mangaSearchQuery" placeholder="e.g. Omniscient Reader" style="flex:1;" />
           <button type="button" id="btnSearchManga" style="padding:6px 12px;font-size:12px;">Search</button>
         </div>
         <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:6px;">
           <select id="mangaSelect"><option value="">Search a manga above...</option></select>
-          <input id="mangaChapter" type="number" min="1" value="1" placeholder="Ch #" title="Chapter number" />
+          <input id="mangaChapter" type="number" min="1" value="1" title="Chapter #" />
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
           <button type="button" id="btnPreviewPanels" class="secondary" style="flex:1;padding:6px 10px;font-size:12px;">Preview / Retake Frames</button>
@@ -286,150 +134,71 @@
         </div>
       </div>
 
-      <div id="seriesPartsWrap" style="display:none;">
-        <label>Number of Parts in Series</label>
-        <select id="seriesParts">
-          <option value="2">2 Parts</option>
-          <option value="3">3 Parts</option>
-          <option value="4" selected>4 Parts (Recommended — 4x Daily)</option>
-        </select>
+      <label>Topic / Premise</label>
+      <textarea id="customPremise" placeholder="Click 'Pick Curated (100)' or type your own hook/premise..."></textarea>
+      <div class="btn-row" style="margin-top:6px;">
+        <button type="button" id="btnCuratedPick" class="secondary" style="flex:1;font-size:12px;">Pick Curated (100)</button>
+        <button type="button" id="btnSpiderPick" class="secondary" style="flex:1;font-size:12px;">Spider Pick</button>
       </div>
 
-      <div id="activeSeriesBox" class="status" style="display:none;"></div>
-
-      <label>Genre / Story Angle</label>
-      <select id="angle"></select>
-
-      <label>Hook Style</label>
-      <select id="hookStyle"></select>
-
-      <label>Target Length</label>
-      <select id="targetWords">
-        <option value="75-85" selected>30s ± 1s (75–85 words)</option>
-        <option value="85-110">30–40s (85–110 words)</option>
-        <option value="110-150">45–60s (110–150 words)</option>
-      </select>
-
-      <label>Custom Premise (optional — overrides random idea)</label>
-      <textarea id="customPremise" placeholder="e.g. A blind mapmaker discovers every line he draws erases a real street..."></textarea>
-
-      <label>Visual Style</label>
-      <select id="visualStyle"></select>
-
-      <label>Image Provider</label>
-      <select id="imageProvider">
-        <option value="auto" selected>Auto (Cloudflare → Colab/Kaggle T4 GPU)</option>
-        <option value="custom_gpu">Colab / Kaggle T4 GPU (Custom URL)</option>
-        <option value="cloudflare">Cloudflare Workers AI Only</option>
-      </select>
-
-      <div id="customGpuWrap" style="display:none;">
-        <label>Colab / Kaggle GPU URL (trycloudflare.com)</label>
-        <input type="text" id="customGpuUrl" placeholder="https://xxxx.trycloudflare.com" />
-        <label>GPU API Token (optional)</label>
-        <input type="text" id="customGpuToken" placeholder="Paste token printed by notebook" />
-        <div class="btn-row" style="margin-top:8px;">
-          <button type="button" id="btnTestGpu" class="secondary" style="padding:6px 12px;font-size:12px;">Test GPU Connection</button>
-        </div>
-      </div>
-
-      <label>Narrator Voice (edge-tts)</label>
-      <select id="narratorVoice"></select>
-
-      <label>Captions</label>
-      <select id="wordsPerChunk">
-        <option value="1" selected>Word-by-word (1 word)</option>
-        <option value="2">2-word punchy bursts</option>
-        <option value="3">3-word bursts</option>
-      </select>
-
-      <label for="musicTrack">Storyline Anime Music (Weekly Pool)</label>
+      <label>Music (Weekly Phonk &amp; Anime Pool)</label>
       <div style="display:flex;gap:8px;align-items:center;">
         <select id="musicTrack" style="flex:1;"></select>
-        <button type="button" id="btnToggleAddMusic" class="secondary" style="padding:8px 10px;font-size:12px;white-space:nowrap;">+ Add Music</button>
+        <button type="button" id="btnToggleAddMusic" class="secondary" style="padding:8px 10px;font-size:12px;">+ Music</button>
       </div>
-      <div id="addMusicBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.03);">
+      <div id="addMusicBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input id="customMusicTitle" placeholder="Track title (e.g. Naruto Phonk)" />
+          <input id="customMusicTitle" placeholder="Track title" />
           <select id="customMusicMood">
-            <option value="anime_lore">Anime Lore / Mystery</option>
-            <option value="anime_battle">Anime Boss Battle</option>
-            <option value="anime_dark_thriller">Dark Thriller</option>
-            <option value="anime_swagger_trap">Swagger / Sheru Trap</option>
+            <option value="anime_battle">Battle Phonk</option>
+            <option value="anime_dark_thriller">Dark Phonk</option>
+            <option value="anime_swagger_trap">Swagger Trap</option>
+            <option value="anime_lore">Anime Lore</option>
           </select>
         </div>
         <div style="display:flex;gap:6px;">
-          <input id="customMusicSource" placeholder="Direct .mp3 URL or local file path (C:\...\song.mp3)" style="flex:1;" />
+          <input id="customMusicSource" placeholder="Direct .mp3 URL or C:\...\song.mp3" style="flex:1;" />
           <button type="button" id="btnAddMusic" style="padding:6px 12px;font-size:12px;">Save</button>
         </div>
       </div>
 
-      <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="useEmotions" checked /> Emotion Pacing</label>
-        <label class="toggle"><input type="checkbox" id="useDialogue" checked /> Dialogue Voices</label>
-        <label class="toggle"><input type="checkbox" id="enableSfx" checked /> Ambient + SFX</label>
-        <label class="toggle"><input type="checkbox" id="enableMastering" checked /> Voice Mastering</label>
-        <label class="toggle"><input type="checkbox" id="enablePan" checked /> 9:16 Pan Motion</label>
-        <label class="toggle"><input type="checkbox" id="animateVideo" /> AI Video Clips (SDXL→SVD)</label>
-      </div>
-
       <div class="btn-row">
-        <button id="btnScript">1. Generate Script</button>
-        <button id="btnBuild" class="secondary" disabled>2. Build Video</button>
+        <button id="btnScript" style="flex:1;">1. Generate Script</button>
+        <button id="btnBuild" class="secondary" style="flex:1;" disabled>2. Build Video</button>
       </div>
-
-      <div id="statusBox" class="status">Ready. Generate a script first, edit any beats or prompts if you like, then build &amp; preview before uploading.</div>
+      <div id="statusBox" class="status">Ready. Pick a curated topic or search MangaDex, then generate your 30s Short.</div>
     </section>
 
-    <section style="display:flex; flex-direction:column; gap:18px;">
+    <section style="display:flex;flex-direction:column;gap:18px;">
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <h2 style="margin:0;">Trending Research &amp; Spider Topic Selector</h2>
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="btnCuratedPick" style="padding:6px 12px;font-size:12px;">Pick Curated (100)</button>
-            <button type="button" id="btnResearch" class="secondary" style="padding:6px 12px;font-size:12px;">Scrape Trending Now</button>
-            <button type="button" id="btnSpiderPick" class="secondary" style="padding:6px 12px;font-size:12px;">Spider Pick Topic</button>
-          </div>
+          <h2 style="margin:0;">Trending Research &amp; Spider Web</h2>
+          <button type="button" id="btnResearch" class="secondary" style="padding:6px 12px;font-size:12px;">Scrape @s6ayxx9 &amp; Trends</button>
         </div>
         <div class="spider-arena" id="spiderArena">
-          <svg id="webLines" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></svg>
-          <div id="spiderBot" style="left:50%;top:50%;">
-            <svg viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="34" r="9" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
-              <circle cx="32" cy="21" r="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
-              <circle cx="29.5" cy="19.5" r="1.5" fill="#22d3ee"/>
-              <circle cx="34.5" cy="19.5" r="1.5" fill="#22d3ee"/>
-              <path d="M24 28 L10 18 M23 33 L8 32 M24 38 L10 46 M26 42 L15 54" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M40 28 L54 18 M41 33 L56 32 M40 38 L54 46 M38 42 L49 54" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
+          <svg id="webLines"></svg>
+          <div class="spider-bot" id="spiderBot" style="left:50%;top:50%;">🕷️</div>
         </div>
-        <div id="spiderHint" style="font-size:12px;color:var(--muted);margin-top:8px;">Spider crawls trending topics scraped from Google Trends &amp; Reddit. Click a node or press "Spider Pick Topic".</div>
+        <div id="spiderHint" style="font-size:12px;color:var(--muted);margin-top:8px;">Click any node on the web or use Pick Curated (100).</div>
       </div>
 
       <div class="card">
-        <h2>2. Script, Emotions &amp; Scene Prompts (Editable)</h2>
+        <h2>2. Script &amp; Scene Prompts</h2>
         <div class="pill-bar" id="metaPills"></div>
-
         <label>YouTube Title</label>
-        <input type="text" id="titleInput" placeholder="Generated title will appear here..." />
-
+        <input id="titleInput" placeholder="Generated title appears here..." />
         <label>YouTube Description</label>
-        <textarea id="descInput" placeholder="Generated description..."></textarea>
-
+        <textarea id="descInput" style="min-height:52px;"></textarea>
         <label>Story Beats (Text • Emotion • Speaker)</label>
         <div id="beatsContainer"></div>
-
-        <label>Manga Scene Prompts (one per line)</label>
-        <textarea id="scenesInput" style="min-height:130px;"></textarea>
+        <label>Scene Prompts (Frame 1 = Dark-Red Object • Scenes 2+ = Story)</label>
+        <textarea id="scenesInput" style="min-height:110px;"></textarea>
       </div>
 
       <div class="card">
-        <h2>3. Local Preview &amp; On-Demand YouTube Upload</h2>
+        <h2>3. Preview, AI Review &amp; Upload</h2>
         <div class="preview-wrap">
-          <div>
-            <video id="videoPreview" controls playsinline></video>
-          </div>
+          <div><video id="videoPreview" controls playsinline></video></div>
           <div>
             <div class="pill-bar" id="buildPills"></div>
             <label>Upload Privacy</label>
@@ -444,7 +213,7 @@
             </div>
             <div id="reviewResult" class="status" style="display:none;"></div>
             <div id="uploadResult" class="status" style="display:none;"></div>
-            <label style="margin-top:16px;">Generated Manga Panels</label>
+            <label style="margin-top:14px;">Frames / Panel Cutouts</label>
             <div class="scene-grid" id="sceneGrid"></div>
           </div>
         </div>
@@ -453,309 +222,32 @@
   </main>
 
   <script>
-    const state = { script: null, buildId: null, cfg: null };
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
+    const state = { cfg: null, script: null, buildId: null };
+    let researchedList = [], researchedGraph = { nodes: [], edges: [] }, spiderNodes = [];
+    let mangaCatalog = {}, panelPreview = { preview_id: "", panels: [], offset: 0 };
 
     function setStatus(msg, kind = "") {
       const box = $("statusBox");
       box.textContent = msg;
-      box.className = "status" + (kind ? " " + kind : "");
+      box.className = "status " + kind;
     }
-
-    function populateAngles() {
-      if (!state.cfg) return;
-      const isSheru = $("storyMode").value === "sheru";
-      const list = isSheru ? (state.cfg.sheru_angles || []) : (state.cfg.angles || []);
-      const label = isSheru ? "Random Sheru Bhai Scenario" : "Random Manga Genre";
-      $("angle").innerHTML = `<option value="">${label}</option>` +
-        list.map(a => `<option value="${a}">${a}</option>`).join("");
-    }
-
-    async function loadConfig() {
-      const res = await fetch("/api/config");
-      const cfg = await res.json();
-      state.cfg = cfg;
-      populateAngles();
-
-      const hookSel = $("hookStyle");
-      hookSel.innerHTML = `<option value="">Random Hook Style</option>` +
-        Object.keys(cfg.hook_styles).map(k => `<option value="${k}">${k.replaceAll("_", " ")}</option>`).join("");
-
-      const visSel = $("visualStyle");
-      visSel.innerHTML = Object.keys(cfg.visual_styles)
-        .map(k => `<option value="${k}" ${k === cfg.default_visual_style ? "selected" : ""}>${k.replaceAll("_", " ")}</option>`)
-        .join("");
-
-      const voiceSel = $("narratorVoice");
-      voiceSel.innerHTML = cfg.voices
-        .map(v => `<option value="${v.id}" ${v.id === cfg.default_voice ? "selected" : ""}>${v.label}</option>`)
-        .join("");
-
-      renderMusicTracks(cfg.music_tracks || []);
-      renderChannels(cfg.channels || []);
-      renderActiveSeries(cfg.active_series);
-      if (cfg.custom_gpu_url) $("customGpuUrl").value = cfg.custom_gpu_url;
-      if (cfg.custom_gpu_token) $("customGpuToken").value = cfg.custom_gpu_token;
-      loadResearchTopics();
-    }
-
-    function renderMusicTracks(tracks, selectSlug) {
-      const sel = $("musicTrack");
-      const prev = selectSlug || sel.value || "auto";
-      sel.innerHTML = `<option value="auto">Auto (Weekly Synced Anime Pool)</option><option value="off">Off (Voice + SFX Only)</option>` +
-        tracks.map(t => `<option value="${t.slug}">${t.custom ? "[Custom] " : ""}${t.title} (${(t.mood || "").replaceAll("_", " ")})</option>`).join("");
-      sel.value = prev;
-    }
-
-    $("btnToggleAddMusic").onclick = () => {
-      const box = $("addMusicBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    };
-
-    $("btnAddMusic").onclick = async () => {
-      const title = $("customMusicTitle").value.trim();
-      const mood = $("customMusicMood").value;
-      const source = $("customMusicSource").value.trim();
-      if (!source) { setStatus("Paste a direct .mp3 URL or local file path first.", "err"); return; }
-      $("btnAddMusic").disabled = true;
-      setStatus("Adding custom music track...");
-      try {
-        const res = await fetch("/api/music/add", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, mood, source }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed to add music");
-        renderMusicTracks(data.music_tracks || [], data.track.slug);
-        $("customMusicTitle").value = "";
-        $("customMusicSource").value = "";
-        $("addMusicBox").style.display = "none";
-        setStatus(`Added & selected "${data.track.title}"!`, "ok");
-      } catch (err) {
-        setStatus("Add music error: " + err.message, "err");
-      } finally {
-        $("btnAddMusic").disabled = false;
-      }
-    };
-
-    let researchedList = [];
-    let researchedGraph = { nodes: [], edges: [] };
-    let spiderNodes = [];
-
-    async function loadResearchTopics() {
-      const res = await fetch("/api/research");
-      const data = await res.json();
-      researchedList = data.topics || [];
-      researchedGraph = data.graph || { nodes: [], edges: [] };
-      renderSpiderWeb();
-    }
-
-    function renderSpiderWeb() {
-      const arena = $("spiderArena");
-      const svg = $("webLines");
-      arena.querySelectorAll(".web-node").forEach(n => n.remove());
-      svg.innerHTML = "";
-      spiderNodes = [];
-
-      const nodes = researchedGraph.nodes || [];
-      const edges = researchedGraph.edges || [];
-      if (!nodes.length) {
-        $("spiderHint").textContent = "No knowledge graph yet — click 'Scrape Trending Now' to crawl!";
-        return;
-      }
-
-      const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
-      edges.forEach(e => {
-        const a = byId[e.from], b = byId[e.to];
-        if (!a || !b) return;
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", a.x + "%"); line.setAttribute("y1", a.y + "%");
-        line.setAttribute("x2", b.x + "%"); line.setAttribute("y2", b.y + "%");
-        line.setAttribute("stroke", b.kind === "idea" ? "rgba(34, 211, 238, 0.35)" : "rgba(124, 92, 255, 0.35)");
-        line.setAttribute("stroke-width", b.kind === "hub" ? "2" : "1.3");
-        svg.appendChild(line);
-      });
-
-      nodes.forEach(n => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "web-node " + (n.kind || "");
-        btn.style.left = n.x + "%";
-        btn.style.top = n.y + "%";
-        btn.textContent = n.label;
-        if (n.kind === "idea" && n.idea_index !== undefined && researchedList[n.idea_index]) {
-          const item = researchedList[n.idea_index];
-          const sIdx = spiderNodes.length;
-          btn.onclick = () => selectSpiderNode(sIdx);
-          spiderNodes.push({ item, x: n.x, y: n.y, el: btn });
-        } else {
-          btn.onclick = () => {
-            $("spiderBot").style.left = n.x + "%";
-            $("spiderBot").style.top = n.y + "%";
-          };
-        }
-        arena.appendChild(btn);
-      });
-    }
-
-    function selectSpiderNode(idx) {
-      if (!spiderNodes[idx]) return;
-      spiderNodes.forEach(n => n.el.classList.remove("active"));
-      const target = spiderNodes[idx];
-      target.el.classList.add("active");
-      $("spiderBot").style.left = target.x + "%";
-      $("spiderBot").style.top = target.y + "%";
-      $("customPremise").value = target.item.premise;
-      if (target.item.hook_style) $("hookStyle").value = target.item.hook_style;
-      $("spiderHint").textContent = `Spider picked "${target.item.label}" (${target.item.trend_source || "trend"}): ${target.item.premise}`;
-    }
-
-    // Autonomous spider patrol across web nodes every 2.8s
-    setInterval(() => {
-      if (!spiderNodes.length || document.querySelector(".web-node.active")) return;
-      const pick = spiderNodes[Math.floor(Math.random() * spiderNodes.length)];
-      $("spiderBot").style.left = pick.x + "%";
-      $("spiderBot").style.top = pick.y + "%";
-    }, 2800);
-
-    $("btnCuratedPick").onclick = async () => {
-      const res = await fetch("/api/topics/curated", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const data = await res.json();
-      if (!res.ok) { setStatus(data.error || "No curated topics", "err"); return; }
-      const t = data.topic;
-      $("customPremise").value = `${t.title} (${t.category})`;
-      if (t.hook_style) $("hookStyle").value = t.hook_style;
-      $("spiderHint").textContent = `Curated [${t.category}]: ${t.title}`;
-      setStatus(`Picked curated topic: "${t.title}"`, "ok");
-    };
-
-    $("btnSpiderPick").onclick = () => {
-      if (!spiderNodes.length) return;
-      const idx = Math.floor(Math.random() * spiderNodes.length);
-      selectSpiderNode(idx);
-    };
-
-    $("btnResearch").onclick = async () => {
-      $("btnResearch").disabled = true;
-      $("spiderHint").textContent = "Hermes researcher scraping live Google Trends & Reddit story signals...";
-      try {
-        const res = await fetch("/api/research/run", { method: "POST", body: "{}" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Research failed");
-        researchedList = data.topics || [];
-        await loadResearchTopics();
-        if (spiderNodes.length) selectSpiderNode(0);
-      } catch (err) {
-        $("spiderHint").textContent = "Research error: " + err.message;
-      } finally {
-        $("btnResearch").disabled = false;
-      }
-    };
-
-    $("imageProvider").onchange = () => {
-      const p = $("imageProvider").value;
-      $("customGpuWrap").style.display = (p === "custom_gpu" || p === "auto") ? "block" : "none";
-    };
-    $("customGpuWrap").style.display = "block";
-
-    $("btnTestGpu").onclick = async () => {
-      setStatus("Checking Colab/Kaggle T4 GPU /health...");
-      try {
-        const res = await fetch("/api/test-gpu", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ custom_gpu_url: $("customGpuUrl").value.trim() }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Health check failed");
-        setStatus(`GPU Ready: ${data.device} (${data.model})`, "ok");
-      } catch (err) {
-        setStatus("GPU check failed: " + err.message, "err");
-      }
-    };
 
     function renderActiveSeries(s) {
       const box = $("activeSeriesBox");
-      if (!s || !s.series_title) {
-        box.style.display = "none";
-        return;
-      }
+      if (!s) { box.style.display = "none"; return; }
+      const done = (s.uploads || []).length;
+      const total = s.total_parts || 4;
       box.style.display = "block";
-      const done = s.completed_parts || 0;
-      const total = s.total_parts || 0;
-      const uploadsHtml = (s.uploads || [])
-        .map(u => `<div>Part ${u.part}: <a href="${u.url}" target="_blank" style="color:#86efac;">${u.url}</a></div>`)
-        .join("");
-      box.innerHTML = `<strong>Active Series:</strong> ${s.series_title} (${done}/${total} uploaded)<br/>` +
-        `<span style="color:var(--muted);font-size:12px;">Characters: ${s.character_sheet || ""}</span>` +
-        (s.last_cliffhanger ? `<br/><span style="color:var(--warn);font-size:12px;">Last cliffhanger: ${s.last_cliffhanger}</span>` : "") +
-        uploadsHtml +
-        `<div style="margin-top:8px;"><button type="button" class="secondary" style="padding:5px 10px;font-size:11px;" onclick="resetSeries()">Reset Series</button></div>`;
-      if (done < total) {
-        $("storyMode").value = "series_next";
-      }
-      $("seriesPartsWrap").style.display = $("storyMode").value === "series_new" ? "block" : "none";
+      box.innerHTML = done >= total
+        ? `<b>Series Complete:</b> ${s.series_title} (${done}/${total}) <button type="button" onclick="resetSeries()" style="margin-left:8px;padding:3px 8px;font-size:11px;">Reset</button>`
+        : `<b>Active Series:</b> ${s.series_title} (Part ${done + 1}/${total}) <button type="button" onclick="resetSeries()" style="margin-left:8px;padding:3px 8px;font-size:11px;">Reset</button>`;
     }
 
     async function resetSeries() {
       const res = await fetch("/api/series/reset", { method: "POST", body: "{}" });
-      const data = await res.json();
-      renderActiveSeries(data.active_series);
+      renderActiveSeries((await res.json()).active_series);
     }
-
-    let mangaCatalog = {};
-    let panelPreview = { preview_id: "", panels: [], offset: 0 };
-
-    function renderPanelPreviewGrid() {
-      $("sceneGrid").innerHTML = panelPreview.panels.map((p, idx) => `
-        <div style="position:relative;">
-          <img src="${p.url}" loading="lazy" />
-          <button type="button" onclick="dropPreviewPanel(${idx})" title="Remove frame"
-            style="position:absolute;top:4px;right:4px;padding:2px 6px;font-size:11px;background:rgba(0,0,0,0.75);color:#fff;border-radius:4px;">×</button>
-        </div>
-      `).join("");
-    }
-
-    function dropPreviewPanel(idx) {
-      panelPreview.panels.splice(idx, 1);
-      renderPanelPreviewGrid();
-    }
-
-    $("btnPreviewPanels").onclick = async () => {
-      const manga_id = $("mangaSelect").value;
-      if (!manga_id) { setStatus("Search and select a manga first.", "err"); return; }
-      $("btnPreviewPanels").disabled = true;
-      setStatus("Extracting Kumiko panel cutouts for preview...");
-      try {
-        const res = await fetch("/api/manga/preview-panels", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            manga_id,
-            manga_chapter: Number($("mangaChapter").value || 1),
-            page_offset: panelPreview.offset,
-            target_count: 14,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Panel preview failed");
-        panelPreview.preview_id = data.preview_id;
-        panelPreview.panels = data.panels || [];
-        panelPreview.offset = (panelPreview.offset + 4) % 16;
-        $("panelOffsetBadge").textContent = `next offset: ${panelPreview.offset}`;
-        renderPanelPreviewGrid();
-        setStatus(`Extracted ${panelPreview.panels.length} panel cutouts! Remove any with × or click Preview/Retake again before building.`, "ok");
-      } catch (err) {
-        setStatus("Panel preview error: " + err.message, "err");
-      } finally {
-        $("btnPreviewPanels").disabled = false;
-      }
-    };
 
     function renderChannels(chs, selectSlug) {
       const sel = $("channelSelect");
@@ -768,10 +260,72 @@
     function updateChannelHint() {
       const opt = $("channelSelect").selectedOptions[0];
       if (!opt) return;
-      const hasTok = opt.dataset.token === "true";
-      $("channelTokenHint").textContent = hasTok
-        ? "YouTube token connected for this channel."
-        : `No separate YouTube token yet (add channels/${opt.value}/youtube_token.json or build & upload manually).`;
+      $("channelTokenHint").textContent = opt.dataset.token === "true"
+        ? "YouTube token connected."
+        : `No separate token yet (channels/${opt.value}/youtube_token.json).`;
+    }
+
+    function renderMusicTracks(tracks, selectSlug) {
+      const sel = $("musicTrack");
+      const prev = selectSlug || sel.value || "auto";
+      sel.innerHTML = `<option value="auto">Auto (Weekly Synced Phonk/Anime)</option><option value="off">Off (Voice + SFX Only)</option>` +
+        tracks.map(t => `<option value="${t.slug}">${t.custom ? "[Custom] " : ""}${t.title}</option>`).join("");
+      sel.value = prev;
+    }
+
+    async function loadConfig() {
+      const cfg = await (await fetch("/api/config")).json();
+      state.cfg = cfg;
+      renderChannels(cfg.channels || []);
+      renderMusicTracks(cfg.music_tracks || []);
+      renderActiveSeries(cfg.active_series);
+      loadResearchTopics();
+    }
+
+    async function loadResearchTopics() {
+      const data = await (await fetch("/api/research")).json();
+      researchedList = data.topics || [];
+      researchedGraph = data.graph || { nodes: [], edges: [] };
+      renderSpiderWeb();
+    }
+
+    function renderSpiderWeb() {
+      const arena = $("spiderArena"), svg = $("webLines");
+      arena.querySelectorAll(".web-node").forEach(n => n.remove());
+      svg.innerHTML = ""; spiderNodes = [];
+      const nodes = researchedGraph.nodes || [], edges = researchedGraph.edges || [];
+      if (!nodes.length) return;
+      const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+      edges.forEach(e => {
+        const a = byId[e.from], b = byId[e.to];
+        if (!a || !b) return;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", a.x + "%"); line.setAttribute("y1", a.y + "%");
+        line.setAttribute("x2", b.x + "%"); line.setAttribute("y2", b.y + "%");
+        line.setAttribute("stroke", "rgba(34, 211, 238, 0.3)");
+        svg.appendChild(line);
+      });
+      nodes.forEach(n => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "web-node " + (n.kind || "");
+        btn.style.left = n.x + "%"; btn.style.top = n.y + "%"; btn.textContent = n.label;
+        if (n.kind === "idea" && n.idea_index !== undefined && researchedList[n.idea_index]) {
+          const item = researchedList[n.idea_index], sIdx = spiderNodes.length;
+          btn.onclick = () => selectSpiderNode(sIdx);
+          spiderNodes.push({ item, x: n.x, y: n.y, el: btn });
+        }
+        arena.appendChild(btn);
+      });
+    }
+
+    function selectSpiderNode(idx) {
+      if (!spiderNodes[idx]) return;
+      spiderNodes.forEach(n => n.el.classList.remove("active"));
+      const t = spiderNodes[idx];
+      t.el.classList.add("active");
+      $("spiderBot").style.left = t.x + "%"; $("spiderBot").style.top = t.y + "%";
+      $("customPremise").value = t.item.premise;
+      $("spiderHint").textContent = `Spider picked "${t.item.label}": ${t.item.premise}`;
     }
 
     $("channelSelect").onchange = () => {
@@ -783,111 +337,152 @@
       }
     };
 
+    $("storyMode").onchange = () => {
+      $("manhwaBox").style.display = $("storyMode").value === "manhwa_recap" ? "block" : "none";
+    };
+
     $("btnNewChannel").onclick = async () => {
-      const name = prompt("New YouTube channel name (e.g. Manhwa Clips Hub):");
+      const name = prompt("New YouTube channel name:");
       if (!name) return;
       const res = await fetch("/api/channels/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, mode: "manhwa_clipouts" }),
       });
       const data = await res.json();
       if (res.ok) renderChannels(data.channels || [], data.channel.slug);
     };
 
+    $("btnCuratedPick").onclick = async () => {
+      const res = await fetch("/api/topics/curated", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json();
+      if (!res.ok) { setStatus(data.error || "No curated topics", "err"); return; }
+      $("customPremise").value = `${data.topic.title} (${data.topic.category})`;
+      $("spiderHint").textContent = `Curated [${data.topic.category}]: ${data.topic.title}`;
+      setStatus(`Picked: "${data.topic.title}"`, "ok");
+    };
+
+    $("btnSpiderPick").onclick = () => {
+      if (!spiderNodes.length) { setStatus("Scrape trends first.", "err"); return; }
+      selectSpiderNode(Math.floor(Math.random() * spiderNodes.length));
+    };
+
+    $("btnResearch").onclick = async () => {
+      $("btnResearch").disabled = true;
+      setStatus("Scraping @s6ayxx9 & trends...");
+      try {
+        const res = await fetch("/api/research/run", { method: "POST", body: "{}" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Research failed");
+        researchedList = data.topics || []; researchedGraph = data.graph || { nodes: [], edges: [] };
+        renderSpiderWeb();
+        setStatus(`Scraped ${researchedList.length} trending ideas.`, "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally { $("btnResearch").disabled = false; }
+    };
+
+    $("btnToggleAddMusic").onclick = () => {
+      const box = $("addMusicBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    $("btnAddMusic").onclick = async () => {
+      const source = $("customMusicSource").value.trim();
+      if (!source) return;
+      const res = await fetch("/api/music/add", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: $("customMusicTitle").value.trim(), mood: $("customMusicMood").value, source }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        renderMusicTracks(data.music_tracks || [], data.track.slug);
+        $("addMusicBox").style.display = "none";
+        setStatus(`Added "${data.track.title}"`, "ok");
+      } else setStatus(data.error || "Failed to add music", "err");
+    };
+
     $("btnSearchManga").onclick = async () => {
       const q = $("mangaSearchQuery").value.trim();
       if (!q) return;
       $("btnSearchManga").disabled = true;
-      setStatus("Searching MangaDex for " + q + "...");
       try {
-        const res = await fetch("/api/manga/search", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: q }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Search failed");
-        const list = data.results || [];
+        const res = await fetch("/api/manga/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
+        const list = (await res.json()).results || [];
         mangaCatalog = Object.fromEntries(list.map(m => [m.id, m]));
-        $("mangaSelect").innerHTML = list.length
-          ? list.map(m => `<option value="${m.id}">${m.title}</option>`).join("")
-          : `<option value="">No results found</option>`;
-        setStatus(`Found ${list.length} manga titles. Pick one and click '1. Generate Script'.`, "ok");
-      } catch (err) {
-        setStatus("Manga search error: " + err.message, "err");
-      } finally {
-        $("btnSearchManga").disabled = false;
-      }
+        $("mangaSelect").innerHTML = list.length ? list.map(m => `<option value="${m.id}">${m.title}</option>`).join("") : `<option value="">No results</option>`;
+        setStatus(`Found ${list.length} manga titles.`, "ok");
+      } finally { $("btnSearchManga").disabled = false; }
     };
 
-    $("storyMode").onchange = () => {
-      const mode = $("storyMode").value;
-      $("seriesPartsWrap").style.display = mode === "series_new" ? "block" : "none";
-      $("manhwaBox").style.display = mode === "manhwa_recap" ? "block" : "none";
-      populateAngles();
-      if (mode === "manhwa_recap") {
-        $("targetWords").value = "85-110";
-      } else if (mode === "sheru") {
-        $("visualStyle").value = "sheru_3d";
-        $("narratorVoice").value = "hi-IN-MadhurNeural";
-        $("targetWords").value = "85-110";
-      } else if ($("visualStyle").value === "sheru_3d") {
-        $("visualStyle").value = state.cfg?.default_visual_style || "manga_ink";
-        $("narratorVoice").value = state.cfg?.default_voice || "en-US-ChristopherNeural";
-        $("targetWords").value = "110-150";
-      }
+    function renderPanelPreviewGrid() {
+      $("sceneGrid").innerHTML = panelPreview.panels.map((p, idx) => `
+        <div style="position:relative;">
+          <img src="${p.url}" loading="lazy" />
+          <button type="button" onclick="dropPreviewPanel(${idx})" style="position:absolute;top:4px;right:4px;padding:2px 6px;font-size:11px;background:rgba(0,0,0,0.75);color:#fff;border-radius:4px;">×</button>
+        </div>
+      `).join("");
+    }
+    function dropPreviewPanel(idx) { panelPreview.panels.splice(idx, 1); renderPanelPreviewGrid(); }
+
+    $("btnPreviewPanels").onclick = async () => {
+      const manga_id = $("mangaSelect").value;
+      if (!manga_id) { setStatus("Select a manga first.", "err"); return; }
+      $("btnPreviewPanels").disabled = true;
+      setStatus("Extracting Kumiko panel cutouts...");
+      try {
+        const res = await fetch("/api/manga/preview-panels", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ manga_id, manga_chapter: Number($("mangaChapter").value || 1), page_offset: panelPreview.offset, target_count: 14 }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Preview failed");
+        panelPreview.preview_id = data.preview_id; panelPreview.panels = data.panels || [];
+        panelPreview.offset = (panelPreview.offset + 4) % 16;
+        $("panelOffsetBadge").textContent = `offset: ${panelPreview.offset}`;
+        renderPanelPreviewGrid();
+        setStatus(`Extracted ${panelPreview.panels.length} panel cutouts. Remove unwanted ones with ×.`, "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally { $("btnPreviewPanels").disabled = false; }
     };
 
     function renderBeats(beats) {
-      const container = $("beatsContainer");
-      container.innerHTML = "";
+      const c = $("beatsContainer"); c.innerHTML = "";
       const emotions = ["tense", "whisper", "intense", "calm", "shock"];
-      const speakers = ["narrator", "sheru", "opponent", "protagonist", "antagonist", "mysterious"];
-
-      beats.forEach((b) => {
-        const row = document.createElement("div");
-        row.className = "beat-row";
+      const speakers = ["narrator", "protagonist", "antagonist", "mysterious", "sheru", "opponent"];
+      beats.forEach(b => {
+        const row = document.createElement("div"); row.className = "beat-row";
         row.innerHTML = `
           <textarea class="beat-text">${b.text || ""}</textarea>
           <select class="beat-emotion">${emotions.map(e => `<option value="${e}" ${e === b.emotion ? "selected" : ""}>${e}</option>`).join("")}</select>
           <select class="beat-speaker">${speakers.map(s => `<option value="${s}" ${s === b.speaker ? "selected" : ""}>${s}</option>`).join("")}</select>
         `;
-        container.appendChild(row);
+        c.appendChild(row);
       });
     }
 
     function collectEditedScript() {
-      const beats = [...document.querySelectorAll(".beat-row")].map(row => ({
-        text: row.querySelector(".beat-text").value.trim(),
-        emotion: row.querySelector(".beat-emotion").value,
-        speaker: row.querySelector(".beat-speaker").value,
-      })).filter(b => b.text);
-
-      const scene_prompts = $("scenesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
       return {
         ...(state.script || {}),
         title: $("titleInput").value.trim(),
         description: $("descInput").value.trim(),
-        beats,
-        scene_prompts,
+        beats: [...document.querySelectorAll(".beat-row")].map(r => ({
+          text: r.querySelector(".beat-text").value.trim(),
+          emotion: r.querySelector(".beat-emotion").value,
+          speaker: r.querySelector(".beat-speaker").value,
+        })).filter(b => b.text),
+        scene_prompts: $("scenesInput").value.split("\n").map(s => s.trim()).filter(Boolean),
       };
     }
 
     $("btnScript").onclick = async () => {
       $("btnScript").disabled = true;
-      setStatus("Generating original manga script & scene prompts via Gemini...");
+      setStatus("Generating 30s script + running AI Critic rewrite check...");
       try {
+        const mode = $("storyMode").value;
         const selectedManga = mangaCatalog[$("mangaSelect").value] || {};
         const res = await fetch("/api/generate-script", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            story_mode: $("storyMode").value,
-            series_parts: Number($("seriesParts").value),
-            angle: $("angle").value,
-            hook_style: $("hookStyle").value,
-            target_words: $("targetWords").value,
+            story_mode: mode,
+            series_parts: 4,
+            target_words: "75-85",
             custom_premise: $("customPremise").value,
             manga_title: selectedManga.title || $("mangaSearchQuery").value.trim(),
             manga_synopsis: selectedManga.description || "",
@@ -895,162 +490,101 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Script generation failed");
-
+        if (!res.ok) throw new Error(data.error || "Script failed");
         state.script = data;
         $("titleInput").value = data.title || "";
         $("descInput").value = data.description || "";
         renderBeats(data.beats || []);
         $("scenesInput").value = (data.scene_prompts || []).join("\n");
-
-        const ti = data.token_info || {};
-        const ci = data.critic_info || {};
-        const wordCount = (data.beats || []).map(b => b.text).join(" ").split(/\s+/).filter(Boolean).length;
+        const ci = data.critic_info || {}, words = (data.beats || []).map(b => b.text).join(" ").split(/\s+/).filter(Boolean).length;
         $("metaPills").innerHTML = `
-          <span class="pill">topic: ${data.topic}</span>
-          ${data.series_part ? `<span class="pill">Part ${data.series_part}</span>` : ""}
-          <span class="pill">${wordCount} words</span>
+          <span class="pill">${words} words</span>
           <span class="pill">${(data.scene_prompts || []).length} scenes</span>
           ${ci.overall_score ? `<span class="pill">critic: ${ci.overall_score}/100 (${ci.verdict})</span>` : ""}
-          ${ti.total_tokens ? `<span class="pill">${ti.prompt_tokens} in / ${ti.output_tokens} out (${ti.model})</span>` : ""}
         `;
         renderActiveSeries(data.active_series);
         $("btnBuild").disabled = false;
-        setStatus("Script ready! Review or edit beats & scene prompts, then click '2. Build Video'.", "ok");
-      } catch (err) {
-        setStatus("Error: " + err.message, "err");
-      } finally {
-        $("btnScript").disabled = false;
-      }
+        setStatus("Script ready! Click '2. Build Video' when ready.", "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally { $("btnScript").disabled = false; }
     };
 
     $("btnBuild").onclick = async () => {
       const edited = collectEditedScript();
-      $("btnBuild").disabled = true;
-      $("btnUpload").disabled = true;
-      setStatus("Building voiceover, generating manga scenes (Cloudflare AI), mixing SFX, and rendering 9:16 MP4...");
+      $("btnBuild").disabled = true; $("btnUpload").disabled = true; $("btnReview").disabled = true;
+      setStatus("Rendering 30s ± 1s Short (Kokoro voice + Dark-Red Frame 1 + Phonk beat-drop)...");
       try {
+        const mode = $("storyMode").value;
         const res = await fetch("/api/build-video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             beats: edited.beats,
             scene_prompts: edited.scene_prompts,
-            narrator_voice: $("narratorVoice").value,
-            visual_style: $("visualStyle").value,
-            image_provider: $("imageProvider").value,
-            custom_gpu_url: $("customGpuUrl").value.trim(),
-            custom_gpu_token: $("customGpuToken").value.trim(),
-            animate_video: $("animateVideo").checked,
-            words_per_chunk: Number($("wordsPerChunk").value),
-            use_emotions: $("useEmotions").checked,
-            use_dialogue_voices: $("useDialogue").checked,
-            enable_sfx: $("enableSfx").checked,
-            enable_mastering: $("enableMastering").checked,
-            enable_pan: $("enablePan").checked,
+            narrator_voice: mode === "sheru" ? "hi-IN-MadhurNeural" : "en-US-ChristopherNeural",
+            visual_style: mode === "sheru" ? "sheru_3d" : "manga_ink",
+            image_provider: "auto",
+            words_per_chunk: 1,
+            use_emotions: true,
+            use_dialogue_voices: true,
+            enable_sfx: true,
+            enable_mastering: true,
+            enable_pan: true,
             music_track: $("musicTrack").value,
-            manga_id: $("storyMode").value === "manhwa_recap" ? $("mangaSelect").value : "",
+            manga_id: mode === "manhwa_recap" ? $("mangaSelect").value : "",
             manga_chapter: Number($("mangaChapter").value || 1),
-            preview_id: $("storyMode").value === "manhwa_recap" ? panelPreview.preview_id : "",
-            selected_panels: $("storyMode").value === "manhwa_recap" ? panelPreview.panels.map(p => p.name) : [],
+            preview_id: mode === "manhwa_recap" ? panelPreview.preview_id : "",
+            selected_panels: mode === "manhwa_recap" ? panelPreview.panels.map(p => p.name) : [],
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Build failed");
-
         state.buildId = data.build_id;
         $("videoPreview").src = data.video_url + "?t=" + Date.now();
-        $("buildPills").innerHTML = `
-          <span class="pill">build: ${data.build_id}</span>
-          <span class="pill">${data.duration}s</span>
-          <span class="pill">${data.size_mb} MB</span>
-        `;
-        $("sceneGrid").innerHTML = (data.scene_urls || [])
-          .map(u => u.endsWith(".mp4")
-            ? `<video src="${u}" autoplay loop muted playsinline style="width:100%;aspect-ratio:9/16;border-radius:8px;border:1px solid var(--border);"></video>`
-            : `<img src="${u}" loading="lazy" />`)
-          .join("");
-        $("btnUpload").disabled = false;
-        $("btnReview").disabled = false;
-        setStatus("Video built! Run AI Human Review or preview it on the right before uploading.", "ok");
-      } catch (err) {
-        setStatus("Build error: " + err.message, "err");
-      } finally {
-        $("btnBuild").disabled = false;
-      }
+        $("buildPills").innerHTML = `<span class="pill">${data.duration}s</span><span class="pill">${data.size_mb} MB</span>`;
+        $("sceneGrid").innerHTML = (data.scene_urls || []).map(u => `<img src="${u}" loading="lazy" />`).join("");
+        $("btnUpload").disabled = false; $("btnReview").disabled = false;
+        setStatus("Built! Run AI Human Review or preview before uploading.", "ok");
+      } catch (e) { setStatus(e.message, "err"); } finally { $("btnBuild").disabled = false; }
     };
 
     $("btnReview").onclick = async () => {
       if (!state.buildId) return;
       const edited = collectEditedScript();
       $("btnReview").disabled = true;
-      const box = $("reviewResult");
-      box.style.display = "block";
-      box.className = "status";
-      box.textContent = "Uploading MP4 to Gemini Multimodal for human-style video & audio review...";
+      const box = $("reviewResult"); box.style.display = "block"; box.className = "status";
+      box.textContent = "Running Gemini Multimodal Video Review...";
       try {
         const res = await fetch("/api/review-video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            build_id: state.buildId,
-            title: edited.title,
-            beats: edited.beats,
-          }),
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ build_id: state.buildId, title: edited.title, beats: edited.beats }),
         });
         const r = await res.json();
         if (!res.ok) throw new Error(r.error || "Review failed");
         box.className = r.publish_ready ? "status ok" : "status err";
-        box.innerHTML = `
-          <b>Score: ${r.overall_score}/100 (${r.publish_ready ? "PUBLISH READY" : "NEEDS FIX"})</b><br/>
-          0-3s Hook: ${r.hook_0_3s_score}/100 • Feel: ${r.narration_feel_score}/100 • Visual Sync: ${r.visual_sync_score}/100<br/>
-          <b>Drop-off risk:</b> ${r.drop_off_risk}<br/>
-          <b>Fixes:</b> ${(r.fixes_needed || []).join(" | ")}
-        `;
-      } catch (err) {
-        box.className = "status err";
-        box.textContent = "Review error: " + err.message;
-      } finally {
-        $("btnReview").disabled = false;
-      }
+        box.innerHTML = `<b>${r.overall_score}/100 (${r.publish_ready ? "PUBLISH READY" : "NEEDS FIX"})</b><br/>Hook: ${r.hook_0_3s_score} • Feel: ${r.narration_feel_score} • Sync: ${r.visual_sync_score}<br/><b>Risk:</b> ${r.drop_off_risk}`;
+      } catch (e) { box.className = "status err"; box.textContent = e.message; } finally { $("btnReview").disabled = false; }
     };
 
     $("btnUpload").onclick = async () => {
       if (!state.buildId) return;
       const edited = collectEditedScript();
       $("btnUpload").disabled = true;
-      const upBox = $("uploadResult");
-      upBox.style.display = "block";
-      upBox.className = "status";
-      upBox.textContent = "Uploading to YouTube...";
+      const up = $("uploadResult"); up.style.display = "block"; up.className = "status"; up.textContent = "Uploading...";
       try {
         const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            build_id: state.buildId,
-            topic: edited.topic,
-            title: edited.title,
-            description: edited.description,
-            tags: edited.tags || [],
-            hashtags: edited.hashtags || [],
-            privacy_status: $("privacySelect").value,
-            series_part: edited.series_part || null,
-            cliffhanger_or_payoff: edited.cliffhanger_or_payoff || "",
+            build_id: state.buildId, topic: edited.topic, title: edited.title, description: edited.description,
+            tags: edited.tags || [], hashtags: edited.hashtags || [], privacy_status: $("privacySelect").value,
+            series_part: edited.series_part || null, cliffhanger_or_payoff: edited.cliffhanger_or_payoff || "",
             channel_slug: $("channelSelect").value,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Upload failed");
-        upBox.className = "status ok";
-        upBox.innerHTML = `Uploaded (${data.privacy_status}): <a href="${data.url}" target="_blank" style="color:#86efac;">${data.url}</a>`;
+        up.className = "status ok";
+        up.innerHTML = `Uploaded (${data.privacy_status}): <a href="${data.url}" target="_blank" style="color:#86efac;">${data.url}</a>`;
         if (data.active_series !== undefined) renderActiveSeries(data.active_series);
-      } catch (err) {
-        upBox.className = "status err";
-        upBox.textContent = "Upload error: " + err.message;
-      } finally {
-        $("btnUpload").disabled = false;
-      }
+      } catch (e) { up.className = "status err"; up.textContent = e.message; } finally { $("btnUpload").disabled = false; }
     };
 
     loadConfig();
