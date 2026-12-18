@@ -21,80 +21,92 @@ import requests
 from . import config
 
 MUSIC_POOL = [
-    # --- Anime Lore / Japanese Shakuhachi & Koto (Mystery / Whisper) ---
+    # --- Phonk / Drift Phonk / Hard Trap (High-Impact Anime & Manhwa Edits) ---
     {
-        "slug": "ishikari_lore",
-        "title": "Ishikari Lore",
-        "mood": "anime_lore",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ishikari%20Lore.mp3",
-    },
-    {
-        "slug": "senbazuru",
-        "title": "Senbazuru",
-        "mood": "anime_lore",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Senbazuru.mp3",
-    },
-    {
-        "slug": "eastern_thought",
-        "title": "Eastern Thought",
-        "mood": "anime_lore",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eastern%20Thought.mp3",
-    },
-    # --- Anime Boss Battle / Shonen Climax (Intense / Shock) ---
-    {
-        "slug": "black_vortex",
-        "title": "Black Vortex",
+        "slug": "moonwalk_phonk",
+        "title": "Moonwalk - Low & Slow Phonk (CC-BY)",
         "mood": "anime_battle",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black%20Vortex.mp3",
+        "start_sec": 12.0,
+        "url": "https://archive.org/download/jamendo-525521/01-2037724-Moonwalk-Low%20_amp_%20Slow%20_Phonk%20Hip-Hop%20Beat_.mp3",
     },
     {
-        "slug": "controlled_chaos",
-        "title": "Controlled Chaos",
+        "slug": "soundore_tiktok_phonk",
+        "title": "Soundore - TikTok Phonk",
         "mood": "anime_battle",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Controlled%20Chaos.mp3",
+        "start_sec": 14.0,
+        "url": "https://archive.org/download/jamendo-612712/01-2274148-Soundore-TikTok%20Phonk.mp3",
     },
     {
-        "slug": "heroic_age",
-        "title": "Heroic Age",
+        "slug": "waveloom_free_phonk",
+        "title": "Waveloom - Free Phonk",
         "mood": "anime_battle",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3",
+        "start_sec": 14.0,
+        "url": "https://archive.org/download/jamendo-625614/08-2302005-Waveloom-Free%20Phonk.mp3",
     },
-    # --- Anime Dark Thriller / Cyberpunk / Emotional Flashback (Tense) ---
+    # --- Swagger / Hard Trap / Guzheng Bass (Sheru Bhai & Aura Edits) ---
     {
-        "slug": "the_escalation",
-        "title": "The Escalation",
-        "mood": "anime_dark_thriller",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Escalation.mp3",
+        "slug": "silent_station_car_phonk",
+        "title": "Silent Station - Car Phonk Hard Trap",
+        "mood": "anime_swagger_trap",
+        "start_sec": 10.0,
+        "url": "https://archive.org/download/jamendo-547176/01-2129007-Silent%20Station-Car%20Phonk%20Hard%20Trap%20Rap%20_Versions%201_.mp3",
     },
-    {
-        "slug": "crypto",
-        "title": "Crypto",
-        "mood": "anime_dark_thriller",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crypto.mp3",
-    },
-    {
-        "slug": "mourning_song",
-        "title": "Mourning Song",
-        "mood": "anime_dark_thriller",
-        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mourning%20Song.mp3",
-    },
-    # --- Trendy Anime Edit Trap / Guzheng Bass / Street Boss (Sheru Bhai) ---
     {
         "slug": "guzheng_city",
         "title": "Guzheng City",
         "mood": "anime_swagger_trap",
+        "start_sec": 8.0,
         "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Guzheng%20City.mp3",
     },
     {
         "slug": "district_four",
         "title": "District Four",
         "mood": "anime_swagger_trap",
+        "start_sec": 12.0,
         "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/District%20Four.mp3",
+    },
+    # --- Dark Thriller / Phonk Suspense (Psychological & Betrayal) ---
+    {
+        "slug": "soundore_phonk_dark",
+        "title": "Soundore - Dark Phonk",
+        "mood": "anime_dark_thriller",
+        "start_sec": 12.0,
+        "url": "https://archive.org/download/jamendo-612712/04-2274143-Soundore-Phonk%20No%20Copyright.mp3",
+    },
+    {
+        "slug": "waveloom_phonk_bg",
+        "title": "Waveloom - Phonk Background",
+        "mood": "anime_dark_thriller",
+        "start_sec": 12.0,
+        "url": "https://archive.org/download/jamendo-625614/04-2301998-Waveloom-Phonk%20Background.mp3",
+    },
+    {
+        "slug": "black_vortex",
+        "title": "Black Vortex",
+        "mood": "anime_dark_thriller",
+        "start_sec": 15.0,
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black%20Vortex.mp3",
+    },
+    # --- Anime Lore / Cinematic Tension (Mystery / Samurai) ---
+    {
+        "slug": "ishikari_lore",
+        "title": "Ishikari Lore",
+        "mood": "anime_lore",
+        "start_sec": 10.0,
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ishikari%20Lore.mp3",
+    },
+    {
+        "slug": "controlled_chaos",
+        "title": "Controlled Chaos",
+        "mood": "anime_lore",
+        "start_sec": 16.0,
+        "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Controlled%20Chaos.mp3",
     },
     {
         "slug": "volatile_reaction",
         "title": "Volatile Reaction",
-        "mood": "anime_swagger_trap",
+        "mood": "anime_lore",
+        "start_sec": 8.0,
         "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
     },
 ]
@@ -269,8 +281,9 @@ def get_storyline_music(
                     "path": path,
                     "title": chosen["title"],
                     "mood": chosen.get("mood", "custom"),
+                    "start_sec": float(chosen.get("start_sec", 0.0)),
                     "week": week_id,
-                    "attribution": "" if chosen.get("custom") else f"Music: \"{chosen['title']}\" by Kevin MacLeod (incompetech.com) CC BY 4.0",
+                    "attribution": "" if chosen.get("custom") else f"Music: \"{chosen['title']}\" (Free Royalty-Free)",
                 }
 
     mood = _detect_story_mood(beat_meta)
@@ -306,7 +319,8 @@ def get_storyline_music(
                 "path": path,
                 "title": track["title"],
                 "mood": mood,
+                "start_sec": float(track.get("start_sec", 0.0)),
                 "week": week_id,
-                "attribution": "" if track.get("custom") else f"Music: \"{track['title']}\" by Kevin MacLeod (incompetech.com) CC BY 4.0",
+                "attribution": "" if track.get("custom") else f"Music: \"{track['title']}\" (Free Royalty-Free)",
             }
     return None

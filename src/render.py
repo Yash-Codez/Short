@@ -271,13 +271,32 @@ def _build_sound_design_audio(
     mix_labels = []
 
     if bgm:
+        # Find climax beat for a pre-drop tension dip + heavy bass drop swell
+        drop_t = 0.0
+        if beat_meta:
+            for b in beat_meta:
+                bs = float(b.get("start", 0.0))
+                if bs >= 3.0 and b.get("emotion") in ("shock", "intense"):
+                    drop_t = bs
+                    break
+
+        vol_expr = "0.34"
+        if drop_t >= 3.0 and drop_t + 0.5 < duration:
+            dip_s = max(0.5, drop_t - 0.30)
+            boost_e = min(duration, drop_t + 4.0)
+            vol_expr = (
+                f"'if(between(t,{dip_s:.2f},{drop_t:.2f}),0.07,"
+                f"if(between(t,{drop_t:.2f},{boost_e:.2f}),0.50,0.34))':eval=frame"
+            )
+
         filters.append("[voice]asplit=2[v_mix][v_sc]")
         filters.append(
             f"[1:a]atrim=duration={dur_str},asetpts=PTS-STARTPTS,"
-            f"volume=0.22,afade=t=in:d=0.5,afade=t=out:st={fade_out_st:.2f}:d=0.7[bgm_raw]"
+            f"equalizer=f=75:t=q:w=1.2:g=4.5,"
+            f"volume={vol_expr},afade=t=in:d=0.35,afade=t=out:st={fade_out_st:.2f}:d=0.7[bgm_raw]"
         )
         filters.append(
-            "[bgm_raw][v_sc]sidechaincompress=threshold=0.025:ratio=6:attack=40:release=280[bgm_ducked]"
+            "[bgm_raw][v_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=35:release=220[bgm_ducked]"
         )
         mix_labels.extend(["[v_mix]", "[bgm_ducked]"])
     else:
@@ -325,6 +344,9 @@ def _build_sound_design_audio(
 
     cmd = ["ffmpeg", "-y", "-i", str(voice_path)]
     if bgm:
+        start_sec = float(bgm.get("start_sec", 0.0) or 0.0)
+        if start_sec > 0.0:
+            cmd.extend(["-ss", f"{start_sec:.2f}"])
         cmd.extend(["-stream_loop", "-1", "-i", str(bgm["path"])])
     cmd.extend([
         "-filter_complex", ";".join(filters),
