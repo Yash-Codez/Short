@@ -33,7 +33,7 @@ class VideoReview(BaseModel):
     hook_0_3s_score: int = Field(description="0-100 first 3 seconds scroll-stop power")
     narration_feel_score: int = Field(description="0-100 vocal emotion, pacing, and immersion")
     visual_sync_score: int = Field(description="0-100 visual match to narration and cut energy")
-    publish_ready: bool = Field(description="True only if overall_score >= 78")
+    publish_ready: bool = Field(description="True ONLY if visual_sync_score == 100 and overall_score >= 80")
     drop_off_risk: str = Field(description="Exact timestamp & reason where viewers might swipe away")
     strengths: List[str] = Field(description="2-3 concrete things working well")
     fixes_needed: List[str] = Field(description="2-3 concrete fixes before uploading")
@@ -73,18 +73,23 @@ def critique_script(script_obj) -> ScriptCritique:
 
 
 def _measure_video_signals(video_path: Path) -> dict:
-    """Lightweight reel-hook-analyzer style FFprobe/FFmpeg signal check."""
+    """Measures duration, size, and exact audio-vs-video stream drift via FFprobe."""
     try:
         res = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration,size", "-of", "json", str(video_path)],
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,duration", "-of", "json", str(video_path)],
             capture_output=True, text=True, check=True,
         )
-        fmt = json.loads(res.stdout).get("format", {})
+        parsed = json.loads(res.stdout)
+        fmt = parsed.get("format", {})
         dur = float(fmt.get("duration", 0) or 0)
         size_mb = round(int(fmt.get("size", 0) or 0) / (1024 * 1024), 2)
-        return {"duration_sec": round(dur, 2), "size_mb": size_mb}
+        streams = parsed.get("streams", [])
+        v_dur = next((float(s.get("duration", dur) or dur) for s in streams if s.get("codec_type") == "video"), dur)
+        a_dur = next((float(s.get("duration", dur) or dur) for s in streams if s.get("codec_type") == "audio"), dur)
+        av_drift = round(abs(v_dur - a_dur), 3)
+        return {"duration_sec": round(dur, 2), "size_mb": size_mb, "av_drift_sec": av_drift}
     except Exception:
-        return {"duration_sec": 0.0, "size_mb": 0.0}
+        return {"duration_sec": 0.0, "size_mb": 0.0, "av_drift_sec": 9.99}
 
 
 def review_rendered_video(
@@ -154,6 +159,42 @@ def review_rendered_video(
         raise RuntimeError("All Gemini models failed during multimodal video review")
 
     result = {**review_obj.model_dump(), "signals": signals}
+    # Strict 100% sync enforcement
+    if int(result.get("visual_sync_score", 0) or 0) < 100 or signals.get("av_drift_sec", 9.9) > 0.25:
+        result["publish_ready"] = False
     if build_id:
         feedback_store.record_ai_review(build_id, title, result, topic=topic)
     return result
+
+
+def verify_publish_gate(
+    video_path: Path,
+    build_id: str = "",
+    title: str = "",
+    beats: Optional[List[dict]] = None,
+) -> dict:
+    """Hard gate: refuses to publish unless A/V stream drift <= 0.25s AND
+    AI Reviewer visual_sync_score == 100."""
+    signals = _measure_video_signals(video_path)
+    if signals.get("av_drift_sec", 9.9) > 0.25:
+        raise RuntimeError(
+            f"PUBLISH BLOCKED: Audio/Video stream drift is {signals['av_drift_sec']}s (must be <= 0.25s)."
+        )
+
+    review = None
+    if build_id:
+        items = feedback_store.load_feedback(limit=60)
+        entry = next((x for x in items if x.get("build_id") == build_id), None)
+        if entry and entry.get("ai_review"):
+            review = entry["ai_review"]
+
+    if review is None:
+        review = review_rendered_video(video_path, title=title, beats=beats, build_id=build_id)
+
+    sync_score = int(review.get("visual_sync_score", 0) or 0)
+    if sync_score < 100:
+        raise RuntimeError(
+            f"PUBLISH BLOCKED: Visual sync is {sync_score}/100 (must be 100). "
+            f"Risk: {review.get('drop_off_risk', 'sync mismatch')}. Regenerate with feedback first."
+        )
+    return review

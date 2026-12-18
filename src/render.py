@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 from . import config, music
 
-XFADE_DUR = 0.35
+XFADE_DUR = 0.16
 XFADE_TYPES = ["smoothleft", "wipeleft", "slideup", "fade", "smoothright"]
 
 
@@ -45,7 +45,7 @@ def compute_beat_synced_durations(
     """Maps spoken story beat durations & emotions to scene panel durations."""
     if num_scenes <= 0:
         return []
-    target_total = total_duration + 0.5
+    target_total = total_duration
 
     if not beat_meta:
         even = target_total / num_scenes
@@ -76,7 +76,6 @@ def compute_beat_synced_durations(
 
     scale = total_duration / (sum(durs) or 1.0)
     durs = [d * scale for d in durs]
-    durs[-1] += 0.5
     return durs
 
 

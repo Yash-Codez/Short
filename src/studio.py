@@ -539,6 +539,13 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if privacy not in {"private", "unlisted", "public"}:
                     privacy = "private"
 
+                video_critic.verify_publish_gate(
+                    final_path,
+                    build_id=build_id,
+                    title=payload.get("title", ""),
+                    beats=payload.get("beats", []),
+                )
+
                 ch_slug = payload.get("channel_slug") or "healthy_haldi"
                 video_id = youtube_upload.upload_short(
                     final_path,

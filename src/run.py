@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from . import captions, config, render, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, config, render, script_gen, series_manager, video_critic, visuals, voice, youtube_upload
 
 
 def _compile_part(
@@ -51,7 +51,12 @@ def _compile_part(
     print(f"      {final_path} ({size_mb:.1f} MB)")
 
     if upload_privacy:
-        print(f"[5/5] Uploading Part {part_num} to YouTube ({upload_privacy})...")
+        print(f"[5/5] Verifying 100% sync gate & uploading Part {part_num} ({upload_privacy})...")
+        video_critic.verify_publish_gate(
+            final_path,
+            title=script.title,
+            beats=[b.model_dump() for b in script.beats],
+        )
         video_id = youtube_upload.upload_short(
             final_path, script.title, script.description, script.tags, script.hashtags,
             privacy_status=upload_privacy,
