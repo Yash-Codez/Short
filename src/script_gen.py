@@ -151,22 +151,21 @@ def _most_similar_past_entry(topic: str, title: str, history: List[dict]):
 
 
 def _load_hermes_learnings() -> str:
-    """Loads compact self-learned rules from Hermes Agent's YT stats analysis."""
-    if not config.HERMES_LEARNINGS_FILE.exists():
-        return ""
+    """Loads compact self-learned rules from Hermes Agent's YT stats analysis + reel feedback."""
+    parts = []
     try:
-        d = json.loads(config.HERMES_LEARNINGS_FILE.read_text(encoding="utf-8"))
-        parts = []
-        if d.get("winning_hooks"):
-            parts.append("Winning hooks: " + "; ".join(d["winning_hooks"][:3]))
-        if d.get("title_formulas"):
-            parts.append("Title formulas: " + "; ".join(d["title_formulas"][:3]))
-        if d.get("winning_hashtags"):
-            parts.append("Use hashtags: " + " ".join(d["winning_hashtags"][:5]))
-        if d.get("prompt_rules"):
-            parts.append("Rules: " + "; ".join(d["prompt_rules"][:3]))
-        if d.get("avoid_patterns"):
-            parts.append("Avoid: " + "; ".join(d["avoid_patterns"][:2]))
+        if config.HERMES_LEARNINGS_FILE.exists():
+            d = json.loads(config.HERMES_LEARNINGS_FILE.read_text(encoding="utf-8"))
+            if d.get("winning_hooks"):
+                parts.append("Winning hooks: " + "; ".join(d["winning_hooks"][:3]))
+            if d.get("title_formulas"):
+                parts.append("Title formulas: " + "; ".join(d["title_formulas"][:3]))
+            if d.get("winning_hashtags"):
+                parts.append("Use hashtags: " + " ".join(d["winning_hashtags"][:5]))
+            if d.get("prompt_rules"):
+                parts.append("Rules: " + "; ".join(d["prompt_rules"][:3]))
+            if d.get("avoid_patterns"):
+                parts.append("Avoid: " + "; ".join(d["avoid_patterns"][:2]))
         recent_fb = feedback_store.load_feedback(limit=3)
         fb_notes = []
         for fb in reversed(recent_fb):
@@ -180,7 +179,7 @@ def _load_hermes_learnings() -> str:
             parts.append("Recent reel feedback to apply: " + " | ".join(fb_notes[:4]))
         return "\n".join(parts)
     except Exception:
-        return ""
+        return "\n".join(parts)
 
 
 CHARACTER_BIBLES = {
