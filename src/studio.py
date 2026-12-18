@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, channels, config, gpu_registry, manga_scraper, music, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, channels, config, gpu_registry, manga_scraper, music, render, researcher, script_gen, series_manager, video_critic, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -307,6 +307,7 @@ class StudioHandler(BaseHTTPRequestHandler):
 
                 data = script.model_dump()
                 data["token_info"] = getattr(script, "_token_info", {})
+                data["critic_info"] = getattr(script, "_critic_info", {})
                 data["series_part"] = getattr(script, "_series_part", None)
                 data["active_series"] = series_manager.load_series()
                 self._send_json(200, data)
@@ -396,6 +397,23 @@ class StudioHandler(BaseHTTPRequestHandler):
                     "duration": round(duration, 1),
                     "size_mb": size_mb,
                 })
+                return
+
+            if path == "/api/review-video":
+                build_id = payload.get("build_id", "")
+                if not re.fullmatch(r"[A-Za-z0-9_-]+", build_id):
+                    self._send_json(400, {"error": "Invalid build_id"})
+                    return
+                final_path = STUDIO_WORK_DIR / build_id / "final.mp4"
+                if not final_path.is_file():
+                    self._send_json(404, {"error": "Rendered video not found"})
+                    return
+                review = video_critic.review_rendered_video(
+                    final_path,
+                    title=payload.get("title", ""),
+                    beats=payload.get("beats", []),
+                )
+                self._send_json(200, review)
                 return
 
             if path == "/api/upload":

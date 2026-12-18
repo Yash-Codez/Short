@@ -13,7 +13,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from . import config, researcher
+from . import config, researcher, video_critic
 
 RETRYABLE_CODES = {429, 500, 503}
 MAX_RETRIES_PER_MODEL = 3
@@ -103,12 +103,13 @@ STRICT ORIGINALITY:
 - NEVER reference, adapt, or parody any existing manga, anime, comic, or game.
 
 STORY & VOICE DESIGN:
-- Beat 1 must be an instant scroll-stopping hook (no greetings or "once upon a time").
+- Beat 1 MUST be a visceral, thumb-stopping hook in <12 words that puts the viewer in immediate danger, a creepy rule, or a gut-punch mystery (no greetings, no dry summaries).
+- Write for HUMAN FEEL: use second-person ("you") or raw first-person ("I") with physical sensory details (cold sweat, static hum, footsteps stopping, heart pounding).
 - Write 5-7 tight beats (total 110-150 spoken words) with clear emotional progression:
-  whisper/calm setup -> tense escalation -> intense/shock twist -> resonant final line.
+  whisper/calm setup -> tense escalation -> intense/shock twist -> chilling final line.
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
-- Write for the EAR: short sentences, zero emojis, zero asterisks or stage directions.
+- Write for the EAR: punchy 4-11 word sentences, zero emojis, zero asterisks or stage directions.
 - FIRST FRAME RULE (scene_prompts[0]): Must depict ONE iconic, centered, minimalist focal object that visually defines Beat 1's exact scenario (e.g. a glowing crimson TV screen in a pitch-dark living room, a red 3:14 AM clock on a dark desk, a glowing red '13' elevator button) in a stark deep-charcoal + crimson-red palette with clean negative space (no cluttered crowds or deformed faces).
 - scene_prompts: 9-10 chronological visual prompts matching the beats (no text/bubbles)."""
 
@@ -317,14 +318,29 @@ def generate_script(
         )
         prompt_avoid.append(script.topic)
 
+    # Auto-critique & 1-pass rewrite if script lacks human feel or hook power
+    critique = video_critic.critique_script(script)
+    if critique.verdict == "REWRITE" and critique.rewrite_directives:
+        print(f"      [critic] score={critique.overall_score}/100 — rewriting for stronger hook & feel...")
+        rewrite_prompt = (
+            f"{prompt}\n\n"
+            f"PREVIOUS DRAFT SCORED {critique.overall_score}/100. REJECTED FOR:\n"
+            f"- {'; '.join(critique.weaknesses)}\n"
+            f"MANDATORY FIXES: {critique.rewrite_directives}\n"
+            f"Rewrite to hit 90+/100 human-viewer retention."
+        )
+        script, last_tokens = _generate_once(rewrite_prompt)
+        critique = video_critic.critique_script(script)
+
     if last_tokens.get("total_tokens"):
         print(
             f"      tokens: {last_tokens['prompt_tokens']} in / "
-            f"{last_tokens['output_tokens']} out ({last_tokens['model']})"
+            f"{last_tokens['output_tokens']} out ({last_tokens['model']}) | critic: {critique.overall_score}/100"
         )
 
-    # Attach token telemetry for Studio UI without changing Pydantic schema
+    # Attach token & critic telemetry for Studio UI without changing Pydantic schema
     object.__setattr__(script, "_token_info", last_tokens)
+    object.__setattr__(script, "_critic_info", critique.model_dump())
 
     if save_history:
         save_topic(script.topic, script.title)

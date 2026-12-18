@@ -438,8 +438,10 @@
               <option value="public">Public</option>
             </select>
             <div class="btn-row">
+              <button id="btnReview" class="secondary" disabled>AI Human Review</button>
               <button id="btnUpload" class="success" disabled>3. Upload to YouTube</button>
             </div>
+            <div id="reviewResult" class="status" style="display:none;"></div>
             <div id="uploadResult" class="status" style="display:none;"></div>
             <label style="margin-top:16px;">Generated Manga Panels</label>
             <div class="scene-grid" id="sceneGrid"></div>
@@ -901,12 +903,14 @@
         $("scenesInput").value = (data.scene_prompts || []).join("\n");
 
         const ti = data.token_info || {};
+        const ci = data.critic_info || {};
         const wordCount = (data.beats || []).map(b => b.text).join(" ").split(/\s+/).filter(Boolean).length;
         $("metaPills").innerHTML = `
           <span class="pill">topic: ${data.topic}</span>
           ${data.series_part ? `<span class="pill">Part ${data.series_part}</span>` : ""}
           <span class="pill">${wordCount} words</span>
           <span class="pill">${(data.scene_prompts || []).length} scenes</span>
+          ${ci.overall_score ? `<span class="pill">critic: ${ci.overall_score}/100 (${ci.verdict})</span>` : ""}
           ${ti.total_tokens ? `<span class="pill">${ti.prompt_tokens} in / ${ti.output_tokens} out (${ti.model})</span>` : ""}
         `;
         renderActiveSeries(data.active_series);
@@ -966,11 +970,47 @@
             : `<img src="${u}" loading="lazy" />`)
           .join("");
         $("btnUpload").disabled = false;
-        setStatus("Video built! Preview it on the right. Upload to YouTube only when ready.", "ok");
+        $("btnReview").disabled = false;
+        setStatus("Video built! Run AI Human Review or preview it on the right before uploading.", "ok");
       } catch (err) {
         setStatus("Build error: " + err.message, "err");
       } finally {
         $("btnBuild").disabled = false;
+      }
+    };
+
+    $("btnReview").onclick = async () => {
+      if (!state.buildId) return;
+      const edited = collectEditedScript();
+      $("btnReview").disabled = true;
+      const box = $("reviewResult");
+      box.style.display = "block";
+      box.className = "status";
+      box.textContent = "Uploading MP4 to Gemini Multimodal for human-style video & audio review...";
+      try {
+        const res = await fetch("/api/review-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            build_id: state.buildId,
+            title: edited.title,
+            beats: edited.beats,
+          }),
+        });
+        const r = await res.json();
+        if (!res.ok) throw new Error(r.error || "Review failed");
+        box.className = r.publish_ready ? "status ok" : "status err";
+        box.innerHTML = `
+          <b>Score: ${r.overall_score}/100 (${r.publish_ready ? "PUBLISH READY" : "NEEDS FIX"})</b><br/>
+          0-3s Hook: ${r.hook_0_3s_score}/100 • Feel: ${r.narration_feel_score}/100 • Visual Sync: ${r.visual_sync_score}/100<br/>
+          <b>Drop-off risk:</b> ${r.drop_off_risk}<br/>
+          <b>Fixes:</b> ${(r.fixes_needed || []).join(" | ")}
+        `;
+      } catch (err) {
+        box.className = "status err";
+        box.textContent = "Review error: " + err.message;
+      } finally {
+        $("btnReview").disabled = false;
       }
     };
 
