@@ -29,5 +29,5 @@ Target Audience: India + Global Gen-Z / young-adult anime, dark-manga, and Sheru
 ## Safety Rules
 - Never expose `.env` secrets or credentials.
 - Never change `YT_PRIVACY_STATUS` away from `private` without explicit user approval.
-- Default `YT_PRIVACY_STATUS` is `public` (approved by user); do not change upload privacy without explicit user instruction.
+- Never change `YT_PRIVACY_STATUS` away from `private` without explicit user approval.
 - Only cite channels, URLs, view counts, and hooks that actually appear in `data/competitor_benchmarks.json` or `data/yt_stats.json`.
