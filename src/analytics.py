@@ -100,24 +100,83 @@ def _scrape_public_video_stats(video_id: str) -> dict:
         return {"video_id": video_id, "privacy": "error", "views": 0}
 
 
+def _parse_views_text(text: str) -> int:
+    m = re.search(r"([\d,.]+)\s*([KMB])?\s*views?", text, re.IGNORECASE)
+    if not m:
+        return 0
+    num = float(m.group(1).replace(",", ""))
+    mult = {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get((m.group(2) or "").upper(), 1)
+    return int(num * mult)
+
+
+def _scrape_channel_shorts(handle: str = "healthy_haldi", limit: int = 15) -> List[dict]:
+    """Scrapes public Shorts titles & view counts from @healthy_haldi/shorts without OAuth."""
+    url = f"https://www.youtube.com/@{handle.lstrip('@')}/shorts"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cookie": "CONSENT=YES+cb; SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiA_LyaBg",
+    }
+    try:
+        r = requests.get(url, headers=headers, timeout=15)
+        if r.status_code != 200:
+            return []
+        m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
+        if not m:
+            return []
+        data = json.loads(m.group(1))
+        videos: List[dict] = []
+        seen = set()
+
+        def walk(obj):
+            if len(videos) >= limit:
+                return
+            if isinstance(obj, dict):
+                if "shortsLockupViewModel" in obj:
+                    s = obj["shortsLockupViewModel"]
+                    vid = s.get("onTap", {}).get("innertubeCommand", {}).get("reelWatchEndpoint", {}).get("videoId", "")
+                    acc = s.get("accessibilityText", "")
+                    if vid and vid not in seen:
+                        seen.add(vid)
+                        videos.append({
+                            "video_id": vid,
+                            "title": acc.split(",")[0][:110],
+                            "privacy": "public",
+                            "views": _parse_views_text(acc),
+                            "url": f"https://youtube.com/shorts/{vid}",
+                        })
+                for v in obj.values():
+                    walk(v)
+            elif isinstance(obj, list):
+                for v in obj:
+                    walk(v)
+
+        walk(data)
+        return videos
+    except Exception:
+        return []
+
+
 def collect_stats() -> dict:
     api_data = _try_api_stats()
     videos: List[dict] = api_data.get("videos", [])
 
-    # Fallback: check tracked video IDs from active_series.json if API readonly isn't enabled yet
+    # Fallback: scrape public Shorts from @healthy_haldi, plus active_series.json uploads
     if not videos:
-        s_state = series_manager.load_series() or {}
-        for u in s_state.get("uploads", []):
-            vid = u.get("video_id")
-            if vid:
-                st = _scrape_public_video_stats(vid)
-                st.setdefault("title", u.get("title", ""))
-                videos.append(st)
+        videos = _scrape_channel_shorts("healthy_haldi", limit=15)
+        if not videos:
+            s_state = series_manager.load_series() or {}
+            for u in s_state.get("uploads", []):
+                vid = u.get("video_id")
+                if vid:
+                    st = _scrape_public_video_stats(vid)
+                    st.setdefault("title", u.get("title", ""))
+                    videos.append(st)
 
     payload = {
         "collected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "api_status": api_data.get("api_status"),
-        "channel": api_data.get("channel", {}),
+        "api_status": api_data.get("api_status") if api_data.get("videos") else "public_channel_scrape (@healthy_haldi)",
+        "channel": api_data.get("channel") or {"handle": "@healthy_haldi"},
         "videos": videos,
     }
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)

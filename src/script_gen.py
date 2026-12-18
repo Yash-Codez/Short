@@ -166,6 +166,31 @@ def _load_hermes_learnings() -> str:
         return ""
 
 
+CHARACTER_BIBLES = {
+    "dark_manga": (
+        "Protagonist lock: Kaelen, lean young man with sharp messy ash-grey hair, "
+        "pale scarred left knuckle, dark high-collar trench coat, glowing amber eyes."
+    ),
+    "sheru": (
+        "Protagonist lock: Sheru Bhai, muscular anthropomorphic lion boss wearing a tailored "
+        "charcoal suit, dark aviator sunglasses, heavy gold chain, intense calm expression."
+    ),
+    "warrior": (
+        "Protagonist lock: Vajra, battle-scarred young warrior with spiked black hair, "
+        "tattered crimson sash, twin cracked obsidian blades, fierce golden aura."
+    ),
+}
+
+
+def _pick_character_lock(angle: str) -> str:
+    low = (angle or "").lower()
+    if "sheru" in low or "lion" in low:
+        return CHARACTER_BIBLES["sheru"]
+    if "warrior" in low or "god" in low or "duel" in low:
+        return CHARACTER_BIBLES["warrior"]
+    return CHARACTER_BIBLES["dark_manga"]
+
+
 def _build_prompt(
     angle: str,
     hook_rule: str,
@@ -178,11 +203,14 @@ def _build_prompt(
     premise_block = f"\nCustom premise/direction: {custom_premise.strip()}" if custom_premise else ""
     learnings = _load_hermes_learnings()
     learn_block = f"\nSelf-learned YT performance rules:\n{learnings}" if learnings else ""
+    char_lock = _pick_character_lock(f"{angle} {custom_premise or ''}")
 
     return (
         f"Genre: {angle}\n"
         f"Hook style: {hook_rule}\n"
         f"Target total spoken words: {target_words}{premise_block}{learn_block}\n"
+        f"{char_lock} (keep this exact character appearance in every scene_prompt).\n"
+        f"Write dialogue-first conflict (short 5-10 word lines, zero slow exposition) and a provocative 4-7 word title hook.\n"
         f"Avoid repeating these topics: {avoid_line}\n"
         f"Return JSON matching the schema."
     )

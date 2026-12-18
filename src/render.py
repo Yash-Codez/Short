@@ -96,6 +96,7 @@ def _image_to_animated_clip(
     enable_pan: bool = True,
     width: Optional[int] = None,
     height: Optional[int] = None,
+    micro_cut: int = 0,
 ) -> None:
     """Converts a still image (zoompan) or AI video clip (.mp4) into an H.264 clip."""
     w = width or config.VIDEO_WIDTH
@@ -129,35 +130,44 @@ def _image_to_animated_clip(
         ])
         return
 
-    # Alternate zoom-in and zoom-out with directional pan + subtle shake on intense/shock
-    mode = index % 4
+    # Alternate zoom-in and zoom-out with directional pan + micro-cut framing
+    mode = (index + micro_cut) % 4
     zoom_step = 0.18 / frames
-    if mode in (0, 2):
+    if micro_cut == 1:
+        # Tight dramatic punch-in on character/focal point
+        z_expr = f"if(eq(on,1),1.22,min(zoom+{zoom_step * 1.15:.6f},1.38))"
+    elif mode in (0, 2):
         z_expr = f"min(zoom+{zoom_step:.6f},1.20)"
     else:
         z_expr = f"if(eq(on,1),1.20,max(1.00,zoom-{zoom_step:.6f}))"
 
-    shake = "+3*sin(on*0.8)" if emotion in ("intense", "shock") else ""
+    shake = "+4*sin(on*0.9)" if emotion in ("intense", "shock") else ""
+    y_bias = "-ih*0.06" if micro_cut == 1 else ""
     if mode == 0:
         x_expr = f"iw/2-(iw/zoom/2)+on*0.35{shake}"
-        y_expr = f"ih/2-(ih/zoom/2){shake}"
+        y_expr = f"ih/2-(ih/zoom/2){y_bias}{shake}"
     elif mode == 1:
         x_expr = f"iw/2-(iw/zoom/2)-on*0.35{shake}"
-        y_expr = f"ih/2-(ih/zoom/2){shake}"
+        y_expr = f"ih/2-(ih/zoom/2){y_bias}{shake}"
     elif mode == 2:
         x_expr = f"iw/2-(iw/zoom/2){shake}"
-        y_expr = f"ih/2-(ih/zoom/2)+on*0.40{shake}"
+        y_expr = f"ih/2-(ih/zoom/2)+on*0.40{y_bias}{shake}"
     else:
         x_expr = f"iw/2-(iw/zoom/2){shake}"
-        y_expr = f"ih/2-(ih/zoom/2)-on*0.40{shake}"
+        y_expr = f"ih/2-(ih/zoom/2)-on*0.40{y_bias}{shake}"
 
     scale_w = int(w * 1.33)
     scale_h = int(h * 1.33)
+    impact_fx = (
+        ",eq=contrast=2.2:saturation=0:enable='lt(t,0.07)'"
+        if (emotion == "shock" or (emotion == "intense" and micro_cut == 1))
+        else ""
+    )
     vf = (
         f"scale={scale_w}:{scale_h}:force_original_aspect_ratio=increase:flags=lanczos,"
         f"crop={scale_w}:{scale_h},"
         f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={w}x{h}:fps={fps},"
-        f"setsar=1"
+        f"setsar=1{impact_fx}"
     )
     _run([
         "ffmpeg", "-y", "-i", str(src_image),
@@ -178,20 +188,35 @@ def _build_scene_track(
     height: Optional[int] = None,
 ) -> tuple[Path, List[float]]:
     clips: List[Path] = []
+    cut_durations: List[float] = []
+    cut_emotions: List[str] = []
     cut_timestamps: List[float] = []
-    elapsed = 0.0
 
-    # Add XFADE_DUR overlap to every clip except the last so xfade preserves total length
+    # Expand scenes >= 2.2s into 2 kinetic micro-cuts (wide pan + tight focal punch-in)
+    micro_specs: List[tuple[Path, float, str, int, int]] = []
     for i, (img, dur, emo) in enumerate(zip(images, scene_durations, scene_emotions)):
-        clip_dur = dur + (XFADE_DUR if i < len(images) - 1 else 0.0)
-        clip_path = work_dir / f"scene_clip_{i:02d}.mp4"
+        is_video = img.suffix.lower() in {".mp4", ".mov", ".webm"}
+        if enable_pan and not is_video and dur >= 2.2:
+            d1 = round(dur * 0.55, 3)
+            d2 = round(dur - d1, 3)
+            micro_specs.append((img, d1, emo, i, 0))
+            micro_specs.append((img, d2, emo, i, 1))
+        else:
+            micro_specs.append((img, dur, emo, i, 0))
+
+    elapsed = 0.0
+    for k, (img, dur, emo, src_idx, m_cut) in enumerate(micro_specs):
+        clip_dur = dur + (XFADE_DUR if k < len(micro_specs) - 1 else 0.0)
+        clip_path = work_dir / f"scene_clip_{k:02d}.mp4"
         _image_to_animated_clip(
-            img, clip_path, clip_dur, i, emotion=emo, enable_pan=enable_pan,
-            width=width, height=height,
+            img, clip_path, clip_dur, src_idx, emotion=emo, enable_pan=enable_pan,
+            width=width, height=height, micro_cut=m_cut,
         )
         clips.append(clip_path)
+        cut_durations.append(dur)
+        cut_emotions.append(emo)
         elapsed += dur
-        if i < len(images) - 1:
+        if k < len(micro_specs) - 1:
             cut_timestamps.append(elapsed)
 
     track_path = work_dir / "background_track.mp4"
@@ -208,9 +233,9 @@ def _build_scene_track(
     prev_label = "[0:v]"
     offset = 0.0
     for i in range(1, len(clips)):
-        offset += scene_durations[i - 1]
+        offset += cut_durations[i - 1]
         out_label = "[vout]" if i == len(clips) - 1 else f"[vx{i}]"
-        emo = scene_emotions[i]
+        emo = cut_emotions[i]
         trans = "fadewhite" if emo == "shock" else XFADE_TYPES[(i - 1) % len(XFADE_TYPES)]
         filters.append(
             f"{prev_label}[{i}:v]xfade=transition={trans}:duration={XFADE_DUR:.2f}:offset={offset:.3f}{out_label}"
