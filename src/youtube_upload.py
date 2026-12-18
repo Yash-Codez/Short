@@ -27,21 +27,32 @@ from . import config
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 
 
-def _get_service():
+def _get_service(token_path: Optional[Path] = None):
+    refresh_token = config.YT_REFRESH_TOKEN
+    client_id = config.YT_CLIENT_ID
+    client_secret = config.YT_CLIENT_SECRET
+
+    if token_path and Path(token_path).is_file():
+        import json as _json
+        tdata = _json.loads(Path(token_path).read_text(encoding="utf-8"))
+        refresh_token = tdata.get("refresh_token") or refresh_token
+        client_id = tdata.get("client_id") or client_id
+        client_secret = tdata.get("client_secret") or client_secret
+
     missing = [name for name, val in [
-        ("YT_CLIENT_ID", config.YT_CLIENT_ID),
-        ("YT_CLIENT_SECRET", config.YT_CLIENT_SECRET),
-        ("YT_REFRESH_TOKEN", config.YT_REFRESH_TOKEN),
+        ("YT_CLIENT_ID", client_id),
+        ("YT_CLIENT_SECRET", client_secret),
+        ("YT_REFRESH_TOKEN", refresh_token),
     ] if not val]
     if missing:
         raise RuntimeError(f"Missing YouTube credentials: {', '.join(missing)}")
 
     creds = Credentials(
         token=None,
-        refresh_token=config.YT_REFRESH_TOKEN,
+        refresh_token=refresh_token,
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=config.YT_CLIENT_ID,
-        client_secret=config.YT_CLIENT_SECRET,
+        client_id=client_id,
+        client_secret=client_secret,
         scopes=SCOPES,
     )
     return build("youtube", "v3", credentials=creds)
@@ -55,9 +66,10 @@ def upload_short(
     hashtags: List[str] = None,
     privacy_status: Optional[str] = None,
     is_short: bool = True,
+    token_path: Optional[Path] = None,
 ) -> str:
     """Uploads video_path as a Short. Returns the new video's ID."""
-    youtube = _get_service()
+    youtube = _get_service(token_path=token_path)
 
     # YouTube shows the first 3 hashtags it finds anywhere in the title or
     # description ABOVE the video title (both web and app) — that's the

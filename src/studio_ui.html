@@ -254,13 +254,33 @@
     <section class="card">
       <h2>1. Story &amp; Production Controls</h2>
 
+      <label>Channel Profile (Isolated Tokens &amp; History)</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="channelSelect" style="flex:1;"></select>
+        <button type="button" id="btnNewChannel" class="secondary" style="padding:8px 10px;font-size:12px;white-space:nowrap;">+ Channel</button>
+      </div>
+      <div id="channelTokenHint" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+
       <label>Story Mode</label>
       <select id="storyMode">
         <option value="standalone">Standalone Manga Story (1 Part)</option>
+        <option value="manhwa_recap">Manhwa Recap (Real MangaDex Clipouts • 33s)</option>
         <option value="sheru">Sheru Bhai (Lion Mafia Boss • Hinglish)</option>
         <option value="series_new">Start New Multi-Part Manga Series</option>
         <option value="series_next">Continue Active Series (Next Part)</option>
       </select>
+
+      <div id="manhwaBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(34,211,238,0.05);">
+        <label style="margin-top:0;">Search Free MangaDex (Manhwa / Manga)</label>
+        <div style="display:flex;gap:6px;">
+          <input id="mangaSearchQuery" placeholder="e.g. Gosu, Solo Leveling, Nano Machine" style="flex:1;" />
+          <button type="button" id="btnSearchManga" style="padding:6px 12px;font-size:12px;">Search</button>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:6px;">
+          <select id="mangaSelect"><option value="">Search a manga above...</option></select>
+          <input id="mangaChapter" type="number" min="1" value="1" placeholder="Ch #" title="Chapter number" />
+        </div>
+      </div>
 
       <div id="seriesPartsWrap" style="display:none;">
         <label>Number of Parts in Series</label>
@@ -464,6 +484,7 @@
         .join("");
 
       renderMusicTracks(cfg.music_tracks || []);
+      renderChannels(cfg.channels || []);
       renderActiveSeries(cfg.active_series);
       if (cfg.custom_gpu_url) $("customGpuUrl").value = cfg.custom_gpu_url;
       if (cfg.custom_gpu_token) $("customGpuToken").value = cfg.custom_gpu_token;
@@ -664,11 +685,80 @@
       renderActiveSeries(data.active_series);
     }
 
+    let mangaCatalog = {};
+
+    function renderChannels(chs, selectSlug) {
+      const sel = $("channelSelect");
+      const prev = selectSlug || sel.value || "healthy_haldi";
+      sel.innerHTML = chs.map(c => `<option value="${c.slug}" data-mode="${c.mode}" data-token="${c.has_token}">${c.name}</option>`).join("");
+      sel.value = prev;
+      updateChannelHint();
+    }
+
+    function updateChannelHint() {
+      const opt = $("channelSelect").selectedOptions[0];
+      if (!opt) return;
+      const hasTok = opt.dataset.token === "true";
+      $("channelTokenHint").textContent = hasTok
+        ? "YouTube token connected for this channel."
+        : `No separate YouTube token yet (add channels/${opt.value}/youtube_token.json or build & upload manually).`;
+    }
+
+    $("channelSelect").onchange = () => {
+      updateChannelHint();
+      const opt = $("channelSelect").selectedOptions[0];
+      if (opt && opt.dataset.mode === "manhwa_clipouts") {
+        $("storyMode").value = "manhwa_recap";
+        $("storyMode").onchange();
+      }
+    };
+
+    $("btnNewChannel").onclick = async () => {
+      const name = prompt("New YouTube channel name (e.g. Manhwa Clips Hub):");
+      if (!name) return;
+      const res = await fetch("/api/channels/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, mode: "manhwa_clipouts" }),
+      });
+      const data = await res.json();
+      if (res.ok) renderChannels(data.channels || [], data.channel.slug);
+    };
+
+    $("btnSearchManga").onclick = async () => {
+      const q = $("mangaSearchQuery").value.trim();
+      if (!q) return;
+      $("btnSearchManga").disabled = true;
+      setStatus("Searching MangaDex for " + q + "...");
+      try {
+        const res = await fetch("/api/manga/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Search failed");
+        const list = data.results || [];
+        mangaCatalog = Object.fromEntries(list.map(m => [m.id, m]));
+        $("mangaSelect").innerHTML = list.length
+          ? list.map(m => `<option value="${m.id}">${m.title}</option>`).join("")
+          : `<option value="">No results found</option>`;
+        setStatus(`Found ${list.length} manga titles. Pick one and click '1. Generate Script'.`, "ok");
+      } catch (err) {
+        setStatus("Manga search error: " + err.message, "err");
+      } finally {
+        $("btnSearchManga").disabled = false;
+      }
+    };
+
     $("storyMode").onchange = () => {
       const mode = $("storyMode").value;
       $("seriesPartsWrap").style.display = mode === "series_new" ? "block" : "none";
+      $("manhwaBox").style.display = mode === "manhwa_recap" ? "block" : "none";
       populateAngles();
-      if (mode === "sheru") {
+      if (mode === "manhwa_recap") {
+        $("targetWords").value = "85-110";
+      } else if (mode === "sheru") {
         $("visualStyle").value = "sheru_3d";
         $("narratorVoice").value = "hi-IN-MadhurNeural";
         $("targetWords").value = "85-110";
@@ -718,6 +808,7 @@
       $("btnScript").disabled = true;
       setStatus("Generating original manga script & scene prompts via Gemini...");
       try {
+        const selectedManga = mangaCatalog[$("mangaSelect").value] || {};
         const res = await fetch("/api/generate-script", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -728,6 +819,9 @@
             hook_style: $("hookStyle").value,
             target_words: $("targetWords").value,
             custom_premise: $("customPremise").value,
+            manga_title: selectedManga.title || $("mangaSearchQuery").value.trim(),
+            manga_synopsis: selectedManga.description || "",
+            manga_chapter: Number($("mangaChapter").value || 1),
           }),
         });
         const data = await res.json();
@@ -783,6 +877,8 @@
             enable_mastering: $("enableMastering").checked,
             enable_pan: $("enablePan").checked,
             music_track: $("musicTrack").value,
+            manga_id: $("storyMode").value === "manhwa_recap" ? $("mangaSelect").value : "",
+            manga_chapter: Number($("mangaChapter").value || 1),
           }),
         });
         const data = await res.json();
@@ -831,6 +927,7 @@
             privacy_status: $("privacySelect").value,
             series_part: edited.series_part || null,
             cliffhanger_or_payoff: edited.cliffhanger_or_payoff || "",
+            channel_slug: $("channelSelect").value,
           }),
         });
         const data = await res.json();

@@ -601,6 +601,36 @@ def get_pregenerated_part(series_state: dict, part_num: int) -> Optional[VideoSc
     return script
 
 
+def generate_manhwa_recap_script(
+    manga_title: str,
+    synopsis: str,
+    chapter_num: int = 1,
+    panel_count: int = 14,
+) -> VideoScript:
+    """Generates a 30-35s (~85-100 word) Manhwa Force-style recap script
+    paired with scraped manga/manhwa panel clipouts."""
+    prompt = (
+        f"You are writing a viral 33-second YouTube Shorts manhwa recap in the exact pacing style "
+        f"of Manhwa Force ('He Trained His Whole Life For Revenge But It Was Already Over..').\n"
+        f"Manga/Manhwa Title: {manga_title}\n"
+        f"Chapter: {chapter_num}\n"
+        f"Synopsis: {synopsis[:500]}\n"
+        f"Rules:\n"
+        f"- Total spoken words across 4-5 beats: 80-100 words (~30-35 seconds).\n"
+        f"- Beat 1 MUST start with a punchy 'This guy...' or 'He...' hook under 14 words.\n"
+        f"- Use narrator speaker with high-retention emotion shifts (tense -> intense -> shock).\n"
+        f"- Title under 85 chars summarizing the twist (NO 'Part 1/4' suffix).\n"
+        f"- Hashtags: ['#manhwa', '#manhwarecap', '#webtoon', '#mangaedit'].\n"
+        f"- Provide {panel_count} brief scene_prompts describing what panel moment matches each beat.\n"
+        f"Return JSON matching VideoScript."
+    )
+    script, token_info = _generate_once(prompt, schema=VideoScript)
+    if f"Title: {manga_title}" not in script.description:
+        script.description = f"Title: {manga_title} (Ch. {chapter_num})\n\n{script.description}"
+    object.__setattr__(script, "_token_info", token_info)
+    return script
+
+
 if __name__ == "__main__":
     result = generate_script(save_history=False)
     print(json.dumps(result.model_dump(), indent=2))

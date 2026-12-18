@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import captions, config, gpu_registry, music, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
+from . import captions, channels, config, gpu_registry, manga_scraper, music, render, researcher, script_gen, series_manager, visuals, voice, youtube_upload
 
 STUDIO_WORK_DIR = config.WORK_DIR / "studio"
 UI_PATH = Path(__file__).resolve().parent / "studio_ui.html"
@@ -119,6 +119,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "custom_gpu_url": live_url,
                 "custom_gpu_token": live_tok,
                 "music_tracks": music.list_available_tracks(),
+                "channels": channels.list_channels(),
             })
             return
 
@@ -173,6 +174,23 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"active_series": None})
                 return
 
+            if path == "/api/channels/create":
+                ch = channels.create_channel(
+                    name=payload.get("name", ""),
+                    mode=payload.get("mode", "manhwa_clipouts"),
+                )
+                self._send_json(200, {"channel": ch, "channels": channels.list_channels()})
+                return
+
+            if path == "/api/manga/search":
+                q = (payload.get("query") or "").strip()
+                if not q:
+                    self._send_json(400, {"error": "Enter a manga/manhwa title to search"})
+                    return
+                results = manga_scraper.search_manga(q, limit=8)
+                self._send_json(200, {"results": results})
+                return
+
             if path == "/api/music/add":
                 entry = music.add_custom_track(
                     title=payload.get("title", ""),
@@ -222,6 +240,13 @@ class StudioHandler(BaseHTTPRequestHandler):
                             hook_style=payload.get("hook_style") or None,
                             target_words=payload.get("target_words") or None,
                         )
+                elif mode == "manhwa_recap":
+                    script = script_gen.generate_manhwa_recap_script(
+                        manga_title=payload.get("manga_title") or "Unknown Manhwa",
+                        synopsis=payload.get("manga_synopsis") or payload.get("custom_premise") or "",
+                        chapter_num=int(payload.get("manga_chapter", 1) or 1),
+                        panel_count=14,
+                    )
                 elif mode == "sheru":
                     script = script_gen.generate_sheru_script(
                         angle=payload.get("angle") or None,
@@ -272,15 +297,29 @@ class StudioHandler(BaseHTTPRequestHandler):
                     words_per_chunk=int(payload.get("words_per_chunk", 1)),
                 )
 
-                scene_images = visuals.generate_scene_images(
-                    scene_prompts,
-                    build_dir,
-                    visual_style=payload.get("visual_style") or config.DEFAULT_VISUAL_STYLE,
-                    provider=payload.get("image_provider") or "auto",
-                    custom_gpu_url=payload.get("custom_gpu_url") or None,
-                    custom_gpu_token=payload.get("custom_gpu_token") or None,
-                    animate_video=bool(payload.get("animate_video", False)),
-                )
+                manga_id = (payload.get("manga_id") or "").strip()
+                if manga_id:
+                    pages = manga_scraper.fetch_chapter_pages(
+                        manga_id,
+                        build_dir / "manga_pages",
+                        chapter_index=max(0, int(payload.get("manga_chapter", 1) or 1) - 1),
+                        max_pages=8,
+                    )
+                    scene_images = manga_scraper.slice_panels_from_pages(
+                        pages,
+                        build_dir / "manga_panels",
+                        target_count=max(8, len(scene_prompts)),
+                    )
+                else:
+                    scene_images = visuals.generate_scene_images(
+                        scene_prompts,
+                        build_dir,
+                        visual_style=payload.get("visual_style") or config.DEFAULT_VISUAL_STYLE,
+                        provider=payload.get("image_provider") or "auto",
+                        custom_gpu_url=payload.get("custom_gpu_url") or None,
+                        custom_gpu_token=payload.get("custom_gpu_token") or None,
+                        animate_video=bool(payload.get("animate_video", False)),
+                    )
 
                 final_path = build_dir / "final.mp4"
                 render.render_video(
@@ -321,6 +360,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if privacy not in {"private", "unlisted", "public"}:
                     privacy = "private"
 
+                ch_slug = payload.get("channel_slug") or "healthy_haldi"
                 video_id = youtube_upload.upload_short(
                     final_path,
                     title=payload.get("title", "Original Manga Short"),
@@ -328,6 +368,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     tags=payload.get("tags", []),
                     hashtags=payload.get("hashtags", []),
                     privacy_status=privacy,
+                    token_path=channels.get_token_path(ch_slug),
                 )
                 if payload.get("series_part"):
                     s_state = series_manager.load_series()
