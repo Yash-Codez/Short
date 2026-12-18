@@ -110,7 +110,7 @@ STORY & VOICE DESIGN:
 - Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
   'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
 - Write for the EAR: punchy 4-11 word sentences, zero emojis, zero asterisks or stage directions.
-- FIRST FRAME RULE (scene_prompts[0]): Must depict ONE iconic, centered, minimalist focal object that visually defines Beat 1's exact scenario (e.g. a glowing crimson TV screen in a pitch-dark living room, a red 3:14 AM clock on a dark desk, a glowing red '13' elevator button) in a stark deep-charcoal + crimson-red palette with clean negative space (no cluttered crowds or deformed faces).
+- FIRST FRAME RULE (scene_prompts[0]): MUST depict ONE dark-red themed attractive, iconic object ONLY (NO people, NO faces, NO characters) in a deep charcoal-black setting with glowing crimson-red focal lighting (e.g. glowing red '03:14' digital clock, crimson-lit TV screen, glowing red '13' elevator button, or cracked phone screen glowing crimson) directly matching Beat 1's scenario.
 - scene_prompts: 9-10 chronological visual prompts matching the beats (no text/bubbles)."""
 
 
@@ -215,7 +215,7 @@ def _build_prompt(
         f"Genre: {angle}\n"
         f"Hook style: {hook_rule}\n"
         f"Target total spoken words: {target_words}{premise_block}{learn_block}\n"
-        f"{char_lock} (keep this exact character appearance in every scene_prompt).\n"
+        f"{char_lock} (use this character appearance in scenes 2+ ONLY — NEVER put a person/face in scene 1).\n"
         f"Write dialogue-first conflict (short 5-10 word lines, zero slow exposition) and a provocative 4-7 word title hook.\n"
         f"Avoid repeating these topics: {avoid_line}\n"
         f"Return JSON matching the schema."

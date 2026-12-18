@@ -221,9 +221,9 @@ def generate_scene_images(
     for i, prompt in enumerate(scene_prompts):
         if i == 0:
             prompt = (
-                "centered symmetrical composition, stark minimalist iconic focal object, "
-                "deep charcoal shadows with glowing crimson-red accent lighting, "
-                "clean negative space, high-contrast analog horror graphic novel keyframe, "
+                "minimalist dark charcoal-black and glowing crimson-red color palette, "
+                "single attractive iconic object centered in frame, NO humans, NO faces, NO people, "
+                "clean graphic novel ink linework, dramatic crimson-red glow, clean negative space, "
                 + prompt
             )
         ext = ".mp4" if (active == "custom_gpu" and animate_video) else ".jpg"
