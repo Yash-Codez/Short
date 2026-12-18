@@ -280,6 +280,10 @@
           <select id="mangaSelect"><option value="">Search a manga above...</option></select>
           <input id="mangaChapter" type="number" min="1" value="1" placeholder="Ch #" title="Chapter number" />
         </div>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+          <button type="button" id="btnPreviewPanels" class="secondary" style="flex:1;padding:6px 10px;font-size:12px;">Preview / Retake Frames</button>
+          <span id="panelOffsetBadge" style="font-size:11px;color:var(--muted);">offset: 0</span>
+        </div>
       </div>
 
       <div id="seriesPartsWrap" style="display:none;">
@@ -702,6 +706,53 @@
     }
 
     let mangaCatalog = {};
+    let panelPreview = { preview_id: "", panels: [], offset: 0 };
+
+    function renderPanelPreviewGrid() {
+      $("sceneGrid").innerHTML = panelPreview.panels.map((p, idx) => `
+        <div style="position:relative;">
+          <img src="${p.url}" loading="lazy" />
+          <button type="button" onclick="dropPreviewPanel(${idx})" title="Remove frame"
+            style="position:absolute;top:4px;right:4px;padding:2px 6px;font-size:11px;background:rgba(0,0,0,0.75);color:#fff;border-radius:4px;">×</button>
+        </div>
+      `).join("");
+    }
+
+    function dropPreviewPanel(idx) {
+      panelPreview.panels.splice(idx, 1);
+      renderPanelPreviewGrid();
+    }
+
+    $("btnPreviewPanels").onclick = async () => {
+      const manga_id = $("mangaSelect").value;
+      if (!manga_id) { setStatus("Search and select a manga first.", "err"); return; }
+      $("btnPreviewPanels").disabled = true;
+      setStatus("Extracting Kumiko panel cutouts for preview...");
+      try {
+        const res = await fetch("/api/manga/preview-panels", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            manga_id,
+            manga_chapter: Number($("mangaChapter").value || 1),
+            page_offset: panelPreview.offset,
+            target_count: 14,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Panel preview failed");
+        panelPreview.preview_id = data.preview_id;
+        panelPreview.panels = data.panels || [];
+        panelPreview.offset = (panelPreview.offset + 4) % 16;
+        $("panelOffsetBadge").textContent = `next offset: ${panelPreview.offset}`;
+        renderPanelPreviewGrid();
+        setStatus(`Extracted ${panelPreview.panels.length} panel cutouts! Remove any with × or click Preview/Retake again before building.`, "ok");
+      } catch (err) {
+        setStatus("Panel preview error: " + err.message, "err");
+      } finally {
+        $("btnPreviewPanels").disabled = false;
+      }
+    };
 
     function renderChannels(chs, selectSlug) {
       const sel = $("channelSelect");
@@ -895,6 +946,8 @@
             music_track: $("musicTrack").value,
             manga_id: $("storyMode").value === "manhwa_recap" ? $("mangaSelect").value : "",
             manga_chapter: Number($("mangaChapter").value || 1),
+            preview_id: $("storyMode").value === "manhwa_recap" ? panelPreview.preview_id : "",
+            selected_panels: $("storyMode").value === "manhwa_recap" ? panelPreview.panels.map(p => p.name) : [],
           }),
         });
         const data = await res.json();

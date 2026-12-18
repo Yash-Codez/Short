@@ -202,6 +202,36 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"results": results})
                 return
 
+            if path == "/api/manga/preview-panels":
+                manga_id = (payload.get("manga_id") or "").strip()
+                if not manga_id:
+                    self._send_json(400, {"error": "Select a manga first"})
+                    return
+                preview_id = f"panels_{time.strftime('%Y%m%d-%H%M%S')}"
+                pdir = STUDIO_WORK_DIR / preview_id
+                ch_idx = max(0, int(payload.get("manga_chapter", 1) or 1) - 1)
+                page_offset = max(0, int(payload.get("page_offset", 0) or 0))
+                pages = manga_scraper.fetch_chapter_pages(
+                    manga_id,
+                    pdir / "pages",
+                    chapter_index=ch_idx,
+                    max_pages=page_offset + 8,
+                )
+                pages = pages[page_offset:page_offset + 8] or pages
+                panels = manga_scraper.slice_panels_from_pages(
+                    pages,
+                    pdir,
+                    target_count=int(payload.get("target_count", 14) or 14),
+                )
+                self._send_json(200, {
+                    "preview_id": preview_id,
+                    "panels": [
+                        {"name": p.name, "url": f"/media/{preview_id}/{p.name}"}
+                        for p in panels
+                    ],
+                })
+                return
+
             if path == "/api/music/add":
                 entry = music.add_custom_track(
                     title=payload.get("title", ""),
@@ -308,8 +338,19 @@ class StudioHandler(BaseHTTPRequestHandler):
                     words_per_chunk=int(payload.get("words_per_chunk", 1)),
                 )
 
+                preview_id = (payload.get("preview_id") or "").strip()
+                selected_panels = payload.get("selected_panels") or []
                 manga_id = (payload.get("manga_id") or "").strip()
-                if manga_id:
+                if preview_id and selected_panels and re.fullmatch(r"[A-Za-z0-9_-]+", preview_id):
+                    pdir = STUDIO_WORK_DIR / preview_id
+                    scene_images = [
+                        (pdir / Path(fn).name) for fn in selected_panels
+                        if (pdir / Path(fn).name).is_file()
+                    ]
+                    if not scene_images:
+                        self._send_json(400, {"error": "No valid selected panels found"})
+                        return
+                elif manga_id:
                     pages = manga_scraper.fetch_chapter_pages(
                         manga_id,
                         build_dir / "manga_pages",
