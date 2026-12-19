@@ -51,7 +51,7 @@ def _compile_part(
     print(f"      {final_path} ({size_mb:.1f} MB)")
 
     if upload_privacy:
-        print(f"[5/5] Verifying 100% sync gate & uploading Part {part_num} ({upload_privacy})...")
+        print(f"[5/5] Verifying >=98% sync gate & uploading Part {part_num} ({upload_privacy})...")
         video_critic.verify_publish_gate(
             final_path,
             title=script.title,

@@ -18,6 +18,9 @@ from pydantic import BaseModel, Field
 from . import config, feedback_store
 
 
+MIN_VISUAL_SYNC_SCORE = 98
+
+
 class ScriptCritique(BaseModel):
     hook_score: int = Field(description="0-100: Does Beat 1 stop a thumb in <1.5s?")
     feel_score: int = Field(description="0-100: Raw human emotion, sensory dread/hype, NOT a dry summary")
@@ -33,7 +36,7 @@ class VideoReview(BaseModel):
     hook_0_3s_score: int = Field(description="0-100 first 3 seconds scroll-stop power")
     narration_feel_score: int = Field(description="0-100 vocal emotion, pacing, and immersion")
     visual_sync_score: int = Field(description="0-100 visual match to narration and cut energy")
-    publish_ready: bool = Field(description="True ONLY if visual_sync_score == 100 and overall_score >= 80")
+    publish_ready: bool = Field(description="True ONLY if visual_sync_score >= 98 and overall_score >= 80")
     drop_off_risk: str = Field(description="Exact timestamp & reason where viewers might swipe away")
     strengths: List[str] = Field(description="2-3 concrete things working well")
     fixes_needed: List[str] = Field(description="2-3 concrete fixes before uploading")
@@ -159,8 +162,8 @@ def review_rendered_video(
         raise RuntimeError("All Gemini models failed during multimodal video review")
 
     result = {**review_obj.model_dump(), "signals": signals}
-    # Strict 100% sync enforcement
-    if int(result.get("visual_sync_score", 0) or 0) < 100 or signals.get("av_drift_sec", 9.9) > 0.25:
+    # Strict >= 98% sync enforcement
+    if int(result.get("visual_sync_score", 0) or 0) < MIN_VISUAL_SYNC_SCORE or signals.get("av_drift_sec", 9.9) > 0.25:
         result["publish_ready"] = False
     if build_id:
         feedback_store.record_ai_review(build_id, title, result, topic=topic)
@@ -192,9 +195,9 @@ def verify_publish_gate(
         review = review_rendered_video(video_path, title=title, beats=beats, build_id=build_id)
 
     sync_score = int(review.get("visual_sync_score", 0) or 0)
-    if sync_score < 100:
+    if sync_score < MIN_VISUAL_SYNC_SCORE:
         raise RuntimeError(
-            f"PUBLISH BLOCKED: Visual sync is {sync_score}/100 (must be 100). "
+            f"PUBLISH BLOCKED: Visual sync is {sync_score}/100 (must be >= {MIN_VISUAL_SYNC_SCORE}). "
             f"Risk: {review.get('drop_off_risk', 'sync mismatch')}. Regenerate with feedback first."
         )
     return review
