@@ -42,7 +42,7 @@ def _generate_cloudflare_image(
         "Content-Type": "application/json",
     }
     payload = {
-        "prompt": _build_full_prompt(prompt, style_key),
+        "prompt": _build_full_prompt(prompt, style_key)[:480],
         "steps": config.CLOUDFLARE_IMAGE_STEPS,
     }
 
@@ -52,6 +52,11 @@ def _generate_cloudflare_image(
             resp = requests.post(url, headers=headers, json=payload, timeout=90)
             if resp.status_code == 429 and "4006" in resp.text:
                 resp.raise_for_status()
+            if resp.status_code == 400 and attempt < MAX_RETRIES:
+                print(f"      (Cloudflare AI 400 — shortening prompt & retrying: {resp.text[:120]})")
+                payload["prompt"] = prompt[:240]
+                time.sleep(2)
+                continue
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
                 retry_after = resp.headers.get("Retry-After")
                 wait = (
