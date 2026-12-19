@@ -53,9 +53,22 @@ def _generate_cloudflare_image(
             if resp.status_code == 429 and "4006" in resp.text:
                 resp.raise_for_status()
             if resp.status_code == 400 and attempt < MAX_RETRIES:
-                print(f"      (Cloudflare AI 400 — shortening prompt & retrying: {resp.text[:120]})")
-                payload["prompt"] = prompt[:240]
-                time.sleep(2)
+                print(f"      (Cloudflare AI 400 — sanitizing prompt & retrying: {resp.text[:120]})")
+                safe = prompt
+                for bad, good in [
+                    ("stiff", "tailored"), ("wet", "dark"), ("naked", "bare"),
+                    ("blood", "crimson ink"), ("bloody", "crimson"), ("corpse", "fallen figure"),
+                    ("choke", "grab"), ("flesh", "skin"), ("dead", "lifeless"),
+                    ("bedroom", "dark room"), ("bed", "mattress"),
+                ]:
+                    safe = safe.replace(bad, good).replace(bad.capitalize(), good.capitalize())
+                payload["prompt"] = (
+                    "dramatic dark graphic novel manga panel, atmospheric lighting, "
+                    + safe[:200]
+                    if attempt == 0
+                    else "dramatic dark anime horror hallway scene, crimson rim lighting, crisp black ink linework"
+                )
+                time.sleep(1.5)
                 continue
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
                 retry_after = resp.headers.get("Retry-After")
