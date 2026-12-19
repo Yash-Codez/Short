@@ -4,7 +4,7 @@
   "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
   "character_sheet": "Kaelen, a young 22-year-old barista with tousled dark blue hair, wearing a sleek black futuristic apron over a high-collared grey uniform shirt, expressive amber eyes.",
   "total_parts": 4,
-  "completed_parts": 2,
+  "completed_parts": 3,
   "parts": [
     {
       "part_number": 1,
@@ -253,7 +253,7 @@
     "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe.",
     "And so the eternal shift began anew, one cup at a time."
   ],
-  "last_cliffhanger": "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow.",
+  "last_cliffhanger": "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe.",
   "uploads": [
     {
       "part": 1,
@@ -266,6 +266,12 @@
       "video_id": "OomjCu7fmGU",
       "url": "https://youtube.com/watch?v=OomjCu7fmGU",
       "title": "The Reversing Clock Inside The Cup (Part 2/4)"
+    },
+    {
+      "part": 3,
+      "video_id": "xG2-Ejck_b8",
+      "url": "https://youtube.com/watch?v=xG2-Ejck_b8",
+      "title": "Serving Your Own Future Self (Part 3/4)"
     }
   ],
   "saga_tokens": {
