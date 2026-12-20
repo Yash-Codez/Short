@@ -1,289 +1,381 @@
 {
-  "series_title": "The 2027 Brew",
-  "topic": "temporal_coffee_curse_twist",
-  "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
-  "character_sheet": "Kaelen, a young 22-year-old barista with tousled dark blue hair, wearing a sleek black futuristic apron over a high-collared grey uniform shirt, expressive amber eyes.",
-  "total_parts": 4,
-  "completed_parts": 4,
+  "series_title": "Sheru Bhai Territory",
+  "topic": "sheru_bhai_territory_dispute",
+  "genre": "Late-Night Warnings & Everyday Creepy Habits \u2014 uncanny rule about mirrors, doors, or 3 AM",
+  "character_sheet": "Sheru Bhai is a towering lion-human hybrid mafia boss in a sharp crimson-lined white suit with sleek amber eyes and a neatly trimmed mane. His opponent is a terrified human street dealer wearing a dark hoodie and a silver chain.",
+  "total_parts": 6,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "The Coffee Cup From Two Years In The Future",
-      "description": "A futuristic barista serves a strange drink labeled for 2027, only for the customer to evaporate into thin air.",
+      "title": "Sheru Bhai Collects Part 1",
+      "description": "A street dealer tries to shortchange Sheru Bhai, triggering a deadly reckoning in the alleyways.",
       "tags": [
-        "dark fantasy",
-        "manga story",
-        "futuristic coffee",
-        "time travel",
-        "mystery",
-        "webtoon",
-        "anime short"
+        "Sheru Bhai",
+        "manga shorts",
+        "mafia boss",
+        "anime story",
+        "territory dispute",
+        "action manga",
+        "crime thriller"
       ],
       "hashtags": [
+        "#sherubhai",
         "#manga",
-        "#darkfantasy",
-        "#timetravel",
-        "#webtoon"
+        "#anime",
+        "#crime"
       ],
       "beats": [
         {
-          "text": "Never print a receipt for a time you cannot see.",
-          "emotion": "whisper",
-          "speaker": "narrator"
+          "text": "Shortchanging my territory is a fatal mistake in this city.",
+          "emotion": "intense",
+          "speaker": "sheru"
         },
         {
-          "text": "The machine whirred, stamping two thousand twenty seven onto the paper cup.",
+          "text": "The cold metal case clicked open under the dim sodium streetlamp.",
           "emotion": "calm",
           "speaker": "narrator"
         },
         {
-          "text": "I handed the steaming ceramic to the quiet man in the heavy trench coat.",
+          "text": "You counted twenty percent too short.",
           "emotion": "tense",
-          "speaker": "protagonist"
+          "speaker": "sheru"
         },
         {
-          "text": "He took one sip, and his entire physical form dissolved into floating grey ash.",
+          "text": "My supplier swore the count was right.",
+          "emotion": "whisper",
+          "speaker": "opponent"
+        },
+        {
+          "text": "Then your supplier just signed your death warrant.",
           "emotion": "shock",
-          "speaker": "narrator"
-        },
-        {
-          "text": "Only the cup remained, burning hot against the stainless steel counter.",
-          "emotion": "intense",
-          "speaker": "narrator"
+          "speaker": "sheru"
         }
       ],
       "scene_prompts": [
-        "Close up of Kaelen with blue hair in front of a neon coffee machine",
-        "Digital receipt printing a glowing future year label",
-        "Kaelen handing a black coffee cup to a shadowy figure",
-        "The customer taking a sip of the steaming beverage",
-        "The customer starting to dissolve into glowing grey particles",
-        "Empty space where the customer stood just a second ago",
-        "The ceramic cup sitting alone on the metallic counter",
-        "Kaelen staring at his hands in absolute disbelief",
-        "Wide shot of the empty neon cafe at midnight",
-        "Close up of the future date stamp burning out"
+        "A glowing red digital cash register display showing 03:14 in a pitch-black alleyway with crimson rim lighting.",
+        "Manga panel showing Sheru Bhai stepping out of deep shadows, amber eyes glowing in the dark.",
+        "Close up of a metal briefcase snapping open, revealing stacks of cash under harsh overhead light.",
+        "Over the shoulder shot of Sheru Bhai looking down at the nervous street dealer in a dark hoodie.",
+        "Close up of Sheru Bhai's sharp amber eyes narrowing with suppressed anger.",
+        "Low angle shot of the street dealer trembling against a brick wall, clutching his silver chain.",
+        "Manga style action lines radiating from Sheru Bhai as he steps closer to the terrified dealer.",
+        "Close up of clenched fists wearing heavy gold rings.",
+        "Wide shot of the dark alleyway lit by a single flickering red neon sign overhead."
       ],
-      "cliffhanger_or_payoff": "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours."
+      "cliffhanger_or_payoff": "The dealer realizes no one escapes Sheru Bhai's territory alive."
     },
     {
       "part_number": 2,
-      "title": "The Reversing Clock Inside The Cup",
-      "description": "Kaelen discovers his reflection is aging backward as the temporal anomaly spreads across the cafe.",
+      "title": "Sheru Bhai Collects Part 2",
+      "description": "The confrontation intensifies as Sheru Bhai demands the name of the missing supplier.",
       "tags": [
-        "manga",
-        "temporal anomaly",
-        "dark fantasy",
-        "anime short",
-        "mystery",
-        "webtoon",
-        "scifi"
+        "Sheru Bhai",
+        "mafia story",
+        "manga style",
+        "territory war",
+        "anime drama",
+        "underworld"
       ],
       "hashtags": [
+        "#sherubhai",
         "#manga",
-        "#scifi",
-        "#webtoon",
-        "#animation"
+        "#underworld",
+        "#action"
       ],
       "beats": [
         {
-          "text": "Time does not just vanish. It consumes whatever pours it.",
-          "emotion": "whisper",
-          "speaker": "narrator"
-        },
-        {
-          "text": "My reflection in the espresso glass was missing two years of my life.",
-          "emotion": "tense",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "The cafe clocks spun backward, ticking in reverse against all physics.",
+          "text": "Give me a name before I take your hands instead.",
           "emotion": "intense",
-          "speaker": "narrator"
+          "speaker": "sheru"
         },
         {
-          "text": "Step away from the counter, kid, before your entire existence is erased.",
+          "text": "Cold sweat dripped down the dealer's neck as heavy footsteps echoed.",
           "emotion": "tense",
-          "speaker": "mysterious"
+          "speaker": "narrator"
         },
         {
-          "text": "A second customer stepped out of the shadows, holding a matching cup.",
+          "text": "It was Viktor, I swear it was Viktor from the docks.",
+          "emotion": "whisper",
+          "speaker": "opponent"
+        },
+        {
+          "text": "Viktor thinks he can hide behind shipping containers.",
+          "emotion": "calm",
+          "speaker": "sheru"
+        },
+        {
+          "text": "You are walking right into a trap.",
           "emotion": "shock",
-          "speaker": "narrator"
+          "speaker": "opponent"
         }
       ],
       "scene_prompts": [
-        "Kaelen staring into a reflective espresso machine glass",
-        "Digital wall clock spinning its hands furiously backward",
-        "Blue energy tendrils creeping across the cafe floor tiles",
-        "Kaelen backing away in fear with wide amber eyes",
-        "A mysterious cloaked figure emerging from the dark corner",
-        "Close up of the second black cup with a different futuristic label",
-        "Sparks flying from the broken cafe terminal screen",
-        "Kaelen gripping his futuristic apron in sheer panic",
-        "The mysterious figure pointing toward the front glass doors",
-        "Outside the window, the city street lights flickering into nothingness"
+        "Glowing red 13 elevator button inside a dark concrete stairwell with deep crimson lighting.",
+        "Sheru Bhai grabbing the dealer by his collar, lifting him effortlessly off the ground.",
+        "Close up of sweat droplets flying off the dealer's forehead in dramatic manga style.",
+        "Sheru Bhai's sharp grin revealing slightly elongated canine teeth.",
+        "The dealer pointing frantically down a dark, fog-filled corridor.",
+        "Wide shot of towering shipping containers under a blood-red moon.",
+        "Sheru Bhai releasing the dealer who collapses gasping onto the pavement.",
+        "Close up of Sheru Bhai adjusting his crimson-lined white suit jacket smoothly.",
+        "A sudden flash of crimson light cutting across the dark harbor background."
       ],
-      "cliffhanger_or_payoff": "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow."
+      "cliffhanger_or_payoff": "Viktor's trap awaits at the old harbor docks."
     },
     {
       "part_number": 3,
-      "title": "Serving Your Own Future Self",
-      "description": "The terrifying truth behind the coffee chain's temporal menu is finally revealed.",
+      "title": "Sheru Bhai Collects Part 3",
+      "description": "Sheru Bhai arrives at the docks to confront Viktor and his armed enforcers.",
       "tags": [
-        "dark fantasy",
-        "manga",
-        "temporal twist",
-        "anime",
-        "webtoon",
-        "mystery",
-        "scifi"
+        "Sheru Bhai",
+        "dock fight",
+        "manga action",
+        "mafia boss",
+        "anime fight",
+        "crime lord"
       ],
       "hashtags": [
+        "#sherubhai",
         "#manga",
-        "#darkfantasy",
-        "#webtoon",
-        "#mystery"
+        "#fight",
+        "#mafia"
       ],
       "beats": [
         {
-          "text": "Every cup served is a life borrowed from a version of you that never was.",
-          "emotion": "whisper",
+          "text": "Step out of the shadows, Viktor. I know you are watching.",
+          "emotion": "intense",
+          "speaker": "sheru"
+        },
+        {
+          "text": "Laser sights flickered red across Sheru Bhai's crisp white suit.",
+          "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "How can I serve myself a drink from a year I have not reached yet?",
-          "emotion": "tense",
-          "speaker": "protagonist"
+          "text": "You crossed the line coming here alone, cat.",
+          "emotion": "whisper",
+          "speaker": "antagonist"
         },
         {
-          "text": "Because you already drank it, Kaelen, three years ago in another timeline.",
-          "emotion": "intense",
-          "speaker": "mysterious"
+          "text": "I never walk alone when I hunt.",
+          "emotion": "calm",
+          "speaker": "sheru"
         },
         {
-          "text": "The cup shattered, releasing a blinding torrent of liquid memories.",
+          "text": "Bullets bounced harmlessly off the reinforced crimson trench coat.",
           "emotion": "shock",
           "speaker": "narrator"
-        },
-        {
-          "text": "I saw my own hands pulling the lever, dooming myself to the loop.",
-          "emotion": "tense",
-          "speaker": "protagonist"
         }
       ],
       "scene_prompts": [
-        "Kaelen confronting the mysterious figure across the counter",
-        "Close up of the second receipt showing Kaelen's exact employee ID",
-        "Shattering ceramic cup exploding into shards of blue light",
-        "Torrent of glowing memories swirling around the cafe room",
-        "Visions of past and future timelines flashing in the air",
-        "Kaelen holding his head in pain as memories flood his mind",
-        "The futuristic coffee machine glowing with blinding temporal energy",
-        "Reflections of multiple Kaelens appearing in the broken glass",
-        "Dark shadows closing in around the service counter",
-        "Kaelen reaching out his hand toward the central brewing lever"
+        "Glowing red laser sight dot centered on a pitch-black canvas background with harsh crimson highlights.",
+        "Sheru Bhai walking calmly through a labyrinth of rusted shipping containers.",
+        "Multiple armed thugs peering down from an overhead crane walkway.",
+        "Viktor standing on a metal catwalk holding a smoking firearm, smirking.",
+        "Close up of Sheru Bhai's amber eyes reflecting multiple red laser dots.",
+        "A sudden volley of gunfire erupting from the darkness with bright muzzle flashes.",
+        "Sheru Bhai striding forward unbothered as bullets ricochet off his coat.",
+        "Close up of shocked thugs dropping their empty weapons in sheer disbelief.",
+        "Sheru Bhai cracking his knuckles with a menacing grin under red emergency lights."
       ],
-      "cliffhanger_or_payoff": "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe."
+      "cliffhanger_or_payoff": "The enforcers realize gunfire cannot stop the mafia king."
     },
     {
       "part_number": 4,
-      "title": "The Final Pour Of Eternity",
-      "description": "Kaelen faces the ultimate choice at the edge of time, sealing the fate of the cosmic cafe.",
+      "title": "Sheru Bhai Collects Part 4",
+      "description": "The enforcers scatter in panic as Sheru Bhai closes the distance to Viktor.",
       "tags": [
-        "dark fantasy",
-        "manga",
-        "finale",
-        "anime short",
-        "webtoon",
-        "scifi twist",
-        "masterpiece"
+        "Sheru Bhai",
+        "mob boss",
+        "manga art",
+        "action sequence",
+        "anime showdown",
+        "underworld boss"
       ],
       "hashtags": [
+        "#sherubhai",
         "#manga",
-        "#anime",
-        "#webtoon",
-        "#darkfantasy"
+        "#action",
+        "#boss"
       ],
       "beats": [
         {
-          "text": "Pour the final cup, and time itself will finally stand still.",
-          "emotion": "whisper",
-          "speaker": "narrator"
-        },
-        {
-          "text": "I brewed the dark liquid, watching the temporal scales balance out.",
-          "emotion": "calm",
-          "speaker": "protagonist"
-        },
-        {
-          "text": "Drink it, and the infinite loop breaks forever at last.",
+          "text": "Run all you want, the debt must be paid in full.",
           "emotion": "intense",
-          "speaker": "mysterious"
+          "speaker": "sheru"
         },
         {
-          "text": "I took the single sip, and the entire universe went completely silent.",
-          "emotion": "shock",
+          "text": "Heavy boots scrambled backward over wet iron grates.",
+          "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "Welcome to your first day on the job.",
+          "text": "Get him, shoot him again, don't let him touch me.",
+          "emotion": "shock",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "Cash can be replaced, but disrespect costs your life.",
           "emotion": "calm",
-          "speaker": "mysterious"
+          "speaker": "sheru"
+        },
+        {
+          "text": "The steel catwalk groaned under Sheru Bhai's sudden bound.",
+          "emotion": "intense",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Kaelen holding the ultimate glowing cup with steady hands",
-        "Pouring dark espresso that shines with galactic star patterns",
-        "The mysterious figure smiling softly as the clock hands stop",
-        "Kaelen raising the cup to his lips with amber eyes glowing",
-        "Drinking the final beverage as blinding white light fills the scene",
-        "The entire futuristic city freezing in absolute standstill",
-        "Shattering glass reforming into a pristine, peaceful cafe counter",
-        "Kaelen standing alone behind the sparkling clean espresso bar",
-        "A new customer walking through the front door from the void",
-        "Final close up of a fresh receipt printing the current exact second"
+        "Cracked phone screen glowing with a crimson emergency alert in a dark setting.",
+        "Thugs dropping their weapons and scrambling backward in absolute terror.",
+        "Viktor backing away up the metal staircase with wide, panicked eyes.",
+        "Sheru Bhai launching himself upward into the air with incredible feline power.",
+        "Manga action slash lines tearing across the dark sky background.",
+        "Sheru Bhai landing heavily on the metal catwalk right in front of Viktor.",
+        "Close up of Viktor's trembling hands clutching a silver revolver uselessly.",
+        "Sheru Bhai grabbing Viktor by the throat with one powerful hand.",
+        "A dramatic crimson shadow stretching across the entire dock floor."
       ],
-      "cliffhanger_or_payoff": "And so the eternal shift began anew, one cup at a time."
+      "cliffhanger_or_payoff": "Viktor is cornered at the highest point of the harbor crane."
+    },
+    {
+      "part_number": 5,
+      "title": "Sheru Bhai Collects Part 5",
+      "description": "Viktor begs for mercy as Sheru Bhai delivers the final ultimatum.",
+      "tags": [
+        "Sheru Bhai",
+        "ultimate showdown",
+        "manga drama",
+        "mafia justice",
+        "anime confrontation"
+      ],
+      "hashtags": [
+        "#sherubhai",
+        "#manga",
+        "#drama",
+        "#justice"
+      ],
+      "beats": [
+        {
+          "text": "Please, Sheru Bhai, take all my warehouses, take everything.",
+          "emotion": "shock",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "A cold wind whipped across the high crane platform.",
+          "emotion": "calm",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Your warehouses already belong to me, Viktor.",
+          "emotion": "intense",
+          "speaker": "sheru"
+        },
+        {
+          "text": "Then what else do you want from me.",
+          "emotion": "whisper",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "I want a message sent to every corner of this city.",
+          "emotion": "tense",
+          "speaker": "sheru"
+        }
+      ],
+      "scene_prompts": [
+        "Glowing red digital clock digits reading 03:59 against a black steel beam.",
+        "Viktor hanging half off the edge of the crane platform over the dark water.",
+        "Sheru Bhai looking down with cold, calculating amber eyes.",
+        "Close up of Viktor's tear-stained face reflecting the glowing red city lights below.",
+        "Sheru Bhai's tailored white suit fluttering dramatically in the gale wind.",
+        "A massive ledger book flipping open pages covered in red ink.",
+        "Sheru Bhai leaning in close to whisper directly into Viktor's ear.",
+        "Wide shot of the towering harbor crane illuminated by crimson warning beacons.",
+        "Close up of Sheru Bhai's sharp, confident smile in the moonlight."
+      ],
+      "cliffhanger_or_payoff": "The final message is about to be delivered to the entire underworld."
+    },
+    {
+      "part_number": 6,
+      "title": "Sheru Bhai Collects Part 6",
+      "description": "The debt is settled in blood, cementing Sheru Bhai's absolute reign over the city.",
+      "tags": [
+        "Sheru Bhai",
+        "finale",
+        "manga climax",
+        "mafia king",
+        "anime twist",
+        "payoff"
+      ],
+      "hashtags": [
+        "#sherubhai",
+        "#manga",
+        "#finale",
+        "#king"
+      ],
+      "beats": [
+        {
+          "text": "Let this be the final lesson for anyone who shorts my dues.",
+          "emotion": "intense",
+          "speaker": "sheru"
+        },
+        {
+          "text": "The heavy iron case snapped shut with a definitive metallic echo.",
+          "emotion": "calm",
+          "speaker": "narrator"
+        },
+        {
+          "text": "We pay in blood, not cash.",
+          "emotion": "whisper",
+          "speaker": "sheru"
+        },
+        {
+          "text": "Sirens wailed in the far distance as the rain began to fall.",
+          "emotion": "tense",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Empire built, debt collected.",
+          "emotion": "intense",
+          "speaker": "sheru"
+        }
+      ],
+      "scene_prompts": [
+        "Glowing red exit sign glowing fiercely through sheets of pouring rain in a dark alley.",
+        "Sheru Bhai standing victorious atop the harbor crane as rain washes over his white suit.",
+        "Close up of a metal briefcase locking securely with a bright crimson security light.",
+        "Viktor's abandoned silver chain lying in a puddle reflecting red neon signs.",
+        "Sheru Bhai walking away from the docks into the deep shadows of the city.",
+        "Low angle shot of the mafia boss striding forward with supreme authority.",
+        "Manga splash page showing the entire city skyline lit by glowing red district markers.",
+        "Close up of Sheru Bhai's glowing amber eyes staring straight into the camera lens.",
+        "Fade to pitch black with a single glowing red text reading territory secured."
+      ],
+      "cliffhanger_or_payoff": "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron."
     }
   ],
   "part_outlines": [
-    "When Kaelen picked up the abandoned cup, his own reflection showed him aging backward by exact hours.",
-    "The second customer slammed down a receipt that named Kaelen as the person who ordered it tomorrow.",
-    "To break the infinite cycle of the cursed brew, Kaelen had to pour a cup for the entity running the entire universe.",
-    "And so the eternal shift began anew, one cup at a time."
+    "The dealer realizes no one escapes Sheru Bhai's territory alive.",
+    "Viktor's trap awaits at the old harbor docks.",
+    "The enforcers realize gunfire cannot stop the mafia king.",
+    "Viktor is cornered at the highest point of the harbor crane.",
+    "The final message is about to be delivered to the entire underworld.",
+    "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron."
   ],
-  "last_cliffhanger": "And so the eternal shift began anew, one cup at a time.",
+  "last_cliffhanger": "The dealer realizes no one escapes Sheru Bhai's territory alive.",
   "uploads": [
     {
       "part": 1,
-      "video_id": "0_UK6nK8D4Y",
-      "url": "https://youtube.com/watch?v=0_UK6nK8D4Y",
-      "title": "The Coffee Cup From Two Years In The Future (Part 1/4)"
-    },
-    {
-      "part": 2,
-      "video_id": "OomjCu7fmGU",
-      "url": "https://youtube.com/watch?v=OomjCu7fmGU",
-      "title": "The Reversing Clock Inside The Cup (Part 2/4)"
-    },
-    {
-      "part": 3,
-      "video_id": "xG2-Ejck_b8",
-      "url": "https://youtube.com/watch?v=xG2-Ejck_b8",
-      "title": "Serving Your Own Future Self (Part 3/4)"
-    },
-    {
-      "part": 4,
-      "video_id": "MaGG0kSbM8M",
-      "url": "https://youtube.com/watch?v=MaGG0kSbM8M",
-      "title": "The Final Pour Of Eternity (Part 4/4)"
+      "video_id": "OR0EK8a73vY",
+      "url": "https://youtube.com/watch?v=OR0EK8a73vY",
+      "title": "Sheru Bhai Collects Part 1"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 904,
-    "output_tokens": 2311,
-    "total_tokens": 3215
+    "prompt_tokens": 1098,
+    "output_tokens": 3406,
+    "total_tokens": 4504
   }
 }
