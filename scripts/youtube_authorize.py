@@ -40,6 +40,12 @@ def main() -> None:
         default="",
         help="Optional channel slug under channels/<slug>/ to save youtube_token.json automatically",
     )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="Fixed localhost port for OAuth redirect URI (default: 8080)",
+    )
     args = parser.parse_args()
 
     client_id = os.environ.get("YT_CLIENT_ID")
@@ -57,7 +63,7 @@ def main() -> None:
             "client_secret": client_secret,
             "auth_uri": "https://accounts.google.com/o/oauth2/auth",
             "token_uri": "https://oauth2.googleapis.com/token",
-            "redirect_uris": ["http://localhost"],
+            "redirect_uris": [f"http://localhost:{args.port}/"],
         }
     }
 
@@ -69,7 +75,8 @@ def main() -> None:
     print()
 
     flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
-    creds = flow.run_local_server(port=0)
+    # Exact loopback redirect URI matching Web client Authorized redirect URIs
+    creds = flow.run_local_server(host="localhost", port=args.port, prompt="select_account consent")
 
     if args.channel:
         token_dir = ROOT / "channels" / args.channel
