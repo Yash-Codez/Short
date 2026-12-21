@@ -126,6 +126,33 @@ def run_bot(max_per_day: int = dispatch_ledger.DEFAULT_MAX_PER_CHANNEL_DAY) -> N
                         _, short_id, channel_slug = parts
                         telegram_storage.answer_callback(cb_id, f"Locking & uploading to @{channel_slug}...")
                         try:
+                            # Auto-register videos pushed directly from GitHub Actions runners
+                            ledger = dispatch_ledger.DispatchLedger()
+                            if not ledger.get_short(short_id):
+                                cb_msg = cb.get("message") or {}
+                                vid_obj = cb_msg.get("video") or cb_msg.get("document") or {}
+                                cap = cb_msg.get("caption") or ""
+                                title_line = next(
+                                    (ln.split("Title:", 1)[1].strip() for ln in cap.splitlines() if ln.startswith("Title:")),
+                                    f"Ranking The Bigg Boss 20 Funniest Moments | #shorts",
+                                )
+                                niche_line = next(
+                                    (ln.split("Niche:", 1)[1].strip() for ln in cap.splitlines() if ln.startswith("Niche:")),
+                                    "bigg_boss_ranking",
+                                )
+                                if vid_obj.get("file_id"):
+                                    ledger.register_queued(
+                                        short_id=short_id,
+                                        video_sha256=f"tg:{vid_obj['file_id']}",
+                                        title=title_line,
+                                        description="Comment your #1 rank below!\n\nSubscribe for daily Bigg Boss 20 rankings.",
+                                        tags=["bigg boss 20", "bigg boss funny moments", "bigg boss ranking", "shorts", "comedy"],
+                                        hashtags=["#BiggBoss20", "#Shorts", "#FunnyMoments"],
+                                        niche=niche_line,
+                                        tg_chat_id=str(cb_msg.get("chat", {}).get("id", "")),
+                                        tg_message_id=int(cb_msg.get("message_id", 0)),
+                                        tg_file_id=str(vid_obj["file_id"]),
+                                    )
                             pub = dispatch_short(short_id, channel_slug, max_per_day=max_per_day)
                             telegram_storage.send_text(
                                 f"Uploaded PRIVATE to @{channel_slug}\n{pub['title']}\n{pub['yt_url']}"
