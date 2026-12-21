@@ -11,7 +11,7 @@ from typing import Dict, List, Tuple
 
 from PIL import Image, ImageDraw
 
-from . import ranking_sfx
+from . import emotional_tts, ranking_sfx
 from .ranking_render import HEADER_H, VIEW_H, W, H, _load_font, _make_ranking_overlay, _probe_duration
 
 EMOTION_COLORS: Dict[str, Tuple[int, int, int, int]] = {
@@ -175,12 +175,31 @@ def render_captioned_ranking(
             raise RuntimeError(f"FFmpeg clip+captions {idx} failed:\n{res_a.stderr[-1500:]}")
         segment_paths.append(seg_a)
 
-        # Short energetic laughing SFX reaction beat (0.95s) at end of each clip
+        # Short energetic reaction beat at end of each clip:
+        # Combines flockspeech Goldfinch [laugh]/[sigh]/[breath] expressive VO
+        # (when enabled & available) + Mixkit real human laugh + SFX hit.
         laugh_key = it.get("laugh_sfx", "crowd")
         hit_key = it.get("hit_sfx", "boom")
         laugh_wav = laugh_pack.get(laugh_key, laugh_pack["crowd"])
         hit_wav = sfx_pack.get(hit_key, sfx_pack["boom"])
-        react_dur = 0.95
+
+        flock_line = it.get("emotional_line")
+        flock_wav = None
+        if flock_line and emotional_tts.probe_flockspeech_available():
+            try:
+                flock_wav = emotional_tts.synth_emotional_line(
+                    text=flock_line,
+                    out_wav=work_dir / f"flock_{idx:02d}.wav",
+                    emotion=emotion,
+                    max_sec=2.1,
+                )
+            except Exception:
+                flock_wav = None
+
+        if flock_wav and flock_wav.exists():
+            react_dur = round(max(1.15, min(2.15, _probe_duration(flock_wav) + 0.12)), 2)
+        else:
+            react_dur = 0.95
         react_frames = int(round(react_dur * 30))
 
         last_frame = work_dir / f"last_{idx:02d}.jpg"
@@ -196,7 +215,7 @@ def render_captioned_ranking(
         vf_b = (
             f"[0:v]scale={W}:{VIEW_H}:force_original_aspect_ratio=increase:flags=lanczos,"
             f"crop={W}:{VIEW_H},"
-            f"zoompan=z='min(1.16,1+0.0056*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"zoompan=z='min(1.16,1+0.0042*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
             f"d={react_frames}:s={W}x{VIEW_H}:fps=30,"
             f"eq=contrast=1.08:saturation=1.22,setsar=1[fg];"
             f"color=c=black:s={W}x{H}:r=30:d={react_dur:.2f}[bg];"
@@ -204,14 +223,27 @@ def render_captioned_ranking(
             f"[c0][1:v]overlay=0:0:shortest=1[c1];"
             f"[c1][2:v]overlay=0:0:shortest=1[vout]"
         )
-        af_b = (
-            "[3:a]volume=0.45[sfx];"
-            "[4:a]volume=1.18[laugh];"
-            f"[sfx][laugh]amix=inputs=2:duration=longest:normalize=0,"
-            f"apad=whole_dur={react_dur:.2f},atrim=0:{react_dur:.2f},"
-            f"afade=t=out:st={react_dur - 0.16:.2f}:d=0.16,"
-            "loudnorm=I=-14:TP=-1.5:LRA=7[aout]"
-        )
+        if flock_wav and flock_wav.exists():
+            af_b = (
+                "[3:a]volume=0.38[sfx];"
+                "[4:a]volume=0.42[laugh];"
+                "[5:a]volume=1.18,adelay=40|40[flock];"
+                f"[sfx][laugh][flock]amix=inputs=3:duration=longest:normalize=0,"
+                f"apad=whole_dur={react_dur:.2f},atrim=0:{react_dur:.2f},"
+                f"afade=t=out:st={max(0.2, react_dur - 0.18):.2f}:d=0.18,"
+                "loudnorm=I=-14:TP=-1.5:LRA=7[aout]"
+            )
+            extra_inputs = ["-i", str(flock_wav)]
+        else:
+            af_b = (
+                "[3:a]volume=0.45[sfx];"
+                "[4:a]volume=1.18[laugh];"
+                f"[sfx][laugh]amix=inputs=2:duration=longest:normalize=0,"
+                f"apad=whole_dur={react_dur:.2f},atrim=0:{react_dur:.2f},"
+                f"afade=t=out:st={react_dur - 0.16:.2f}:d=0.16,"
+                "loudnorm=I=-14:TP=-1.5:LRA=7[aout]"
+            )
+            extra_inputs = []
         cmd_b = [
             "ffmpeg", "-y",
             "-i", str(last_frame),
@@ -219,6 +251,7 @@ def render_captioned_ranking(
             "-loop", "1", "-i", str(react_cap_png),
             "-i", str(hit_wav),
             "-i", str(laugh_wav),
+            *extra_inputs,
             "-filter_complex", f"{vf_b};{af_b}",
             "-map", "[vout]", "-map", "[aout]",
             "-t", f"{react_dur:.2f}",
