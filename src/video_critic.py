@@ -42,31 +42,55 @@ class VideoReview(BaseModel):
     fixes_needed: List[str] = Field(description="2-3 concrete fixes before uploading")
 
 
+BANNED_AI_PHRASES = (
+    "terrifying", "chilling", "eerie", "suffocating", "pitch-black", "shivering",
+    "metallic click", "heavy mahogany", "cold air bites", "spine", "unbeknownst",
+    "shadows danced", "heart pounded", "dry voice", "i remember the old rule",
+)
+
+
 def critique_script(script_obj) -> ScriptCritique:
-    """Evaluates a generated VideoScript as a ruthless human Shorts viewer."""
+    """Evaluates a generated VideoScript ruthlessly for spoken human feel,
+    anti-AI-slop phrasing, BUT/THEREFORE tension, and <12-word hook power."""
+    raw_text = " ".join(b.text for b in script_obj.beats).lower()
+    hits = [p for p in BANNED_AI_PHRASES if p in raw_text]
+
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     beats_txt = "\n".join(
         f"[{b.emotion} | {b.speaker}] {b.text}" for b in script_obj.beats
     )
     prompt = (
-        "You are a ruthless YouTube Shorts human viewer & viral script editor.\n"
-        "Score this Short script honestly. Penalize heavily if:\n"
-        "- Beat 1 sounds like a boring summary or generic AI intro instead of an immediate gut-punch.\n"
-        "- The writing lacks human feel (no physical/sensory details, no dread, no personal stakes).\n"
-        "- Sentences are clunky or the ending twist falls flat.\n\n"
+        "You are a ruthless YouTube Shorts retention editor.\n"
+        "Penalize HARD (-15 points each) for:\n"
+        "- AI purple prose / novel adjectives ('terrifying', 'eerie', 'suffocating', 'shivering', 'pitch-black', 'dry voice').\n"
+        "- 'And then' summary narration instead of 'BUT / THEREFORE' flips.\n"
+        "- Narrating dialogue ('a voice whispered my name') instead of writing the actual sharp quote.\n"
+        "- Flat sentence rhythm (no short 2-4 word punches like 'Wrong.' or 'I froze.').\n"
+        "- Vague clichés instead of concrete numbers/times/names/details.\n"
+        "- Weak Beat 1 (>12 words or boring setup).\n\n"
         f"Title: {script_obj.title}\n"
+        f"Detected banned AI phrases: {hits or 'none'}\n"
         f"Beats:\n{beats_txt}\n\n"
-        "Set verdict='PASS' only if overall_score >= 82, otherwise verdict='REWRITE'."
+        "Set verdict='PASS' ONLY if overall_score >= 85 AND zero banned AI phrases were found."
     )
     gen_config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=ScriptCritique,
-        temperature=0.3,
+        temperature=0.25,
     )
     for model_name in config.GEMINI_MODEL_CANDIDATES:
         try:
             resp = client.models.generate_content(model=model_name, contents=prompt, config=gen_config)
-            return resp.parsed
+            c = resp.parsed
+            if hits:
+                c.verdict = "REWRITE"
+                c.overall_score = min(c.overall_score, 74)
+                c.weaknesses = list(c.weaknesses) + [f"Contains AI cliché(s): {', '.join(hits)}"]
+                c.rewrite_directives = (
+                    f"Remove all banned phrases ({', '.join(hits)}). Use plain spoken English, "
+                    f"2-4 word punches, concrete specifics, and real dialogue. {c.rewrite_directives}"
+                )
+            return c
         except Exception:
             continue
     return ScriptCritique(

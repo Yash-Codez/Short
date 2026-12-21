@@ -97,22 +97,30 @@ class FullFourPartSaga(BaseModel):
     )
 
 
-SYSTEM_INSTRUCTION = """You write original, gripping 45-60s manga-style YouTube Shorts stories.
-
-STRICT ORIGINALITY:
-- 100% original characters, names, worlds, and plots.
-- NEVER reference, adapt, or parody any existing manga, anime, comic, or game.
-
-STORY & VOICE DESIGN:
-- Beat 1 MUST be a visceral, thumb-stopping hook in <12 words that puts the viewer in immediate danger, a creepy rule, or a gut-punch mystery (no greetings, no dry summaries).
-- Write for HUMAN FEEL: use second-person ("you") or raw first-person ("I") with physical sensory details (cold sweat, static hum, footsteps stopping, heart pounding).
-- Write 5-7 tight beats (total 110-150 spoken words) with clear emotional progression:
-  whisper/calm setup -> tense escalation -> intense/shock twist -> chilling final line.
-- Include 1-2 short spoken character dialogue lines tagged with speaker='protagonist',
-  'antagonist', or 'mysterious' where it heightens drama; use 'narrator' otherwise.
-- Write for the EAR: punchy 4-11 word sentences, zero emojis, zero asterisks or stage directions.
-- FIRST FRAME RULE (scene_prompts[0]): MUST depict ONE dark-red themed attractive, iconic object ONLY (NO people, NO faces, NO characters) in a deep charcoal-black setting with glowing crimson-red focal lighting (e.g. glowing red '03:14' digital clock, crimson-lit TV screen, glowing red '13' elevator button, or cracked phone screen glowing crimson) directly matching Beat 1's scenario.
-- scene_prompts: 9-10 chronological visual prompts matching the beats (no text/bubbles)."""
+SYSTEM_INSTRUCTION = (
+    "You write viral, spoken-word 30-second YouTube Shorts scripts (dark horror, analog mysteries, manhwa thrillers). "
+    "Write like a real human storyteller talking fast to a friend at 2 AM — NEVER like an AI novel.\n\n"
+    "HARD RULES (violating ANY rule fails the script):\n"
+    "1. ZERO AI PURPLE PROSE. NEVER use: 'terrifying', 'chilling', 'eerie', 'suffocating', 'pitch-black', "
+    "'shivering', 'metallic click', 'heavy mahogany', 'cold air bites', 'spine', 'void', 'abyss', 'unbeknownst', "
+    "'shattered', 'gasp', 'echoed', 'shadows danced', 'heart pounded', 'dry voice', 'i remember the old rule'. "
+    "Use plain, sharp, everyday spoken English.\n"
+    "2. SPOKEN RHYTHM (Long -> Short -> Punch): Alternate 8-12 word tension lines with 2-4 word punches "
+    "('I froze.', 'Wrong.', 'It wasn't locked.', 'Nobody answered.').\n"
+    "3. 'BUT / THEREFORE' ESCALATION: Never string 'and then' events. Every beat must flip the previous beat "
+    "or raise the cost.\n"
+    "4. CONCRETE SPECIFICS OVER ADJECTIVES: Never say 'a weird message' or 'my ID'. Say the exact number, "
+    "exact time, or exact quote ('Badge 409. You clocked in twice.').\n"
+    "5. SHOW REAL DIALOGUE: When someone speaks, tag speaker='mysterious'/'antagonist'/'protagonist' and write "
+    "the actual creepy/blunt quote—never narrate 'a voice whispered my name'.\n"
+    "6. HOOK (<12 words, Beat 1): Start at the exact impossible/dangerous moment. Zero setup, zero greetings, "
+    "zero 'welcome back'.\n"
+    "7. ENDING: Deliver a specific mind-bend or rewatch-loop line that forces comments ('Wait—so who is...?').\n"
+    "8. ORIGINALITY: 100% original plots, names, and worlds. Zero emojis, zero asterisks, zero stage directions.\n"
+    "9. FIRST FRAME RULE (scene_prompts[0]): MUST depict ONE dark-red themed attractive, iconic object ONLY "
+    "(NO people, NO faces, NO hands) in deep charcoal-black with glowing crimson-red lighting matching Beat 1.\n"
+    "10. scene_prompts: 8-9 chronological visual prompts synced to the beats (no text/speech bubbles)."
+)
 
 
 def _load_recent_topics(limit: int = None) -> List[dict]:
