@@ -116,7 +116,10 @@ def search_and_slice_clips(
             "--no-warnings",
             "-o", str(raw_path),
         ]
-        dl = subprocess.run(dl_cmd, capture_output=True, text=True, timeout=90)
+        try:
+            dl = subprocess.run(dl_cmd, capture_output=True, text=True, timeout=90)
+        except subprocess.TimeoutExpired:
+            continue
         if dl.returncode != 0 or not raw_path.exists() or raw_path.stat().st_size < 50_000:
             continue
 
