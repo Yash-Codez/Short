@@ -25,6 +25,12 @@ DEFAULT_PROFILES = [
         "mode": "manhwa_clipouts",
         "use_root_files": False,
     },
+    {
+        "slug": "bigg_boss_ranking",
+        "name": "@bigg_boss-rxcn (Bigg Boss Ranking)",
+        "mode": "bigg_boss_ranking",
+        "use_root_files": False,
+    },
 ]
 
 

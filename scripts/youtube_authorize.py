@@ -14,6 +14,8 @@ Usage:
 Requires YT_CLIENT_ID and YT_CLIENT_SECRET to already be set (in a local
 .env file, or exported in your shell).
 """
+import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -21,7 +23,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+load_dotenv(ROOT.parent / ".env")
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -30,6 +34,14 @@ SCOPES = [
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="One-time YouTube OAuth refresh token helper")
+    parser.add_argument(
+        "--channel",
+        default="",
+        help="Optional channel slug under channels/<slug>/ to save youtube_token.json automatically",
+    )
+    args = parser.parse_args()
+
     client_id = os.environ.get("YT_CLIENT_ID")
     client_secret = os.environ.get("YT_CLIENT_SECRET")
 
@@ -59,9 +71,27 @@ def main() -> None:
     flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
     creds = flow.run_local_server(port=0)
 
+    if args.channel:
+        token_dir = ROOT / "channels" / args.channel
+        token_dir.mkdir(parents=True, exist_ok=True)
+        token_path = token_dir / "youtube_token.json"
+        token_path.write_text(
+            json.dumps(
+                {
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "refresh_token": creds.refresh_token,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"SAVED token directly to {token_path}")
+
     print()
     print("=" * 70)
-    print("SUCCESS. Save this refresh token as the YT_REFRESH_TOKEN secret")
+    secret_hint = f"YT_REFRESH_TOKEN_{args.channel.upper()}" if args.channel else "YT_REFRESH_TOKEN"
+    print(f"SUCCESS. Save this refresh token as the {secret_hint} secret")
     print("in your GitHub repo (Settings -> Secrets and variables -> Actions):")
     print()
     print(creds.refresh_token)
