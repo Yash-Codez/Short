@@ -80,6 +80,17 @@ def ensure_sfx_pack(out_dir: Path = SFX_DIR) -> Dict[str, Path]:
     return paths
 
 
+def get_laugh_pack(laughs_dir: Path = SFX_DIR / "laughs") -> Dict[str, Path]:
+    """Returns downloaded royalty-free real human laughing reaction WAVs."""
+    return {
+        "crowd": laughs_dir / "crowd_laugh.wav",
+        "teens": laughs_dir / "teens_laugh.wav",
+        "hilarious": laughs_dir / "hilarious_laugh.wav",
+        "guys": laughs_dir / "guys_laugh.wav",
+        "big_crowd": laughs_dir / "big_crowd.wav",
+    }
+
+
 async def _synth_edge_vo(text: str, out_mp3: Path, voice: str, rate: str) -> None:
     comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch="+4Hz")
     await comm.save(str(out_mp3))

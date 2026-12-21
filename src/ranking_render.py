@@ -157,15 +157,19 @@ def render_ranking_short_with_reactions(
     """Renders a tighter, more transformative @tatroxranking18-style Ranking Short:
     Each item plays:
       1) Crisp source clip with pop-in rank label + pop SFX
-      2) Very short (0.95-1.35s) freeze-frame zoom-in beat with synthesized
-         royalty-free SFX (boom/scratch) + ultra-short Hinglish VO roast badge.
+      2) Very short (1.05-1.20s) freeze-frame zoom-in beat with synthesized
+         royalty-free SFX (boom/scratch/whoosh) + energetic real human laughing
+         audio burst (zero robotic TTS).
 
     ranked_clips item keys:
       rank (int), label (str), path (Path),
-      reaction_text (str), reaction_sfx ("boom" | "scratch" | "whoosh")
+      reaction_text (str), reaction_sfx ("boom" | "scratch" | "whoosh"),
+      reaction_laugh ("crowd" | "teens" | "hilarious" | "guys" | "big_crowd")
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     sfx_pack = ranking_sfx.ensure_sfx_pack()
+    laugh_pack = ranking_sfx.get_laugh_pack()
+    default_laugh_cycle = ["teens", "guys", "hilarious", "crowd", "big_crowd"]
     total_ranks = max(c["rank"] for c in ranked_clips)
 
     if header_line1 is None:
@@ -232,19 +236,23 @@ def render_ranking_short_with_reactions(
             raise RuntimeError(f"FFmpeg clip segment {i} failed:\n{res_a.stderr[-1500:]}")
         segment_paths.append(clip_seg)
 
-        # --- Part B: Very short freeze-frame zoom + SFX + Hinglish VO roast ---
+        # --- Part B: Very short freeze-frame zoom + SFX + energetic human laugh ---
         last_frame = work_dir / f"last_{i:02d}.jpg"
         subprocess.run(
             ["ffmpeg", "-y", "-sseof", "-0.08", "-i", str(item["path"]), "-frames:v", "1", str(last_frame)],
             check=True, capture_output=True,
         )
-        vo_wav = ranking_sfx.make_short_reaction_vo(
-            text=reaction_text,
-            out_wav=work_dir / f"vo_{i:02d}.wav",
-            max_sec=1.30,
-        )
-        vo_dur = _probe_duration(vo_wav)
-        react_dur = round(max(0.95, min(1.38, vo_dur + 0.16)), 2)
+        laugh_key = item.get("reaction_laugh") or default_laugh_cycle[i % len(default_laugh_cycle)]
+        laugh_wav = laugh_pack.get(laugh_key, laugh_pack["crowd"])
+        if laugh_wav.exists():
+            react_audio = laugh_wav
+        else:
+            react_audio = ranking_sfx.make_short_reaction_vo(
+                text=reaction_text,
+                out_wav=work_dir / f"vo_{i:02d}.wav",
+                max_sec=1.20,
+            )
+        react_dur = round(max(0.95, min(1.20, _probe_duration(react_audio))), 2)
         react_frames = max(28, int(round(react_dur * 30)))
 
         react_ov_png = _make_reaction_badge_overlay(
@@ -264,10 +272,11 @@ def render_ranking_short_with_reactions(
             f"[comp][1:v]overlay=0:0:shortest=1[vout]"
         )
         af_b = (
-            "[2:a]volume=0.58[sfx];"
-            "[3:a]volume=1.18,adelay=60|60[vo];"
-            f"[sfx][vo]amix=inputs=2:duration=longest:normalize=0,"
+            "[2:a]volume=0.48[sfx];"
+            "[3:a]volume=1.15[laugh];"
+            f"[sfx][laugh]amix=inputs=2:duration=longest:normalize=0,"
             f"apad=whole_dur={react_dur:.2f},atrim=0:{react_dur:.2f},"
+            f"afade=t=out:st={max(0.2, react_dur - 0.16):.2f}:d=0.16,"
             "loudnorm=I=-14:TP=-1.5:LRA=7[aout]"
         )
         cmd_b = [
@@ -275,7 +284,7 @@ def render_ranking_short_with_reactions(
             "-i", str(last_frame),
             "-loop", "1", "-i", str(react_ov_png),
             "-i", str(sfx_path),
-            "-i", str(vo_wav),
+            "-i", str(react_audio),
             "-filter_complex", f"{vf_b};{af_b}",
             "-map", "[vout]", "-map", "[aout]",
             "-t", f"{react_dur:.2f}",
