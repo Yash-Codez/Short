@@ -37,21 +37,26 @@ def _probe_duration(path: Path) -> float:
     return float(json.loads(r.stdout)["format"]["duration"])
 
 
+OFFICIAL_CHANNEL_KEYWORDS = ("jiohotstar", "colors", "viacom", "endemol", "bigg boss")
+
+
 def search_and_slice_clips(
     out_dir: Path,
-    query: str = "bigg boss funny moments #shorts",
+    query: str = "bigg boss 20 funny moments jiohotstar",
     count: int = 5,
-    clip_len: float = 9.5,
+    clip_len: float = 4.6,
+    official_only: bool = True,
 ) -> List[dict]:
     """Downloads short vertical Bigg Boss funny moment candidates via yt-dlp
-    and trims them into crisp 7-10.5s highlight clips."""
+    and trims them into crisp 4-10s highlight clips. When official_only=True,
+    prefers official JioHotstar / Colors HD uploads with no fan-edit watermarks."""
     out_dir.mkdir(parents=True, exist_ok=True)
     used = _load_used_ids()
 
     # Fetch search candidates using yt-dlp flat JSON (fast, zero download)
     meta_cmd = [
         sys.executable, "-m", "yt_dlp",
-        f"ytsearch20:{query}",
+        f"ytsearch25:{query}",
         "--flat-playlist",
         "--dump-single-json",
         "--no-warnings",
@@ -62,20 +67,39 @@ def search_and_slice_clips(
     entries = json.loads(proc.stdout).get("entries", [])
 
     candidates = []
+    fallback = []
     for e in entries:
         vid = e.get("id")
         dur = float(e.get("duration") or 0)
         title = (e.get("title") or "").strip()
+        channel = (e.get("channel") or e.get("uploader") or "").strip()
         if not vid or vid in used:
             continue
-        # Prefer Shorts/short clips (12s - 180s) for fast slicing & punchlines
-        if 12 <= dur <= 180:
-            candidates.append({"id": vid, "title": title, "duration": dur})
+        ch_low = channel.lower()
+        is_official = any(k in ch_low for k in ("jiohotstar", "colors", "viacom", "endemol"))
+        item = {"id": vid, "title": title, "channel": channel, "duration": dur, "is_official": is_official}
+        if 12 <= dur <= 120:
+            if is_official:
+                candidates.append(item)
+            elif not official_only:
+                fallback.append(item)
+    if not official_only and len(candidates) < count:
+        candidates.extend(fallback)
     if len(candidates) < count:
         for e in entries:
             vid = e.get("id")
+            channel = (e.get("channel") or e.get("uploader") or "").strip()
+            is_official = any(k in channel.lower() for k in ("jiohotstar", "colors", "viacom", "endemol"))
+            if official_only and not is_official:
+                continue
             if vid and vid not in used and not any(c["id"] == vid for c in candidates):
-                candidates.append({"id": vid, "title": (e.get("title") or "").strip(), "duration": float(e.get("duration") or 30)})
+                candidates.append({
+                    "id": vid,
+                    "title": (e.get("title") or "").strip(),
+                    "channel": channel,
+                    "duration": float(e.get("duration") or 30),
+                    "is_official": is_official,
+                })
 
     selected: List[dict] = []
     for idx, c in enumerate(candidates):
@@ -123,6 +147,7 @@ def search_and_slice_clips(
         selected.append({
             "video_id": c["id"],
             "title": c["title"],
+            "channel": c.get("channel", ""),
             "path": clip_path,
             "duration": round(target_len, 2),
         })
