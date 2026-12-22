@@ -113,7 +113,6 @@ def search_and_slice_clips(
         dl_cmd = [
             sys.executable, "-m", "yt_dlp",
             f"https://www.youtube.com/watch?v={c['id']}",
-            "--extractor-args", "youtube:player_client=android,ios,web",
             "-f", "bestvideo[height<=1280][ext=mp4]+bestaudio[ext=m4a]/best[height<=1280][ext=mp4]/best",
             "--merge-output-format", "mp4",
             "--no-playlist",
