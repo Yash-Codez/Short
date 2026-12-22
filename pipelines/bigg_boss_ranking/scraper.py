@@ -101,6 +101,9 @@ def search_and_slice_clips(
                     "is_official": is_official,
                 })
 
+    if len(candidates) == 0:
+        print(f"      [scraper] 0 candidates matched query='{query}' (entries={len(entries)}, official_only={official_only})", flush=True)
+
     selected: List[dict] = []
     for idx, c in enumerate(candidates):
         if len(selected) >= count:
@@ -110,6 +113,7 @@ def search_and_slice_clips(
         dl_cmd = [
             sys.executable, "-m", "yt_dlp",
             f"https://www.youtube.com/watch?v={c['id']}",
+            "--extractor-args", "youtube:player_client=android,ios,web",
             "-f", "bestvideo[height<=1280][ext=mp4]+bestaudio[ext=m4a]/best[height<=1280][ext=mp4]/best",
             "--merge-output-format", "mp4",
             "--no-playlist",
@@ -119,8 +123,11 @@ def search_and_slice_clips(
         try:
             dl = subprocess.run(dl_cmd, capture_output=True, text=True, timeout=90)
         except subprocess.TimeoutExpired:
+            print(f"      [scraper] timeout downloading {c['id']}", flush=True)
             continue
         if dl.returncode != 0 or not raw_path.exists() or raw_path.stat().st_size < 50_000:
+            err_tail = (dl.stderr or "").strip().splitlines()
+            print(f"      [scraper] skip {c['id']} rc={dl.returncode}: {err_tail[-1] if err_tail else 'small/missing file'}", flush=True)
             continue
 
         try:
