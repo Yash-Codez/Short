@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import List, Optional
 
-from . import channels, dispatch_ledger, telegram_storage, youtube_upload
+from . import channels, dispatch_ledger, telegram_storage
 
 
 def _connected_channel_slugs() -> List[str]:
@@ -72,6 +72,7 @@ def dispatch_short(
     tmp_mp4 = tmp_dir / f"{short_id}.mp4"
     try:
         telegram_storage.download_short_from_telegram(row["tg_file_id"], tmp_mp4)
+        from . import youtube_upload
         token_path = channels.get_token_path(channel_slug)
         yt_id = youtube_upload.upload_short(
             video_path=tmp_mp4,
