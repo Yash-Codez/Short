@@ -4,7 +4,7 @@
   "genre": "Late-Night Warnings & Everyday Creepy Habits \u2014 uncanny rule about mirrors, doors, or 3 AM",
   "character_sheet": "Sheru Bhai is a towering lion-human hybrid mafia boss in a sharp crimson-lined white suit with sleek amber eyes and a neatly trimmed mane. His opponent is a terrified human street dealer wearing a dark hoodie and a silver chain.",
   "total_parts": 6,
-  "completed_parts": 3,
+  "completed_parts": 4,
   "parts": [
     {
       "part_number": 1,
@@ -363,7 +363,7 @@
     "The final message is about to be delivered to the entire underworld.",
     "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron."
   ],
-  "last_cliffhanger": "The enforcers realize gunfire cannot stop the mafia king.",
+  "last_cliffhanger": "Viktor is cornered at the highest point of the harbor crane.",
   "uploads": [
     {
       "part": 1,
@@ -382,6 +382,12 @@
       "video_id": "jVn7bTQ0IV4",
       "url": "https://youtube.com/watch?v=jVn7bTQ0IV4",
       "title": "Sheru Bhai Collects Part 3"
+    },
+    {
+      "part": 4,
+      "video_id": "9dM8r6yZ-dg",
+      "url": "https://youtube.com/watch?v=9dM8r6yZ-dg",
+      "title": "Sheru Bhai Collects Part 4"
     }
   ],
   "saga_tokens": {
