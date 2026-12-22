@@ -8,7 +8,6 @@ import subprocess
 from pathlib import Path
 from typing import Dict
 
-import edge_tts
 import numpy as np
 import soundfile as sf
 
@@ -92,6 +91,7 @@ def get_laugh_pack(laughs_dir: Path = SFX_DIR / "laughs") -> Dict[str, Path]:
 
 
 async def _synth_edge_vo(text: str, out_mp3: Path, voice: str, rate: str) -> None:
+    import edge_tts
     comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch="+4Hz")
     await comm.save(str(out_mp3))
 
