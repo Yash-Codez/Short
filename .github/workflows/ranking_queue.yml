@@ -7,9 +7,9 @@ on:
         description: "Optional Part number (e.g. 4)"
         required: false
         default: ""
-  schedule:
-    # Twice daily into Telegram storage queue (10:30 AM & 4:30 PM IST)
-    - cron: "0 5,11 * * *"
+  # Disabled scheduled cloud scraping because YouTube blocks Azure datacenter IPs
+  # with bot-check ("Sign in to confirm you're not a bot"). Runs via home PC
+  # Windows Task Scheduler (pipelines/bigg_boss_ranking/run_scheduled.ps1).
 
 permissions:
   contents: write
