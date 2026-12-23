@@ -5,6 +5,8 @@ Uses existing env vars (telegram_token / telegram_id) or standard aliases
 """
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -75,24 +77,47 @@ def upload_short_to_telegram(
     )[:1020]
     reply_markup = json.dumps(build_upload_keyboard(short_id, channel_slugs))
 
-    with open(video_path, "rb") as f:
-        resp = requests.post(
-            _api_url(token, "sendVideo"),
-            data={
-                "chat_id": chat_id,
-                "caption": caption,
-                "width": width,
-                "height": height,
-                "duration": duration,
-                "supports_streaming": "true",
-                "reply_markup": reply_markup,
-            },
-            files={"video": (video_path.name, f, "video/mp4")},
-            timeout=180,
+    if shutil.which("curl.exe") or shutil.which("curl"):
+        curl_bin = shutil.which("curl.exe") or shutil.which("curl")
+        proc = subprocess.run(
+            [
+                curl_bin, "-sS", "--max-time", "600",
+                "-F", f"chat_id={chat_id}",
+                "-F", f"caption={caption}",
+                "-F", f"width={width}",
+                "-F", f"height={height}",
+                "-F", f"duration={duration}",
+                "-F", "supports_streaming=true",
+                "-F", f"reply_markup={reply_markup}",
+                "-F", f"video=@{video_path}",
+                _api_url(token, "sendVideo"),
+            ],
+            capture_output=True, text=True,
         )
-    data = resp.json()
-    if not resp.ok or not data.get("ok"):
-        raise RuntimeError(f"Telegram sendVideo failed: {data.get('description', resp.text[:300])}")
+        if proc.returncode != 0:
+            raise RuntimeError(f"Telegram curl sendVideo failed: {proc.stderr[-300:]}")
+        data = json.loads(proc.stdout)
+        if not data.get("ok"):
+            raise RuntimeError(f"Telegram sendVideo failed: {data.get('description', proc.stdout[:300])}")
+    else:
+        with open(video_path, "rb") as f:
+            resp = requests.post(
+                _api_url(token, "sendVideo"),
+                data={
+                    "chat_id": chat_id,
+                    "caption": caption,
+                    "width": width,
+                    "height": height,
+                    "duration": duration,
+                    "supports_streaming": "true",
+                    "reply_markup": reply_markup,
+                },
+                files={"video": (video_path.name, f, "video/mp4")},
+                timeout=(30, 600),
+            )
+        data = resp.json()
+        if not resp.ok or not data.get("ok"):
+            raise RuntimeError(f"Telegram sendVideo failed: {data.get('description', resp.text[:300])}")
     msg = data["result"]
     video_obj = msg.get("video") or msg.get("document") or {}
     return {
