@@ -1,411 +1,402 @@
 {
-  "series_title": "Sheru Bhai Territory",
-  "topic": "sheru_bhai_territory_dispute",
-  "genre": "Late-Night Warnings & Everyday Creepy Habits \u2014 uncanny rule about mirrors, doors, or 3 AM",
-  "character_sheet": "Sheru Bhai is a towering lion-human hybrid mafia boss in a sharp crimson-lined white suit with sleek amber eyes and a neatly trimmed mane. His opponent is a terrified human street dealer wearing a dark hoodie and a silver chain.",
+  "series_title": "The 24 Hour Blade",
+  "topic": "cursed_time_loop_murder_secret",
+  "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
+  "character_sheet": "Young man with short messy dark hair, wearing a worn charcoal-black leather coat with high collar, carrying a curved iron dagger glowing with faint crimson light",
   "total_parts": 6,
-  "completed_parts": 6,
+  "completed_parts": 1,
   "parts": [
     {
       "part_number": 1,
-      "title": "Sheru Bhai Collects Part 1",
-      "description": "A street dealer tries to shortchange Sheru Bhai, triggering a deadly reckoning in the alleyways.",
+      "title": "I have to kill my best friend every single day to survive",
+      "description": "The protagonist realizes he is trapped in a fatal twenty-four hour time loop that demands a terrible sacrifice.",
       "tags": [
-        "Sheru Bhai",
-        "manga shorts",
-        "mafia boss",
-        "anime story",
-        "territory dispute",
-        "action manga",
-        "crime thriller"
+        "dark fantasy",
+        "manga thriller",
+        "time loop",
+        "cursed artifact",
+        "horror story",
+        "anime short",
+        "mystery"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#anime",
-        "#crime"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Shortchanging my territory is a fatal mistake in this city.",
-          "emotion": "intense",
-          "speaker": "sheru"
+          "text": "I checked my pocket watch and saw the exact same minute tick backward.",
+          "emotion": "tense",
+          "speaker": "narrator"
         },
         {
-          "text": "The cold metal case clicked open under the dim sodium streetlamp.",
+          "text": "It was exactly 11:59 PM.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Leo smiled across the table and handed me the rusted bronze dagger.",
           "emotion": "calm",
           "speaker": "narrator"
         },
         {
-          "text": "You counted twenty percent too short.",
-          "emotion": "tense",
-          "speaker": "sheru"
+          "text": "Do it now before the sky turns red.",
+          "emotion": "intense",
+          "speaker": "antagonist"
         },
         {
-          "text": "My supplier swore the count was right.",
-          "emotion": "whisper",
-          "speaker": "opponent"
-        },
-        {
-          "text": "Then your supplier just signed your death warrant.",
+          "text": "I drove the blade into his chest.",
           "emotion": "shock",
-          "speaker": "sheru"
+          "speaker": "narrator"
+        },
+        {
+          "text": "Wait\u2014so why did Leo whisper thanks right before he died?",
+          "emotion": "tense",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "A glowing red digital cash register display showing 03:14 in a pitch-black alleyway with crimson rim lighting.",
-        "Manga panel showing Sheru Bhai stepping out of deep shadows, amber eyes glowing in the dark.",
-        "Close up of a metal briefcase snapping open, revealing stacks of cash under harsh overhead light.",
-        "Over the shoulder shot of Sheru Bhai looking down at the nervous street dealer in a dark hoodie.",
-        "Close up of Sheru Bhai's sharp amber eyes narrowing with suppressed anger.",
-        "Low angle shot of the street dealer trembling against a brick wall, clutching his silver chain.",
-        "Manga style action lines radiating from Sheru Bhai as he steps closer to the terrified dealer.",
-        "Close up of clenched fists wearing heavy gold rings.",
-        "Wide shot of the dark alleyway lit by a single flickering red neon sign overhead."
+        "A heavy iron pocket watch in deep charcoal-black with glowing crimson-red numerals reading 11:59",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, sitting at a wooden table in dim light",
+        "Close up of a rusted bronze dagger resting on a wooden tabletop with crimson light reflecting off the metal",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, holding the curved iron dagger",
+        "A dark room illuminated only by a faint crimson glow from an unseen window",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, looking down with a horrified expression",
+        "Close up of the iron dagger dripping with dark liquid under crimson light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, staring at his hands in disbelief",
+        "An empty wooden table in pitch darkness with a single streak of crimson light across the surface"
       ],
-      "cliffhanger_or_payoff": "The dealer realizes no one escapes Sheru Bhai's territory alive."
+      "cliffhanger_or_payoff": "Wait\u2014so why did Leo whisper thanks right before he died?"
     },
     {
       "part_number": 2,
-      "title": "Sheru Bhai Collects Part 2",
-      "description": "The confrontation intensifies as Sheru Bhai demands the name of the missing supplier.",
+      "title": "The clock resets and my best friend remembers nothing",
+      "description": "The loop restarts, bringing Leo back to life with zero memory of yesterday's execution.",
       "tags": [
-        "Sheru Bhai",
-        "mafia story",
-        "manga style",
-        "territory war",
-        "anime drama",
-        "underworld"
+        "dark fantasy",
+        "manga thriller",
+        "time loop",
+        "betrayal",
+        "anime short",
+        "mystery"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#underworld",
-        "#action"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Give me a name before I take your hands instead.",
-          "emotion": "intense",
-          "speaker": "sheru"
+          "text": "I woke up gasping at 12:00 AM on the exact same wooden floor.",
+          "emotion": "shock",
+          "speaker": "narrator"
         },
         {
-          "text": "Cold sweat dripped down the dealer's neck as heavy footsteps echoed.",
+          "text": "Leo walked in carrying two cups of black coffee like nothing happened.",
+          "emotion": "calm",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Did you sleep okay? You look pale.",
+          "emotion": "calm",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "I checked his chest and found zero scars.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "It was Viktor, I swear it was Viktor from the docks.",
+          "text": "He didn't remember dying at all.",
           "emotion": "whisper",
-          "speaker": "opponent"
+          "speaker": "narrator"
         },
         {
-          "text": "Viktor thinks he can hide behind shipping containers.",
-          "emotion": "calm",
-          "speaker": "sheru"
-        },
-        {
-          "text": "You are walking right into a trap.",
-          "emotion": "shock",
-          "speaker": "opponent"
+          "text": "Then why was the dagger already sitting under his pillow?",
+          "emotion": "intense",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Glowing red 13 elevator button inside a dark concrete stairwell with deep crimson lighting.",
-        "Sheru Bhai grabbing the dealer by his collar, lifting him effortlessly off the ground.",
-        "Close up of sweat droplets flying off the dealer's forehead in dramatic manga style.",
-        "Sheru Bhai's sharp grin revealing slightly elongated canine teeth.",
-        "The dealer pointing frantically down a dark, fog-filled corridor.",
-        "Wide shot of towering shipping containers under a blood-red moon.",
-        "Sheru Bhai releasing the dealer who collapses gasping onto the pavement.",
-        "Close up of Sheru Bhai adjusting his crimson-lined white suit jacket smoothly.",
-        "A sudden flash of crimson light cutting across the dark harbor background."
+        "A cracked wooden floorboards pattern in deep charcoal-black with a faint crimson rim light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, sitting up suddenly on the floor",
+        "A ceramic coffee mug resting on a dark surface emitting a faint crimson steam",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, looking up with wide eyes",
+        "Close up of a hand lifting a white pillow to reveal the rusted iron dagger underneath",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, touching his own forehead",
+        "A narrow hallway bathed in deep charcoal shadows and crimson accent lighting",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, walking toward a closed door",
+        "A wooden door handle glowing with a faint crimson outline in the dark"
       ],
-      "cliffhanger_or_payoff": "Viktor's trap awaits at the old harbor docks."
+      "cliffhanger_or_payoff": "Then why was the dagger already sitting under his pillow?"
     },
     {
       "part_number": 3,
-      "title": "Sheru Bhai Collects Part 3",
-      "description": "Sheru Bhai arrives at the docks to confront Viktor and his armed enforcers.",
+      "title": "What happens if I refuse to kill him on day three",
+      "description": "The protagonist attempts to break the cycle by refusing the daily murder, leading to terrifying consequences.",
       "tags": [
-        "Sheru Bhai",
-        "dock fight",
-        "manga action",
-        "mafia boss",
-        "anime fight",
-        "crime lord"
+        "dark fantasy",
+        "manga thriller",
+        "time loop",
+        "consequences",
+        "anime short"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#fight",
-        "#mafia"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Step out of the shadows, Viktor. I know you are watching.",
+          "text": "On day three, I threw the dagger out the window.",
           "emotion": "intense",
-          "speaker": "sheru"
+          "speaker": "narrator"
         },
         {
-          "text": "Laser sights flickered red across Sheru Bhai's crisp white suit.",
+          "text": "I am not doing this anymore.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Leo stopped walking and his shadow detached from the wall.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "You crossed the line coming here alone, cat.",
+          "text": "You forgot the rule.",
           "emotion": "whisper",
           "speaker": "antagonist"
         },
         {
-          "text": "I never walk alone when I hunt.",
-          "emotion": "calm",
-          "speaker": "sheru"
+          "text": "The entire city street began to crack open into nothingness.",
+          "emotion": "shock",
+          "speaker": "narrator"
         },
         {
-          "text": "Bullets bounced harmlessly off the reinforced crimson trench coat.",
-          "emotion": "shock",
+          "text": "Wait\u2014so Leo wasn't the victim in this loop at all?",
+          "emotion": "tense",
           "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Glowing red laser sight dot centered on a pitch-black canvas background with harsh crimson highlights.",
-        "Sheru Bhai walking calmly through a labyrinth of rusted shipping containers.",
-        "Multiple armed thugs peering down from an overhead crane walkway.",
-        "Viktor standing on a metal catwalk holding a smoking firearm, smirking.",
-        "Close up of Sheru Bhai's amber eyes reflecting multiple red laser dots.",
-        "A sudden volley of gunfire erupting from the darkness with bright muzzle flashes.",
-        "Sheru Bhai striding forward unbothered as bullets ricochet off his coat.",
-        "Close up of shocked thugs dropping their empty weapons in sheer disbelief.",
-        "Sheru Bhai cracking his knuckles with a menacing grin under red emergency lights."
+        "An open window frame showing a dark sky filled with crimson clouds",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, throwing an object outward",
+        "A dark stone wall with a distorted shadow stretching unnaturally under crimson lighting",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, backing away slowly",
+        "Cracks forming on a cobblestone street glowing with molten crimson energy",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, shielding his eyes",
+        "An alleyway twisting into impossible geometric shapes under crimson light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, falling backward",
+        "A giant crimson eye opening within the cracks of the asphalt"
       ],
-      "cliffhanger_or_payoff": "The enforcers realize gunfire cannot stop the mafia king."
+      "cliffhanger_or_payoff": "Wait\u2014so Leo wasn't the victim in this loop at all?"
     },
     {
       "part_number": 4,
-      "title": "Sheru Bhai Collects Part 4",
-      "description": "The enforcers scatter in panic as Sheru Bhai closes the distance to Viktor.",
+      "title": "The ancient diary reveals who Leo really is",
+      "description": "Finding a hidden journal in the loop reveals the dark origin of the curse and the true identity of the friend.",
       "tags": [
-        "Sheru Bhai",
-        "mob boss",
-        "manga art",
-        "action sequence",
-        "anime showdown",
-        "underworld boss"
+        "dark fantasy",
+        "manga thriller",
+        "lore",
+        "secret diary",
+        "anime short"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#action",
-        "#boss"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Run all you want, the debt must be paid in full.",
-          "emotion": "intense",
-          "speaker": "sheru"
-        },
-        {
-          "text": "Heavy boots scrambled backward over wet iron grates.",
+          "text": "I found a leather diary hidden beneath floorboard number seven.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "Get him, shoot him again, don't let him touch me.",
-          "emotion": "shock",
+          "text": "Every page was written in my own handwriting from a hundred loops ago.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Leo is the anchor holding the beast inside my mind.",
+          "emotion": "intense",
           "speaker": "antagonist"
         },
         {
-          "text": "Cash can be replaced, but disrespect costs your life.",
-          "emotion": "calm",
-          "speaker": "sheru"
+          "text": "If he lives past midnight, the monster takes over my body.",
+          "emotion": "tense",
+          "speaker": "narrator"
         },
         {
-          "text": "The steel catwalk groaned under Sheru Bhai's sudden bound.",
+          "text": "I stared at the clock as the hands hit 11:58.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Wait\u2014if I kill him to save the world, who kills me?",
           "emotion": "intense",
           "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Cracked phone screen glowing with a crimson emergency alert in a dark setting.",
-        "Thugs dropping their weapons and scrambling backward in absolute terror.",
-        "Viktor backing away up the metal staircase with wide, panicked eyes.",
-        "Sheru Bhai launching himself upward into the air with incredible feline power.",
-        "Manga action slash lines tearing across the dark sky background.",
-        "Sheru Bhai landing heavily on the metal catwalk right in front of Viktor.",
-        "Close up of Viktor's trembling hands clutching a silver revolver uselessly.",
-        "Sheru Bhai grabbing Viktor by the throat with one powerful hand.",
-        "A dramatic crimson shadow stretching across the entire dock floor."
+        "A worn leather diary in deep charcoal-black with pages glowing under crimson light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, flipping through old handwritten notes",
+        "Close up of messy ink writing on parchment illuminated by crimson firelight",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, pressing his hand against his head",
+        "A vintage wall clock in charcoal-black showing hands pointing near midnight with crimson glow",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, looking at a mirror",
+        "A cracked mirror reflecting a different face with glowing crimson eyes",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, reaching for the dagger",
+        "The rusted bronze dagger lying flat on a dark wooden desk under crimson illumination"
       ],
-      "cliffhanger_or_payoff": "Viktor is cornered at the highest point of the harbor crane."
+      "cliffhanger_or_payoff": "Wait\u2014if I kill him to save the world, who kills me?"
     },
     {
       "part_number": 5,
-      "title": "Sheru Bhai Collects Part 5",
-      "description": "Viktor begs for mercy as Sheru Bhai delivers the final ultimatum.",
+      "title": "The final confrontation before midnight strikes",
+      "description": "With seconds left on the clock, the protagonist faces his friend for the ultimate choice.",
       "tags": [
-        "Sheru Bhai",
-        "ultimate showdown",
-        "manga drama",
-        "mafia justice",
-        "anime confrontation"
+        "dark fantasy",
+        "manga thriller",
+        "climax",
+        "final choice",
+        "anime short"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#drama",
-        "#justice"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Please, Sheru Bhai, take all my warehouses, take everything.",
-          "emotion": "shock",
-          "speaker": "antagonist"
-        },
-        {
-          "text": "A cold wind whipped across the high crane platform.",
+          "text": "Leo stood by the window waiting for the usual strike.",
           "emotion": "calm",
           "speaker": "narrator"
         },
         {
-          "text": "Your warehouses already belong to me, Viktor.",
-          "emotion": "intense",
-          "speaker": "sheru"
-        },
-        {
-          "text": "Then what else do you want from me.",
-          "emotion": "whisper",
+          "text": "You are late today. Hurry up before the transformation starts.",
+          "emotion": "calm",
           "speaker": "antagonist"
         },
         {
-          "text": "I want a message sent to every corner of this city.",
+          "text": "I raised the dagger with trembling hands.",
           "emotion": "tense",
-          "speaker": "sheru"
+          "speaker": "narrator"
+        },
+        {
+          "text": "I am not doing this for the world anymore.",
+          "emotion": "intense",
+          "speaker": "protagonist"
+        },
+        {
+          "text": "Leo smiled and gripped my wrist.",
+          "emotion": "shock",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Wait\u2014why did his reflection in the glass have my face?",
+          "emotion": "tense",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Glowing red digital clock digits reading 03:59 against a black steel beam.",
-        "Viktor hanging half off the edge of the crane platform over the dark water.",
-        "Sheru Bhai looking down with cold, calculating amber eyes.",
-        "Close up of Viktor's tear-stained face reflecting the glowing red city lights below.",
-        "Sheru Bhai's tailored white suit fluttering dramatically in the gale wind.",
-        "A massive ledger book flipping open pages covered in red ink.",
-        "Sheru Bhai leaning in close to whisper directly into Viktor's ear.",
-        "Wide shot of the towering harbor crane illuminated by crimson warning beacons.",
-        "Close up of Sheru Bhai's sharp, confident smile in the moonlight."
+        "A tall glass window reflecting a dark room with crimson streaks in the sky",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, standing opposite another figure",
+        "Close up of two hands grasping a rusted bronze dagger together under crimson light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, teeth clenched in tension",
+        "A grandfather clock in charcoal-black with its pendulum glowing crimson",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, staring into a pane of glass",
+        "Close up of a window reflection showing two identical faces with opposite expressions",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, gasping in sudden realization",
+        "A flash of blinding crimson light filling the entire window frame"
       ],
-      "cliffhanger_or_payoff": "The final message is about to be delivered to the entire underworld."
+      "cliffhanger_or_payoff": "Wait\u2014why did his reflection in the glass have my face?"
     },
     {
       "part_number": 6,
-      "title": "Sheru Bhai Collects Part 6",
-      "description": "The debt is settled in blood, cementing Sheru Bhai's absolute reign over the city.",
+      "title": "The shocking truth behind the 24 hour time loop",
+      "description": "The final twist is revealed, turning the entire nightmare inside out.",
       "tags": [
-        "Sheru Bhai",
-        "finale",
-        "manga climax",
-        "mafia king",
-        "anime twist",
-        "payoff"
+        "dark fantasy",
+        "manga thriller",
+        "plot twist",
+        "mind bend",
+        "anime short"
       ],
       "hashtags": [
-        "#sherubhai",
-        "#manga",
-        "#finale",
-        "#king"
+        "#darkfantasy",
+        "#timeloop",
+        "#manga"
       ],
       "beats": [
         {
-          "text": "Let this be the final lesson for anyone who shorts my dues.",
-          "emotion": "intense",
-          "speaker": "sheru"
-        },
-        {
-          "text": "The heavy iron case snapped shut with a definitive metallic echo.",
-          "emotion": "calm",
+          "text": "The clock struck midnight and the room dissolved into ash.",
+          "emotion": "shock",
           "speaker": "narrator"
         },
         {
-          "text": "We pay in blood, not cash.",
+          "text": "There was never any Leo.",
           "emotion": "whisper",
-          "speaker": "sheru"
+          "speaker": "narrator"
         },
         {
-          "text": "Sirens wailed in the far distance as the rain began to fall.",
+          "text": "You killed yourself every single night to keep yourself from waking up.",
+          "emotion": "intense",
+          "speaker": "antagonist"
+        },
+        {
+          "text": "I looked down at the dagger in my own hand.",
           "emotion": "tense",
           "speaker": "narrator"
         },
         {
-          "text": "Empire built, debt collected.",
-          "emotion": "intense",
-          "speaker": "sheru"
+          "text": "The loop wasn't saving the world.",
+          "emotion": "whisper",
+          "speaker": "narrator"
+        },
+        {
+          "text": "Wait\u2014if I am Leo, then who was stabbing me?",
+          "emotion": "shock",
+          "speaker": "narrator"
         }
       ],
       "scene_prompts": [
-        "Glowing red exit sign glowing fiercely through sheets of pouring rain in a dark alley.",
-        "Sheru Bhai standing victorious atop the harbor crane as rain washes over his white suit.",
-        "Close up of a metal briefcase locking securely with a bright crimson security light.",
-        "Viktor's abandoned silver chain lying in a puddle reflecting red neon signs.",
-        "Sheru Bhai walking away from the docks into the deep shadows of the city.",
-        "Low angle shot of the mafia boss striding forward with supreme authority.",
-        "Manga splash page showing the entire city skyline lit by glowing red district markers.",
-        "Close up of Sheru Bhai's glowing amber eyes staring straight into the camera lens.",
-        "Fade to pitch black with a single glowing red text reading territory secured."
+        "A dark void dissolving into floating ash particles glowing with crimson light",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, standing alone in an empty space",
+        "Close up of the rusted bronze dagger dropping onto a floor made of fractured mirrors",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, looking down at his empty hands",
+        "Multiple shattered glass shards reflecting different versions of a dark room under crimson illumination",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, turning around slowly",
+        "A doorway made of pure shadow opening in the center of the dark void",
+        "Young man with short messy dark hair, wearing a worn charcoal-black leather coat, stepping toward the threshold",
+        "A single glowing crimson eye staring directly out of the darkness as the screen fades to black"
       ],
-      "cliffhanger_or_payoff": "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron."
+      "cliffhanger_or_payoff": "Wait\u2014if I am Leo, then who was stabbing me?"
     }
   ],
   "part_outlines": [
-    "The dealer realizes no one escapes Sheru Bhai's territory alive.",
-    "Viktor's trap awaits at the old harbor docks.",
-    "The enforcers realize gunfire cannot stop the mafia king.",
-    "Viktor is cornered at the highest point of the harbor crane.",
-    "The final message is about to be delivered to the entire underworld.",
-    "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron."
+    "Wait\u2014so why did Leo whisper thanks right before he died?",
+    "Then why was the dagger already sitting under his pillow?",
+    "Wait\u2014so Leo wasn't the victim in this loop at all?",
+    "Wait\u2014if I kill him to save the world, who kills me?",
+    "Wait\u2014why did his reflection in the glass have my face?",
+    "Wait\u2014if I am Leo, then who was stabbing me?"
   ],
-  "last_cliffhanger": "Sheru Bhai's territory remains untouchable, ruled by absolute blood and iron.",
+  "last_cliffhanger": "Wait\u2014so why did Leo whisper thanks right before he died?",
   "uploads": [
     {
       "part": 1,
-      "video_id": "OR0EK8a73vY",
-      "url": "https://youtube.com/watch?v=OR0EK8a73vY",
-      "title": "Sheru Bhai Collects Part 1"
-    },
-    {
-      "part": 2,
-      "video_id": "lOr9MmKYq9E",
-      "url": "https://youtube.com/watch?v=lOr9MmKYq9E",
-      "title": "Sheru Bhai Collects Part 2"
-    },
-    {
-      "part": 3,
-      "video_id": "jVn7bTQ0IV4",
-      "url": "https://youtube.com/watch?v=jVn7bTQ0IV4",
-      "title": "Sheru Bhai Collects Part 3"
-    },
-    {
-      "part": 4,
-      "video_id": "9dM8r6yZ-dg",
-      "url": "https://youtube.com/watch?v=9dM8r6yZ-dg",
-      "title": "Sheru Bhai Collects Part 4"
-    },
-    {
-      "part": 5,
-      "video_id": "CDzT8C5a_R4",
-      "url": "https://youtube.com/watch?v=CDzT8C5a_R4",
-      "title": "Sheru Bhai Collects Part 5"
-    },
-    {
-      "part": 6,
-      "video_id": "ok7aVmBwYVQ",
-      "url": "https://youtube.com/watch?v=ok7aVmBwYVQ",
-      "title": "Sheru Bhai Collects Part 6"
+      "video_id": "HaHZvO4IMbk",
+      "url": "https://youtube.com/watch?v=HaHZvO4IMbk",
+      "title": "I have to kill my best friend every single day to survive (Part 1/6)"
     }
   ],
   "saga_tokens": {
     "model": "gemini-3.5-flash-lite",
-    "prompt_tokens": 1098,
-    "output_tokens": 3406,
-    "total_tokens": 4504
+    "prompt_tokens": 1274,
+    "output_tokens": 3763,
+    "total_tokens": 5037
   }
 }
