@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List
 
-from src import config, telegram_dispatcher
+from src import channels, config, dispatch_ledger, telegram_dispatcher, telegram_storage, youtube_upload
 from . import render_captioned, scraper
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -137,6 +137,8 @@ def main() -> None:
     p.add_argument("--part", default="", help="Optional part label (e.g. 4 for Pt.4)")
     p.add_argument("--query", default="bigg boss 20 funny moments jiohotstar")
     p.add_argument("--push-telegram", action="store_true")
+    p.add_argument("--auto-upload", action="store_true", help="Directly auto-upload as PRIVATE to @bigg_boss-rxcn")
+    p.add_argument("--max-per-day", type=int, default=3)
     p.add_argument("--work-dir", type=Path, default=None)
     args = p.parse_args()
 
@@ -204,7 +206,54 @@ def main() -> None:
     )
     print(f"[ranking] DONE {out_mp4} ({out_mp4.stat().st_size / (1024 * 1024):.2f} MB)")
 
-    if args.push_telegram:
+    if args.auto_upload:
+        title_pt = f" | PART {args.part}" if args.part else ""
+        title = f"Ranking The Bigg Boss 20 Funniest Moments{title_pt} | #shorts"
+        desc = (
+            f"Which Bigg Boss 20 moment takes #1{pt_suffix}? Comment below!\n\n"
+            "Subscribe for daily Bigg Boss 20 rankings & funny highlights."
+        )
+        tags = ["bigg boss 20", "bigg boss funny moments", "bigg boss ranking", "shorts", "comedy"]
+        hashtags = ["#BiggBoss20", "#Shorts", "#FunnyMoments"]
+        ledger = dispatch_ledger.DispatchLedger()
+        sha = dispatch_ledger.file_sha256(out_mp4)
+        ledger.register_queued(
+            short_id=short_id,
+            video_sha256=sha,
+            title=title,
+            description=desc,
+            tags=tags,
+            hashtags=hashtags,
+            niche="bigg_boss_ranking",
+            tg_chat_id="0",
+            tg_message_id=0,
+            tg_file_id="direct_auto_upload",
+        )
+        ledger.claim_for_upload(short_id, "bigg_boss_ranking", max_per_day=args.max_per_day)
+        try:
+            token_path = channels.get_token_path("bigg_boss_ranking")
+            yt_id = youtube_upload.upload_short(
+                video_path=out_mp4,
+                title=title,
+                description=desc,
+                tags=tags,
+                hashtags=hashtags,
+                privacy_status="private",
+                is_short=True,
+                token_path=token_path,
+            )
+            pub = ledger.mark_published(short_id, yt_id)
+            print(f"[ranking] AUTO_UPLOADED_PRIVATE: {pub['yt_url']}")
+            try:
+                telegram_storage.send_text(
+                    f"Auto-uploaded PRIVATE -> @bigg_boss-rxcn\n{title}\n{pub['yt_url']}"
+                )
+            except Exception as te:
+                print(f"[ranking] telegram notify skipped: {te}")
+        except Exception as exc:
+            ledger.mark_failed(short_id, str(exc), release_lock=True)
+            raise
+    elif args.push_telegram:
         title_pt = f" | PART {args.part}" if args.part else ""
         title = f"Ranking The Bigg Boss 20 Funniest Moments{title_pt} | #shorts"
         row = telegram_dispatcher.push_to_queue(
