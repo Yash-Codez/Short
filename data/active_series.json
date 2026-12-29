@@ -4,7 +4,7 @@
   "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
   "character_sheet": "Young man with short messy dark hair, wearing a worn charcoal-black leather coat with high collar, carrying a curved iron dagger glowing with faint crimson light",
   "total_parts": 6,
-  "completed_parts": 1,
+  "completed_parts": 2,
   "parts": [
     {
       "part_number": 1,
@@ -384,13 +384,19 @@
     "Wait\u2014why did his reflection in the glass have my face?",
     "Wait\u2014if I am Leo, then who was stabbing me?"
   ],
-  "last_cliffhanger": "Wait\u2014so why did Leo whisper thanks right before he died?",
+  "last_cliffhanger": "Then why was the dagger already sitting under his pillow?",
   "uploads": [
     {
       "part": 1,
       "video_id": "HaHZvO4IMbk",
       "url": "https://youtube.com/watch?v=HaHZvO4IMbk",
       "title": "I have to kill my best friend every single day to survive (Part 1/6)"
+    },
+    {
+      "part": 2,
+      "video_id": "SzUslI4t6-w",
+      "url": "https://youtube.com/watch?v=SzUslI4t6-w",
+      "title": "The clock resets and my best friend remembers nothing (Part 2/6)"
     }
   ],
   "saga_tokens": {
