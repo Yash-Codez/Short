@@ -4,7 +4,7 @@
   "genre": "a dark fantasy tale about a cursed artifact with an unexpected cost",
   "character_sheet": "Young man with short messy dark hair, wearing a worn charcoal-black leather coat with high collar, carrying a curved iron dagger glowing with faint crimson light",
   "total_parts": 6,
-  "completed_parts": 5,
+  "completed_parts": 6,
   "parts": [
     {
       "part_number": 1,
@@ -384,7 +384,7 @@
     "Wait\u2014why did his reflection in the glass have my face?",
     "Wait\u2014if I am Leo, then who was stabbing me?"
   ],
-  "last_cliffhanger": "Wait\u2014why did his reflection in the glass have my face?",
+  "last_cliffhanger": "Wait\u2014if I am Leo, then who was stabbing me?",
   "uploads": [
     {
       "part": 1,
@@ -415,6 +415,12 @@
       "video_id": "QW4qwKbfrnA",
       "url": "https://youtube.com/watch?v=QW4qwKbfrnA",
       "title": "The final confrontation before midnight strikes (Part 5/6)"
+    },
+    {
+      "part": 6,
+      "video_id": "zeXxCESz_fg",
+      "url": "https://youtube.com/watch?v=zeXxCESz_fg",
+      "title": "The shocking truth behind the 24 hour time loop (Part 6/6)"
     }
   ],
   "saga_tokens": {
